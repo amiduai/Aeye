@@ -21,6 +21,7 @@ import {
 const STORAGE_CONN_KEY = 'aeye_connection_v1';
 const STORAGE_TARGET_KEY = 'aeye_target_v1';
 const STORAGE_CAPTURE_MODE_KEY = 'aeye_capture_mode_v1';
+const STORAGE_COPY_CLIPBOARD_KEY = 'aeye_copy_clipboard_v1';
 
 export interface SavedConnection {
   host: string;
@@ -110,6 +111,20 @@ export function loadCaptureMode(): CaptureMode {
 
 export function saveCaptureMode(mode: CaptureMode): void {
   Taro.setStorageSync(STORAGE_CAPTURE_MODE_KEY, mode);
+}
+
+export function loadCopyToClipboard(): boolean {
+  try {
+    const raw = Taro.getStorageSync(STORAGE_COPY_CLIPBOARD_KEY);
+    if (typeof raw === 'boolean') return raw;
+  } catch {
+    // ignore
+  }
+  return true;
+}
+
+export function saveCopyToClipboard(enabled: boolean): void {
+  Taro.setStorageSync(STORAGE_COPY_CLIPBOARD_KEY, enabled);
 }
 
 export function getBaseUrl(conn: Pick<SavedConnection, 'host' | 'port'>): string {
@@ -299,7 +314,8 @@ export async function uploadLocalImage(
   filePath: string,
   batchId?: string,
   target?: Pick<SelectedTarget, 'agentId' | 'sessionId' | 'sessionTitle'>,
-  captureMode?: CaptureMode
+  captureMode?: CaptureMode,
+  copyToClipboard?: boolean
 ): Promise<UploadResponse> {
   const formData: Record<string, string> = { source: 'miniprogram' };
   const queryParts: string[] = [];
@@ -322,6 +338,11 @@ export async function uploadLocalImage(
   if (captureMode) {
     formData.captureMode = captureMode;
     queryParts.push(`captureMode=${encodeURIComponent(captureMode)}`);
+  }
+  if (typeof copyToClipboard === 'boolean') {
+    const flag = copyToClipboard ? '1' : '0';
+    formData.copyToClipboard = flag;
+    queryParts.push(`copyToClipboard=${flag}`);
   }
 
   const qs = queryParts.length ? `?${queryParts.join('&')}` : '';

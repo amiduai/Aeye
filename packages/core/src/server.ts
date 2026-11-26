@@ -337,9 +337,20 @@ export class AeyeCoreServer {
         rawCaptureMode === 'auto_send'
           ? rawCaptureMode
           : undefined;
+      const rawCopyClipboard = pickStr(
+        'copyToClipboard',
+        'copyToClipboard',
+        'x-aeye-copy-clipboard'
+      ).toLowerCase();
+      const copyToClipboard: boolean | undefined =
+        rawCopyClipboard === 'true' || rawCopyClipboard === '1'
+          ? true
+          : rawCopyClipboard === 'false' || rawCopyClipboard === '0'
+            ? false
+            : undefined;
 
       console.log(
-        `[Aeye Core] /api/upload file=${data.filename} batch=${batchId ?? '-'} agent=${targetAgentId ?? '-'} session=${targetSessionId ?? '-'} title=${targetSessionTitle ?? '-'} mode=${captureMode ?? 'inject_input'}`
+        `[Aeye Core] /api/upload file=${data.filename} batch=${batchId ?? '-'} agent=${targetAgentId ?? '-'} session=${targetSessionId ?? '-'} title=${targetSessionTitle ?? '-'} mode=${captureMode ?? 'inject_input'} clip=${copyToClipboard ?? '-'}`
       );
 
       const saved = await this.inbox.saveImage({
@@ -361,6 +372,7 @@ export class AeyeCoreServer {
         targetSessionId,
         targetSessionTitle,
         captureMode,
+        copyToClipboard,
         timestamp: Date.now(),
       });
 

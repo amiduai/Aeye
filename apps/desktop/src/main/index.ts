@@ -234,21 +234,80 @@ async function bootstrap(): Promise<void> {
     return null;
   };
 
+  const copyFileToSystemClipboard = (filePath: string, filename: string): Promise<void> =>
+    new Promise((resolve) => {
+      if (process.platform !== 'darwin') {
+        const img = nativeImage.createFromPath(filePath);
+        if (!img.isEmpty()) {
+          clipboard.writeImage(img);
+        }
+        resolve();
+        return;
+      }
+
+      const helperPath = resolveMacSessionPasteHelper();
+      if (helperPath) {
+        execFile(
+          helperPath,
+          ['--file', filePath, '--clipboard-only', '1'],
+          { timeout: 4000 },
+          (err, stdout) => {
+            if (stdout?.trim()) console.log(`[Aeye] mac-session-paste: ${stdout.trim()}`);
+            if (err) {
+              console.error('[Aeye] Clipboard helper error:', err);
+              const img = nativeImage.createFromPath(filePath);
+              if (!img.isEmpty()) {
+                clipboard.writeImage(img);
+              }
+            }
+            resolve();
+          }
+        );
+        return;
+      }
+
+      const isVideo = filename.endsWith('.mp4') || filename.endsWith('.mov');
+      const escaped = filePath.replace(/"/g, '\\"');
+      const script = isVideo
+        ? `set the clipboard to (POSIX file "${escaped}")`
+        : `set the clipboard to (read (POSIX file "${escaped}") as JPEG picture)`;
+
+      execFile('osascript', ['-e', script], (err) => {
+        if (err) {
+          console.error('[Aeye] Clipboard copy error:', err);
+          const img = nativeImage.createFromPath(filePath);
+          if (!img.isEmpty()) {
+            clipboard.writeImage(img);
+          }
+        }
+        resolve();
+      });
+    });
+
   coreServer.onEvent((event) => {
     if (mainWindow && !mainWindow.isDestroyed()) {
       mainWindow.webContents.send('aeye:event', event);
     }
 
-    // 手机一拍完，仅在未指定模式或模式为 inject_input 时切换电脑端对应会话并粘贴进输入框草稿
-    if (
-      event.type === 'inbox.updated' &&
-      event.action === 'added' &&
-      coreServer &&
-      (!event.captureMode || event.captureMode === 'inject_input')
-    ) {
+    if (event.type === 'inbox.updated' && event.action === 'added' && coreServer) {
       try {
         const item = coreServer.getInboxManager().getImage(event.imageId);
         if (!item || !fs.existsSync(item.absolutePath)) return;
+
+        const mode = event.captureMode ?? 'inject_input';
+        const shouldPasteToInput = mode === 'inject_input';
+        const shouldCopyOnly = !shouldPasteToInput && event.copyToClipboard === true;
+
+        if (!shouldPasteToInput && !shouldCopyOnly) {
+          return;
+        }
+
+        if (shouldCopyOnly) {
+          pasteQueue = pasteQueue.then(() =>
+            copyFileToSystemClipboard(item.absolutePath, item.filename)
+          );
+          return;
+        }
 
         const batchKey = event.batchId || item.batchId;
         const alreadySwitched = Boolean(batchKey && switchedBatches.has(batchKey));
@@ -285,6 +344,8 @@ async function bootstrap(): Promise<void> {
                   event.targetSessionTitle ?? '',
                   '--skip-switch',
                   alreadySwitched ? '1' : '0',
+                  '--restore-clipboard',
+                  event.copyToClipboard === false ? '1' : '0',
                 ];
                 execFile(helperPath, args, { timeout: 6000 }, (err, stdout, stderr) => {
                   if (stdout?.trim()) console.log(`[Aeye] mac-session-paste: ${stdout.trim()}`);

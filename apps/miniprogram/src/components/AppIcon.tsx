@@ -29,6 +29,7 @@ import uploadWhite from '../assets/icons/upload-white.png';
 import laptopAccent from '../assets/icons/laptop-accent.png';
 import xMuted from '../assets/icons/x-muted.png';
 import refreshLight from '../assets/icons/refresh-light.png';
+import clipboardMuted from '../assets/icons/clipboard-muted.png';
 
 export const ICON_MAP = {
   'settings-white': settingsWhite,
@@ -61,6 +62,7 @@ export const ICON_MAP = {
   'laptop-accent': laptopAccent,
   'x-muted': xMuted,
   'refresh-light': refreshLight,
+  'clipboard-muted': clipboardMuted,
 } as const;
 
 export type AppIconName = keyof typeof ICON_MAP;

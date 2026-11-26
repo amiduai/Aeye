@@ -507,6 +507,33 @@ func writeFileToClipboard(filePath: String) {
     }
 }
 
+func snapshotPasteboard() -> [[(NSPasteboard.PasteboardType, Data)]] {
+    let pb = NSPasteboard.general
+    guard let items = pb.pasteboardItems else { return [] }
+    return items.map { item in
+        item.types.compactMap { t in
+            if let d = item.data(forType: t) {
+                return (t, d)
+            }
+            return nil
+        }
+    }.filter { !$0.isEmpty }
+}
+
+func restorePasteboard(_ snapshot: [[(NSPasteboard.PasteboardType, Data)]]) {
+    let pb = NSPasteboard.general
+    pb.clearContents()
+    if snapshot.isEmpty { return }
+    let items: [NSPasteboardItem] = snapshot.map { pairs in
+        let item = NSPasteboardItem()
+        for (t, d) in pairs {
+            item.setData(d, forType: t)
+        }
+        return item
+    }
+    pb.writeObjects(items)
+}
+
 func findTargetApp(agentId: String) -> NSRunningApplication? {
     let running = NSWorkspace.shared.runningApplications
     let guiApps = running.filter { $0.activationPolicy == .regular }
@@ -546,6 +573,16 @@ let agentId = args["agent"] ?? "antigravity"
 let sessionId = args["session"] ?? ""
 let sessionTitle = args["title"] ?? ""
 let skipSwitch = (args["skip-switch"] ?? "0") == "1"
+let clipboardOnly = (args["clipboard-only"] ?? "0") == "1"
+let shouldRestoreClipboard = (args["restore-clipboard"] ?? "0") == "1"
+
+if clipboardOnly {
+    writeFileToClipboard(filePath: filePath)
+    print("clipboardOnly=1")
+    exit(0)
+}
+
+let savedClipboard = shouldRestoreClipboard ? snapshotPasteboard() : []
 
 guard let targetApp = findTargetApp(agentId: agentId) else {
     // Still copy to clipboard even if no target app is running
@@ -620,4 +657,8 @@ if let wins = winsRef as? [AXUIElement],
 writeFileToClipboard(filePath: filePath)
 usleep(60_000)
 sendKeystroke(keyCode: 9, flags: .maskCommand) // Cmd + V
+if shouldRestoreClipboard {
+    usleep(260_000)
+    restorePasteboard(savedClipboard)
+}
 print("trusted=\(AXIsProcessTrusted()) app=\(targetApp.localizedName ?? "-") agent=\(agentId) session=\(sessionId) switch=\(switchStatus) focusInput=\(focusedInput)")

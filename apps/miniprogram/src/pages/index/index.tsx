@@ -8,10 +8,12 @@ import {
   fetchSessions,
   injectImages,
   loadCaptureMode,
+  loadCopyToClipboard,
   loadSavedConnection,
   loadSelectedTarget,
   pairFromUri,
   saveCaptureMode,
+  saveCopyToClipboard,
   saveSelectedTarget,
   uploadLocalImage,
   wsManager,
@@ -64,6 +66,7 @@ export default function IndexPage() {
   const [online, setOnline] = useState(false);
   const [screenView, setScreenView] = useState<ScreenView>('camera');
   const [captureMode, setCaptureMode] = useState<CaptureMode>(() => loadCaptureMode());
+  const [copyToClipboard, setCopyToClipboard] = useState<boolean>(() => loadCopyToClipboard());
   const [showSettings, setShowSettings] = useState(false);
 
   const [agents, setAgents] = useState<AgentInfo[]>(DEFAULT_AGENTS);
@@ -185,6 +188,7 @@ export default function IndexPage() {
       const savedTarget = loadSelectedTarget();
       setTarget(savedTarget);
       setCaptureMode(loadCaptureMode());
+      setCopyToClipboard(loadCopyToClipboard());
 
       if (!saved) {
         setOnline(false);
@@ -323,6 +327,14 @@ export default function IndexPage() {
     saveCaptureMode(nextMode);
   };
 
+  const handleToggleCopyToClipboard = () => {
+    setCopyToClipboard((prev) => {
+      const next = !prev;
+      saveCopyToClipboard(next);
+      return next;
+    });
+  };
+
   const handleSelectSession = (
     agentId: AgentId,
     sessionId: string,
@@ -356,7 +368,14 @@ export default function IndexPage() {
         const uploadedIds: string[] = [];
 
         for (let i = 0; i < filePaths.length; i++) {
-          const res = await uploadLocalImage(conn, filePaths[i], batchId, target, captureMode);
+          const res = await uploadLocalImage(
+            conn,
+            filePaths[i],
+            batchId,
+            target,
+            captureMode,
+            copyToClipboard
+          );
           uploadedIds.push(res.image.id);
         }
 
@@ -384,7 +403,7 @@ export default function IndexPage() {
         Taro.showToast({ title: msg, icon: 'none' });
       }
     },
-    [conn, online, target, captureMode]
+    [conn, online, target, captureMode, copyToClipboard]
   );
 
   const fallbackCapture = useCallback(
@@ -1083,8 +1102,10 @@ export default function IndexPage() {
       <SettingsSheet
         visible={showSettings}
         mode={captureMode}
+        copyToClipboard={copyToClipboard}
         inboxDir={conn.inboxDir}
         onSelectMode={handleSelectMode}
+        onToggleCopyToClipboard={handleToggleCopyToClipboard}
         onClose={() => setShowSettings(false)}
       />
     </View>

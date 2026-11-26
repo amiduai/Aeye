@@ -20,6 +20,7 @@ export type ServerEvent =
       targetSessionId?: string;
       targetSessionTitle?: string;
       captureMode?: CaptureMode;
+      copyToClipboard?: boolean;
       timestamp: number;
     }
   | {

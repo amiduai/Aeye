@@ -40,16 +40,20 @@ export function getCaptureModeOption(mode: CaptureMode): CaptureModeOption {
 interface SettingsSheetProps {
   visible: boolean;
   mode: CaptureMode;
+  copyToClipboard: boolean;
   inboxDir?: string;
   onSelectMode: (mode: CaptureMode) => void;
+  onToggleCopyToClipboard: () => void;
   onClose: () => void;
 }
 
 export function SettingsSheet({
   visible,
   mode,
+  copyToClipboard,
   inboxDir,
   onSelectMode,
+  onToggleCopyToClipboard,
   onClose,
 }: SettingsSheetProps) {
   if (!visible) return null;
@@ -112,9 +116,23 @@ export function SettingsSheet({
           <AppIcon name='check-green' size={30} />
         </View>
 
+        <View className='sheet-check-row' onClick={onToggleCopyToClipboard}>
+          <AppIcon name='clipboard-muted' size={34} />
+          <View className='sheet-dir-text'>
+            <Text className='sheet-dir-label'>同时复制到剪切板</Text>
+            <Text className='sheet-dir-sub'>上传后自动写入电脑剪切板，可直接粘贴</Text>
+          </View>
+          <View className={`sheet-checkbox ${copyToClipboard ? 'sheet-checkbox--on' : ''}`}>
+            {copyToClipboard && <AppIcon name='check-white' size={24} />}
+          </View>
+        </View>
+
         <View className='sheet-current-choice' onClick={onClose}>
           <AppIcon name='circle-check-green' size={30} />
-          <Text className='sheet-current-label'>当前选择：{activeOpt.title}</Text>
+          <Text className='sheet-current-label'>
+            当前选择：{activeOpt.title}
+            {copyToClipboard ? ' · 同步剪切板' : ''}
+          </Text>
         </View>
       </View>
     </View>

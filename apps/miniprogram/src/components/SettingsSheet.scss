@@ -185,6 +185,41 @@
   white-space: nowrap;
 }
 
+.sheet-dir-sub {
+  font-size: 21rpx;
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+
+.sheet-check-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 20rpx;
+  padding: 6rpx 0;
+}
+
+.sheet-check-row:active {
+  opacity: 0.85;
+}
+
+.sheet-checkbox {
+  width: 38rpx;
+  height: 38rpx;
+  border-radius: 10rpx;
+  border: 3rpx solid var(--border-strong);
+  background-color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sheet-checkbox--on {
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
 .sheet-current-choice {
   width: 100%;
   height: 92rpx;
