@@ -7,15 +7,15 @@ export default defineAppConfig({
   ],
   window: {
     backgroundTextStyle: 'light',
-    navigationBarBackgroundColor: '#0f1115',
+    navigationBarBackgroundColor: '#0A0A0C',
     navigationBarTitleText: 'Aeye',
     navigationBarTextStyle: 'white',
-    backgroundColor: '#0f1115',
+    backgroundColor: '#0A0A0C',
   },
   tabBar: {
-    color: '#8b95a5',
-    selectedColor: '#3b82f6',
-    backgroundColor: '#14171f',
+    color: '#9C9CA4',
+    selectedColor: '#3BD471',
+    backgroundColor: '#0A0A0C',
     borderStyle: 'black',
     list: [
       {
@@ -29,12 +29,6 @@ export default defineAppConfig({
         text: '外挂目录',
         iconPath: 'assets/tabs/folder.png',
         selectedIconPath: 'assets/tabs/folder-active.png',
-      },
-      {
-        pagePath: 'pages/connect/index',
-        text: '设备',
-        iconPath: 'assets/tabs/link.png',
-        selectedIconPath: 'assets/tabs/link-active.png',
       },
     ],
   },

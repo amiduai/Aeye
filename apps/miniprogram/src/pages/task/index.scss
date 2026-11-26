@@ -1,25 +1,77 @@
+.task-screen {
+  background-color: var(--bg);
+}
+
+.task-scroll {
+  flex: 1;
+  height: 0;
+}
+
+.task-body {
+  padding: 24rpx 32rpx calc(48rpx + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
 .meta-card {
   display: flex;
   flex-direction: column;
-  gap: 10rpx;
+  gap: 16rpx;
 }
 
 .meta-row {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
-  font-size: 24rpx;
+  align-items: center;
+  gap: 20rpx;
+  font-size: 25rpx;
+}
+
+.meta-label {
+  color: var(--text-secondary);
+}
+
+.meta-value {
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta-status {
+  font-weight: 600;
+}
+
+.output-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.section-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.section-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--text-primary);
 }
 
 .output-box {
-  background-color: #0f1115;
-  border: 2rpx solid #272c37;
-  border-radius: 14rpx;
-  padding: 20rpx;
+  background-color: var(--bg);
+  border: 2rpx solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 24rpx;
   min-height: 360rpx;
   font-size: 26rpx;
   line-height: 1.65;
-  color: #e5e7eb;
+  color: var(--text-muted);
   white-space: pre-wrap;
   word-break: break-all;
 }

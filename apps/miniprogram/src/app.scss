@@ -1,35 +1,67 @@
 page {
-  /* Surface Tokens */
-  --surface-bg: #0b0c0e;
-  --surface-card: #15181e;
-  --surface-card-subtle: #1c2027;
-  --surface-border: #242933;
-  --surface-border-subtle: #1e222a;
+  /* Base / Surface Tokens (Pencil Design System · tB4qH) */
+  --bg: #0a0a0c;
+  --device: #111114;
+  --surface-deep: #0b120f;
+  --surface-subtle: #17171b;
+  --surface: #1a1a1e;
+  --surface-raised: #232327;
+  --border: #2b2b30;
+  --border-strong: #3a3a42;
+  --hairline: rgba(255, 255, 255, 0.25);
+  --overlay: rgba(0, 0, 0, 0.65);
+  --overlay-soft: rgba(0, 0, 0, 0.35);
 
-  /* Brand & Functional Tokens */
-  --brand: #3b82f6;
-  --brand-subtle: #1d3356;
-  --status-ok: #10b981;
+  /* Text Tokens */
+  --text-primary: #ffffff;
+  --text-muted: #e6e6ea;
+  --text-strong: #c9c9d0;
+  --text-secondary: #9c9ca4;
+  --text-tertiary: #6e6e76;
+
+  /* Accent Tokens (Emerald Green) */
+  --accent: #22b45f;
+  --accent-bright: #3bd471;
+  --accent-strong: #1e9a52;
+  --accent-line: #2fa45e;
+  --accent-deep: #1e4a30;
+  --accent-soft: #12351f;
+  --accent-surface: #12211a;
+  --accent-contrast: #cdebd9;
+  --accent-glow: rgba(34, 180, 95, 0.2);
+
+  /* Semantic Tokens */
+  --danger: #e4574f;
+  --danger-soft: rgba(228, 87, 79, 0.12);
+  --success: #8fe0ae;
+
+  /* Legacy aliases mapped to new tokens for subpages */
+  --surface-bg: var(--bg);
+  --surface-card: var(--surface-subtle);
+  --surface-card-subtle: var(--surface-raised);
+  --surface-border: var(--border);
+  --surface-border-subtle: var(--border);
+  --brand: var(--accent);
+  --brand-subtle: var(--accent-surface);
+  --status-ok: var(--accent-bright);
   --status-warn: #f59e0b;
-  --status-error: #ef4444;
+  --status-error: var(--danger);
+  --text-main: var(--text-primary);
+  --text-sub: var(--text-secondary);
 
-  /* Typography Tokens */
-  --text-main: #f3f5f8;
-  --text-muted: #848ea1;
-  --text-sub: #5d6778;
-
-  /* Radius Tokens (4px阶梯) */
-  --radius-sm: 8rpx;
-  --radius-md: 16rpx;
-  --radius-lg: 24rpx;
-  --radius-xl: 32rpx;
+  /* Radius Scale (4px / 8rpx grid) */
+  --radius-sm: 16rpx;
+  --radius-md: 24rpx;
+  --radius-lg: 32rpx;
+  --radius-xl: 40rpx;
+  --radius-sheet: 52rpx;
   --radius-full: 9999rpx;
 
-  background-color: var(--surface-bg);
-  color: var(--text-main);
-  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
-  font-size: 28rpx;
-  line-height: 1.5;
+  background-color: var(--bg);
+  color: var(--text-primary);
+  font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+  font-size: 26rpx;
+  line-height: 1.45;
   box-sizing: border-box;
 }
 
@@ -37,42 +69,39 @@ view,
 text,
 button,
 input,
-textarea {
+textarea,
+scroll-view {
   box-sizing: border-box;
 }
 
-/* 一屏沉浸容器：禁止多余滚动，4px(8rpx)网格规范 */
 .screen-container {
   width: 100vw;
   height: 100vh;
-  padding: 32rpx 32rpx 48rpx;
+  background-color: var(--bg);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   box-sizing: border-box;
   overflow: hidden;
 }
 
-/* 基础卡片 */
 .card-unit {
-  background-color: var(--surface-card);
-  border: 2rpx solid var(--surface-border);
+  background-color: var(--surface-subtle);
+  border: 2rpx solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 24rpx;
+  padding: 28rpx;
 }
 
-/* 极简按钮 */
 .btn-unit {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 80rpx;
+  height: 88rpx;
   border-radius: var(--radius-md);
-  font-size: 28rpx;
+  font-size: 27rpx;
   font-weight: 600;
-  border: 2rpx solid var(--surface-border);
-  background-color: var(--surface-card-subtle);
-  color: var(--text-main);
+  border: 2rpx solid var(--border);
+  background-color: var(--surface-raised);
+  color: var(--text-primary);
   padding: 0 32rpx;
   margin: 0;
   line-height: normal;
@@ -82,19 +111,37 @@ textarea {
   display: none;
 }
 
+.btn-unit:active {
+  opacity: 0.85;
+  transform: scale(0.98);
+}
+
 .btn-unit--primary {
-  background-color: var(--brand);
-  border-color: var(--brand);
-  color: #ffffff;
+  background: linear-gradient(135deg, var(--accent-bright) 0%, var(--accent) 100%);
+  border-color: var(--accent-line);
+  color: #0a0a0c;
+}
+
+.btn-unit--accent-soft {
+  background-color: var(--accent-surface);
+  border-color: var(--accent-line);
+  color: var(--text-muted);
+}
+
+.btn-unit--danger {
+  background-color: var(--danger-soft);
+  border-color: transparent;
+  color: var(--danger);
 }
 
 .btn-unit--sm {
-  height: 56rpx;
+  height: 64rpx;
   font-size: 24rpx;
   padding: 0 24rpx;
-  border-radius: var(--radius-sm);
+  border-radius: 20rpx;
 }
 
 .mono-font {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: 'Inter', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
 }

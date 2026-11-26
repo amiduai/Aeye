@@ -1,4 +1,6 @@
 export default definePageConfig({
-  navigationBarTitleText: '电脑外挂目录',
+  navigationStyle: 'custom',
+  navigationBarTitleText: '外挂目录',
   enablePullDownRefresh: true,
+  backgroundColor: '#0A0A0C',
 });

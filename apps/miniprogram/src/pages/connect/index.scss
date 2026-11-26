@@ -1,122 +1,101 @@
 .connect-screen {
   justify-content: space-between;
-  padding: 64rpx 32rpx 48rpx;
-  background-color: var(--surface-bg);
+  padding: 40rpx 40rpx calc(48rpx + env(safe-area-inset-bottom));
+  background-color: var(--bg);
 }
 
-.connect-header {
+.connect-center {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 12rpx;
+  align-items: center;
+  justify-content: center;
+  gap: 24rpx;
+}
+
+.connect-scan-box {
+  width: 280rpx;
+  height: 280rpx;
+  border-radius: 52rpx;
+  background: radial-gradient(circle at center, #0b120f 0%, #12211a 100%);
+  border: 2rpx solid var(--accent);
+  box-shadow: 0 0 48rpx var(--accent-glow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16rpx;
 }
 
 .connect-title {
-  font-size: 40rpx;
+  font-size: 44rpx;
   font-weight: 700;
-  color: var(--text-main);
-  letter-spacing: -1rpx;
+  color: var(--text-primary);
 }
 
 .connect-subtitle {
   font-size: 26rpx;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
-/* 核心扫码主卡片 */
-.connect-card {
-  background-color: var(--surface-card);
-  border: 2rpx solid var(--surface-border);
-  border-radius: var(--radius-xl);
-  padding: 48rpx 32rpx;
+.connect-scan-cta {
+  width: 360rpx;
+  margin-top: 24rpx;
+}
+
+.connect-top {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 24rpx;
+  gap: 28rpx;
 }
 
-.scan-btn-primary {
-  width: 100%;
-  height: 96rpx;
-  background-color: var(--brand);
-  border-radius: var(--radius-lg);
+.connected-hero {
+  border-radius: 36rpx;
+  background: linear-gradient(135deg, #12211a 0%, #0b120f 100%);
+  border: 2rpx solid var(--accent-line);
+  padding: 32rpx;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 28rpx;
+}
+
+.connected-hero-check {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: var(--radius-full);
+  background-color: var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8rpx 24rpx rgba(59, 130, 246, 0.3);
+  flex-shrink: 0;
 }
 
-.scan-btn-primary:active {
-  opacity: 0.88;
-  transform: scale(0.98);
-}
-
-.scan-btn-primary-text {
-  color: #ffffff;
-  font-size: 32rpx;
-  font-weight: 700;
-  letter-spacing: 1rpx;
-}
-
-.connect-tip {
-  font-size: 24rpx;
-  color: var(--text-sub);
-  text-align: center;
-}
-
-/* 已绑定设备卡片 */
-.device-card {
-  background-color: var(--surface-card);
-  border: 2rpx solid var(--surface-border);
-  border-radius: var(--radius-xl);
-  padding: 32rpx;
+.connected-hero-text {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 32rpx;
+  gap: 8rpx;
 }
 
-.device-card-header {
-  display: flex;
-  flex-direction: column;
-  gap: 12rpx;
-}
-
-.device-status-badge {
-  display: inline-flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 12rpx;
-  align-self: flex-start;
-  background-color: rgba(16, 185, 129, 0.12);
-  border-radius: var(--radius-full);
-  padding: 4rpx 16rpx;
-}
-
-.status-dot-active {
-  width: 12rpx;
-  height: 12rpx;
-  border-radius: var(--radius-full);
-  background-color: var(--status-ok);
-}
-
-.device-status-text {
-  font-size: 22rpx;
+.connected-hero-name {
+  font-size: 34rpx;
   font-weight: 600;
-  color: var(--status-ok);
+  color: var(--text-primary);
 }
 
-.device-name-text {
-  font-size: 36rpx;
-  font-weight: 700;
-  color: var(--text-main);
+.connected-hero-ip {
+  font-size: 25rpx;
+  color: var(--text-secondary);
 }
 
-.device-info-list {
+.device-info-card {
+  background-color: var(--surface-subtle);
+  border: 2rpx solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24rpx 28rpx;
   display: flex;
   flex-direction: column;
-  gap: 16rpx;
-  background-color: var(--surface-bg);
-  border-radius: var(--radius-md);
-  padding: 20rpx 24rpx;
+  gap: 20rpx;
 }
 
 .device-info-row {
@@ -124,25 +103,35 @@
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
+  gap: 20rpx;
+}
+
+.device-info-divider {
+  width: 100%;
+  height: 2rpx;
+  background-color: var(--border);
 }
 
 .info-label {
-  font-size: 24rpx;
-  color: var(--text-muted);
+  font-size: 25rpx;
+  color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .info-value {
   font-size: 24rpx;
-  color: var(--text-main);
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .device-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16rpx;
+  gap: 20rpx;
 }
 
-/* 底部辅助链接 */
 .connect-footer {
   display: flex;
   flex-direction: column;
@@ -151,18 +140,18 @@
 }
 
 .footer-link {
-  font-size: 24rpx;
-  color: var(--brand);
+  font-size: 25rpx;
+  color: var(--accent-bright);
 }
 
 .footer-link--muted {
-  color: var(--text-sub);
+  color: var(--text-tertiary);
 }
 
 .trouble-card {
   width: 100%;
-  background-color: var(--surface-card);
-  border: 2rpx solid var(--surface-border);
+  background-color: var(--surface-subtle);
+  border: 2rpx solid var(--border);
   border-radius: var(--radius-md);
   padding: 24rpx;
   display: flex;
@@ -171,7 +160,7 @@
 }
 
 .trouble-item {
-  font-size: 22rpx;
-  color: var(--text-muted);
-  line-height: 1.6;
+  font-size: 23rpx;
+  color: var(--text-secondary);
+  line-height: 1.55;
 }

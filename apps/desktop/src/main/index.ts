@@ -239,8 +239,13 @@ async function bootstrap(): Promise<void> {
       mainWindow.webContents.send('aeye:event', event);
     }
 
-    // 手机一拍完，按所选目标切换电脑端对应会话（含新建会话/历史会话）并实时粘贴进输入框草稿（不点发送）
-    if (event.type === 'inbox.updated' && event.action === 'added' && coreServer) {
+    // 手机一拍完，仅在未指定模式或模式为 inject_input 时切换电脑端对应会话并粘贴进输入框草稿
+    if (
+      event.type === 'inbox.updated' &&
+      event.action === 'added' &&
+      coreServer &&
+      (!event.captureMode || event.captureMode === 'inject_input')
+    ) {
       try {
         const item = coreServer.getInboxManager().getImage(event.imageId);
         if (!item || !fs.existsSync(item.absolutePath)) return;
