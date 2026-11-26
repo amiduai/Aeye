@@ -6,6 +6,7 @@ import {
   type AgentListResponse,
   type AgentSession,
   type AgentSessionsResponse,
+  type CaptureMode,
   type DeleteImageResponse,
   type HealthResponse,
   type InboxListResponse,
@@ -19,6 +20,7 @@ import {
 
 const STORAGE_CONN_KEY = 'aeye_connection_v1';
 const STORAGE_TARGET_KEY = 'aeye_target_v1';
+const STORAGE_CAPTURE_MODE_KEY = 'aeye_capture_mode_v1';
 
 export interface SavedConnection {
   host: string;
@@ -92,6 +94,22 @@ export function loadSelectedTarget(): SelectedTarget {
 
 export function saveSelectedTarget(target: SelectedTarget): void {
   Taro.setStorageSync(STORAGE_TARGET_KEY, target);
+}
+
+export function loadCaptureMode(): CaptureMode {
+  try {
+    const raw = Taro.getStorageSync(STORAGE_CAPTURE_MODE_KEY);
+    if (raw === 'save_only' || raw === 'inject_input' || raw === 'auto_send') {
+      return raw;
+    }
+  } catch {
+    // ignore
+  }
+  return 'inject_input';
+}
+
+export function saveCaptureMode(mode: CaptureMode): void {
+  Taro.setStorageSync(STORAGE_CAPTURE_MODE_KEY, mode);
 }
 
 export function getBaseUrl(conn: Pick<SavedConnection, 'host' | 'port'>): string {
@@ -280,7 +298,8 @@ export async function uploadLocalImage(
   conn: SavedConnection,
   filePath: string,
   batchId?: string,
-  target?: Pick<SelectedTarget, 'agentId' | 'sessionId' | 'sessionTitle'>
+  target?: Pick<SelectedTarget, 'agentId' | 'sessionId' | 'sessionTitle'>,
+  captureMode?: CaptureMode
 ): Promise<UploadResponse> {
   const formData: Record<string, string> = { source: 'miniprogram' };
   const queryParts: string[] = [];
@@ -299,6 +318,10 @@ export async function uploadLocalImage(
   if (target?.sessionTitle) {
     formData.sessionTitle = target.sessionTitle;
     queryParts.push(`sessionTitle=${encodeURIComponent(target.sessionTitle)}`);
+  }
+  if (captureMode) {
+    formData.captureMode = captureMode;
+    queryParts.push(`captureMode=${encodeURIComponent(captureMode)}`);
   }
 
   const qs = queryParts.length ? `?${queryParts.join('&')}` : '';

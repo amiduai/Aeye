@@ -11,6 +11,7 @@ import {
   type AgentId,
   type AgentListResponse,
   type AgentSessionsResponse,
+  type CaptureMode,
   type ClientEvent,
   type DeleteImageResponse,
   type HealthResponse,
@@ -326,9 +327,16 @@ export class AeyeCoreServer {
       const targetSessionId = pickStr('sessionId', 'sessionId', 'x-aeye-session-id') || undefined;
       const targetSessionTitle =
         pickStr('sessionTitle', 'sessionTitle', 'x-aeye-session-title') || undefined;
+      const rawCaptureMode = pickStr('captureMode', 'captureMode', 'x-aeye-capture-mode');
+      const captureMode: CaptureMode | undefined =
+        rawCaptureMode === 'save_only' ||
+        rawCaptureMode === 'inject_input' ||
+        rawCaptureMode === 'auto_send'
+          ? rawCaptureMode
+          : undefined;
 
       console.log(
-        `[Aeye Core] /api/upload file=${data.filename} batch=${batchId ?? '-'} agent=${targetAgentId ?? '-'} session=${targetSessionId ?? '-'} title=${targetSessionTitle ?? '-'}`
+        `[Aeye Core] /api/upload file=${data.filename} batch=${batchId ?? '-'} agent=${targetAgentId ?? '-'} session=${targetSessionId ?? '-'} title=${targetSessionTitle ?? '-'} mode=${captureMode ?? 'inject_input'}`
       );
 
       const saved = await this.inbox.saveImage({
@@ -349,6 +357,7 @@ export class AeyeCoreServer {
         targetAgentId,
         targetSessionId,
         targetSessionTitle,
+        captureMode,
         timestamp: Date.now(),
       });
 

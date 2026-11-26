@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import Taro, { useDidShow, usePullDownRefresh } from '@tarojs/taro';
-import { Image, Text, View } from '@tarojs/components';
+import { Image, ScrollView, Text, View } from '@tarojs/components';
 import type { InboxBatch, InboxImage } from '@aeye/protocol';
 import {
   buildImageUrl,
@@ -12,6 +12,8 @@ import {
   type SavedConnection,
   type SelectedTarget,
 } from '../../services/aeyeClient';
+import { AppIcon } from '../../components/AppIcon';
+import { BrandHeader } from '../../components/BrandHeader';
 import './index.scss';
 
 export default function InboxPage() {
@@ -74,7 +76,7 @@ export default function InboxPage() {
   const handleInject = async () => {
     if (!conn || !selectedIds.length) return;
     try {
-      Taro.showLoading({ title: '注入中…' });
+      Taro.showLoading({ title: '发送中…' });
       const res = await injectImages(conn, {
         agentId: target.agentId,
         sessionId: target.sessionId,
@@ -86,9 +88,9 @@ export default function InboxPage() {
       void Taro.navigateTo({
         url: `/pages/task/index?taskId=${encodeURIComponent(res.taskId)}`,
       });
-    } catch (err) {
+    } catch {
       Taro.hideLoading();
-      Taro.showToast({ title: '注入失败', icon: 'none' });
+      Taro.showToast({ title: '发送失败', icon: 'none' });
     }
   };
 
@@ -96,7 +98,7 @@ export default function InboxPage() {
     if (!conn || !selectedIds.length) return;
     const confirm = await Taro.showModal({
       title: '确认删除',
-      content: `从电脑外挂目录删除已勾选的 ${selectedIds.length} 张图片？`,
+      content: `从电脑外挂目录删除已勾选的 ${selectedIds.length} 项？`,
     });
     if (!confirm.confirm) return;
 
@@ -117,96 +119,93 @@ export default function InboxPage() {
 
   return (
     <View className='screen-container inbox-screen'>
-      {/* 顶部路径卡片 */}
-      <View className='card-unit inbox-top-card'>
-        <View className='inbox-title-group'>
-          <Text className='inbox-heading'>电脑外挂目录 ({total} 张)</Text>
-          <Text className='inbox-path-sub mono-font'>{inboxDir || '尚未连接电脑'}</Text>
-        </View>
-        <View className='btn-unit btn-unit--sm' onClick={() => void loadList()}>
-          {loading ? '刷新中' : '刷新'}
-        </View>
-      </View>
-
-      {/* 照片批次列表 */}
-      {!conn ? (
-        <View
-          className='card-unit'
-          style={{
-            textAlign: 'center',
-            padding: '64rpx 32rpx',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: '24rpx',
-          }}
-        >
-          <Text style={{ color: 'var(--text-muted)', fontSize: '26rpx' }}>
-            尚未连接电脑端 Aeye
-          </Text>
-          <View
-            className='btn-unit btn-unit--primary'
-            style={{ width: '320rpx' }}
-            onClick={() => void Taro.switchTab({ url: '/pages/index/index' })}
-          >
-            去扫码连接
+      <BrandHeader
+        title='外挂目录'
+        rightSlot={
+          <View className='inbox-refresh-btn' onClick={() => void loadList()}>
+            <AppIcon name='refresh-light' size={36} className={loading ? 'spin-icon' : ''} />
           </View>
-        </View>
-      ) : batches.length === 0 ? (
-        <View className='card-unit' style={{ textAlign: 'center', padding: '64rpx 0' }}>
-          <Text style={{ color: 'var(--text-muted)', fontSize: '26rpx' }}>
-            暂无照片，在首页拍照后会自动同步至电脑外挂目录
-          </Text>
-        </View>
-      ) : (
-        batches.map((batch) => (
-          <View key={batch.batchId} className='batch-section'>
-            <View className='batch-title-row'>
-              <Text className='batch-name-text'>{batch.date} · {batch.batchId}</Text>
-              <Text className='batch-count-tag'>{batch.images.length} 张</Text>
-            </View>
-            <View className='photo-grid-3'>
-              {batch.images.map((img) => {
-                const order = selectedIds.indexOf(img.id);
-                const isSelected = order >= 0;
-                return (
-                  <View
-                    key={img.id}
-                    className={`photo-cell ${isSelected ? 'photo-cell--active' : ''}`}
-                    onClick={() => toggleSelect(img.id)}
-                    onLongPress={() => handlePreview(batch, img)}
-                  >
-                    <Image
-                      className='photo-img'
-                      mode='aspectFill'
-                      lazyLoad
-                      src={buildImageUrl(conn, img.thumbUrl)}
-                    />
-                    <View
-                      className={`select-indicator ${isSelected ? 'select-indicator--checked' : ''}`}
-                    >
-                      {isSelected ? order + 1 : ''}
-                    </View>
-                    {img.source === 'glasses' && <Text className='source-badge'>眼镜</Text>}
-                  </View>
-                );
-              })}
-            </View>
-          </View>
-        ))
-      )}
+        }
+      />
 
-      {/* 底部勾选悬浮栏 */}
+      <ScrollView scrollY className='inbox-scroll'>
+        <View className='inbox-body'>
+          {/* Directory Summary Card */}
+          <View className='inbox-path-card'>
+            <AppIcon name='folder-muted' size={36} />
+            <View className='inbox-path-meta'>
+              <View className='inbox-path-head'>
+                <Text className='inbox-path-title'>电脑外挂目录</Text>
+                <Text className='inbox-count-pill mono-font'>{total} 张</Text>
+              </View>
+              <Text className='inbox-path-sub mono-font'>{inboxDir || '尚未连接电脑'}</Text>
+            </View>
+            {conn && <AppIcon name='check-green' size={30} />}
+          </View>
+
+          {!conn ? (
+            <View className='inbox-empty-card'>
+              <Text className='inbox-empty-text'>尚未连接电脑端 Aeye</Text>
+              <View
+                className='btn-unit btn-unit--primary inbox-empty-cta'
+                onClick={() => void Taro.switchTab({ url: '/pages/index/index' })}
+              >
+                去扫码连接
+              </View>
+            </View>
+          ) : batches.length === 0 ? (
+            <View className='inbox-empty-card'>
+              <Text className='inbox-empty-text'>
+                暂无素材，在拍摄页拍照或录像后会自动同步至外挂目录
+              </Text>
+            </View>
+          ) : (
+            batches.map((batch) => (
+              <View key={batch.batchId} className='batch-section'>
+                <View className='batch-title-row'>
+                  <Text className='batch-name-text mono-font'>
+                    {batch.date} · {batch.batchId}
+                  </Text>
+                  <Text className='batch-count-tag'>{batch.images.length} 项</Text>
+                </View>
+                <View className='photo-grid-3'>
+                  {batch.images.map((img) => {
+                    const order = selectedIds.indexOf(img.id);
+                    const isSelected = order >= 0;
+                    return (
+                      <View
+                        key={img.id}
+                        className={`photo-cell ${isSelected ? 'photo-cell--active' : ''}`}
+                        onClick={() => toggleSelect(img.id)}
+                        onLongPress={() => handlePreview(batch, img)}
+                      >
+                        <Image
+                          className='photo-img'
+                          mode='aspectFill'
+                          lazyLoad
+                          src={buildImageUrl(conn, img.thumbUrl)}
+                        />
+                        <View
+                          className={`select-indicator ${isSelected ? 'select-indicator--checked' : ''}`}
+                        >
+                          {isSelected ? order + 1 : ''}
+                        </View>
+                        {img.source === 'glasses' && <Text className='source-badge'>眼镜</Text>}
+                      </View>
+                    );
+                  })}
+                </View>
+              </View>
+            ))
+          )}
+        </View>
+      </ScrollView>
+
       {selectedIds.length > 0 && (
         <View className='bottom-dock'>
           <View className='dock-action-row'>
             <View
-              className='btn-unit btn-unit--sm'
-              style={{
-                color: 'var(--status-error)',
-                backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                borderColor: 'transparent',
-              }}
+              className='btn-unit btn-unit--sm btn-unit--danger'
               onClick={() => void handleDelete()}
             >
               删除
@@ -215,11 +214,10 @@ export default function InboxPage() {
               取消
             </View>
             <View
-              className='btn-unit btn-unit--primary'
-              style={{ flex: 1, height: '72rpx', fontSize: '26rpx' }}
+              className='btn-unit btn-unit--primary dock-send-btn'
               onClick={() => void handleInject()}
             >
-              发送至会话 ({selectedIds.length}张)
+              发送至 {target.agentId} ({selectedIds.length})
             </View>
           </View>
         </View>

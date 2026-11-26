@@ -1,3 +1,5 @@
 export default definePageConfig({
-  navigationBarTitleText: 'Aeye 拍摄',
+  navigationStyle: 'custom',
+  navigationBarTitleText: 'Aeye',
+  backgroundColor: '#0A0A0C',
 });

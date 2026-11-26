@@ -1,5 +1,7 @@
 import type { AgentId, MediaSource } from './index.js';
 
+export type CaptureMode = 'save_only' | 'inject_input' | 'auto_send';
+
 export type ServerEvent =
   | {
       type: 'connected';
@@ -17,6 +19,7 @@ export type ServerEvent =
       targetAgentId?: AgentId;
       targetSessionId?: string;
       targetSessionTitle?: string;
+      captureMode?: CaptureMode;
       timestamp: number;
     }
   | {

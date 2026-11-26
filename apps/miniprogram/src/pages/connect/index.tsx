@@ -7,6 +7,7 @@ import {
   pairFromUri,
   type SavedConnection,
 } from '../../services/aeyeClient';
+import { AppIcon } from '../../components/AppIcon';
 import './index.scss';
 
 export default function ConnectPage() {
@@ -14,8 +15,7 @@ export default function ConnectPage() {
   const [showTroubleshooting, setShowTroubleshooting] = useState(false);
 
   const refresh = () => {
-    const saved = loadSavedConnection();
-    setConn(saved);
+    setConn(loadSavedConnection());
   };
 
   useDidShow(() => {
@@ -32,7 +32,7 @@ export default function ConnectPage() {
       Taro.showToast({ title: `已连接 ${connected.deviceName}`, icon: 'success' });
       setTimeout(() => {
         void Taro.switchTab({ url: '/pages/index/index' });
-      }, 500);
+      }, 450);
     } catch (err) {
       Taro.hideLoading();
       const msg = err instanceof Error ? err.message : '连接失败';
@@ -58,7 +58,7 @@ export default function ConnectPage() {
               Taro.showToast({ title: `已连接 ${connected.deviceName}`, icon: 'success' });
               setTimeout(() => {
                 void Taro.switchTab({ url: '/pages/index/index' });
-              }, 500);
+              }, 450);
             })
             .catch((err: unknown) => {
               Taro.hideLoading();
@@ -81,20 +81,18 @@ export default function ConnectPage() {
     }, 400);
   };
 
-  // 1. 未连接状态：极简单个扫码按钮与极轻排查引导
   if (!conn) {
     return (
       <View className='screen-container connect-screen'>
-        <View className='connect-header'>
-          <Text className='connect-title'>设备连接</Text>
-          <Text className='connect-subtitle'>将手机接入电脑端 Aeye 视觉服务</Text>
-        </View>
-
-        <View className='connect-card'>
-          <View className='scan-btn-primary' onClick={() => void handleScan()}>
-            <Text className='scan-btn-primary-text'>扫码连接电脑</Text>
+        <View className='connect-center'>
+          <View className='connect-scan-box' onClick={() => void handleScan()}>
+            <AppIcon name='scan-white' size={88} />
           </View>
-          <Text className='connect-tip'>电脑端点击菜单栏 Aeye 图标展示二维码</Text>
+          <Text className='connect-title'>扫码连接电脑</Text>
+          <Text className='connect-subtitle'>扫描电脑端二维码，连接 Aeye</Text>
+          <View className='btn-unit btn-unit--primary connect-scan-cta' onClick={() => void handleScan()}>
+            开始扫码
+          </View>
         </View>
 
         <View className='connect-footer'>
@@ -121,49 +119,38 @@ export default function ConnectPage() {
     );
   }
 
-  // 2. 已连接状态：展示已绑定电脑与管理操作
   return (
     <View className='screen-container connect-screen'>
-      <View className='connect-header'>
-        <Text className='connect-title'>已连接电脑</Text>
-        <Text className='connect-subtitle'>局域网通道正常，随时可以拍照注入</Text>
-      </View>
-
-      <View className='device-card'>
-        <View className='device-card-header'>
-          <View className='device-status-badge'>
-            <View className='status-dot-active' />
-            <Text className='device-status-text'>在线</Text>
+      <View className='connect-top'>
+        <View className='connected-hero'>
+          <View className='connected-hero-check'>
+            <AppIcon name='check-white' size={38} />
           </View>
-          <Text className='device-name-text'>{conn.deviceName}</Text>
+          <View className='connected-hero-text'>
+            <Text className='connected-hero-name'>{conn.deviceName}</Text>
+            <Text className='connected-hero-ip mono-font'>已连接 · {conn.host}</Text>
+          </View>
         </View>
 
-        <View className='device-info-list'>
+        <View className='device-info-card'>
           <View className='device-info-row'>
-            <Text className='info-label'>局域网地址</Text>
+            <Text className='info-label'>局域网服务</Text>
             <Text className='info-value mono-font'>
               {conn.host}:{conn.port}
             </Text>
           </View>
+          <View className='device-info-divider' />
           <View className='device-info-row'>
             <Text className='info-label'>外挂落盘目录</Text>
-            <Text className='info-value mono-font'>{conn.inboxDir || '默认外挂目录'}</Text>
+            <Text className='info-value mono-font'>{conn.inboxDir || '~/AeyeInbox'}</Text>
           </View>
         </View>
 
         <View className='device-actions'>
-          <View className='btn-unit' onClick={() => void handleScan()}>
+          <View className='btn-unit btn-unit--accent-soft' onClick={() => void handleScan()}>
             重新扫码
           </View>
-          <View
-            className='btn-unit'
-            style={{
-              color: 'var(--status-error)',
-              backgroundColor: 'rgba(239, 68, 68, 0.08)',
-              borderColor: 'transparent',
-            }}
-            onClick={handleDisconnect}
-          >
+          <View className='btn-unit btn-unit--danger' onClick={handleDisconnect}>
             断开连接
           </View>
         </View>

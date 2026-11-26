@@ -1,0 +1,50 @@
+.brand-header {
+  width: 100%;
+  background-color: var(--bg);
+  flex-shrink: 0;
+}
+
+.brand-header-inner {
+  width: 100%;
+  padding-left: 40rpx;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand-header-left {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.brand-logo-mark {
+  width: 30rpx;
+  height: 46rpx;
+  border-radius: 10rpx;
+  background: linear-gradient(135deg, #3bd471 0%, #1e9a52 100%);
+  transform: rotate(-18deg);
+  margin-right: 4rpx;
+}
+
+.brand-header-title {
+  font-size: 40rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.5rpx;
+  line-height: 1;
+}
+
+.brand-header-title--lg {
+  font-size: 44rpx;
+  font-weight: 700;
+}
+
+.brand-header-right {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12rpx;
+}

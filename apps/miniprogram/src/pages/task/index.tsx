@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import Taro, { useLoad } from '@tarojs/taro';
-import { Text, View } from '@tarojs/components';
+import { ScrollView, Text, View } from '@tarojs/components';
 import type { ServerEvent, TaskRecord } from '@aeye/protocol';
 import {
   fetchTaskDetail,
@@ -20,7 +20,7 @@ export default function TaskPage() {
       const rec = await fetchTaskDetail(conn, id);
       if (rec) setTask(rec);
     } catch {
-      // ignore transient network errors during polling
+      // ignore transient network errors
     }
   }, []);
 
@@ -68,7 +68,6 @@ export default function TaskPage() {
       }
     });
 
-    // Polling fallback in case WS reconnected mid-turn
     const timer = setInterval(() => {
       void loadDetail(taskId);
     }, 3000);
@@ -86,52 +85,57 @@ export default function TaskPage() {
   };
 
   return (
-    <View className='page-wrap'>
-      <View className='card meta-card'>
-        <View className='meta-row'>
-          <Text className='muted'>目标 Agent</Text>
-          <Text className='mono'>{task?.agentId ?? '—'}</Text>
-        </View>
-        <View className='meta-row'>
-          <Text className='muted'>会话 ID</Text>
-          <Text className='mono'>{task?.sessionId ?? '—'}</Text>
-        </View>
-        <View className='meta-row'>
-          <Text className='muted'>状态</Text>
-          <Text
-            style={{
-              color:
-                task?.status === 'completed'
-                  ? '#4ade80'
+    <View className='screen-container task-screen'>
+      <ScrollView scrollY className='task-scroll'>
+        <View className='task-body'>
+          <View className='card-unit meta-card'>
+            <View className='meta-row'>
+              <Text className='meta-label'>目标 Agent</Text>
+              <Text className='meta-value mono-font'>{task?.agentId ?? '—'}</Text>
+            </View>
+            <View className='meta-row'>
+              <Text className='meta-label'>会话 ID</Text>
+              <Text className='meta-value mono-font'>{task?.sessionId ?? '—'}</Text>
+            </View>
+            <View className='meta-row'>
+              <Text className='meta-label'>状态</Text>
+              <Text
+                className='meta-status'
+                style={{
+                  color:
+                    task?.status === 'completed'
+                      ? 'var(--accent-bright)'
+                      : task?.status === 'error'
+                        ? 'var(--danger)'
+                        : 'var(--status-warn)',
+                }}
+              >
+                {task?.status === 'completed'
+                  ? '已完成'
                   : task?.status === 'error'
-                    ? '#f87171'
-                    : '#f59e0b',
-            }}
-          >
-            {task?.status === 'completed'
-              ? '已完成'
-              : task?.status === 'error'
-                ? '执行失败'
-                : 'Agent 思考/执行中…'}
-          </Text>
-        </View>
-      </View>
+                    ? '执行失败'
+                    : 'Agent 思考/执行中…'}
+              </Text>
+            </View>
+          </View>
 
-      <View className='card'>
-        <View className='section-head'>
-          <Text className='section-title'>回复内容</Text>
-          <View className='btn btn--sm' onClick={handleCopy}>
-            复制全文
+          <View className='card-unit output-card'>
+            <View className='section-head'>
+              <Text className='section-title'>回复内容</Text>
+              <View className='btn-unit btn-unit--sm btn-unit--accent-soft' onClick={handleCopy}>
+                复制全文
+              </View>
+            </View>
+            <View className='output-box'>
+              <Text selectable>
+                {task?.status === 'error'
+                  ? task.error || '执行失败'
+                  : task?.output || '正在等待电脑端 Agent 返回结果…'}
+              </Text>
+            </View>
           </View>
         </View>
-        <View className='output-box'>
-          <Text selectable>
-            {task?.status === 'error'
-              ? task.error || '执行失败'
-              : task?.output || '正在等待电脑端 Agent 返回结果…'}
-          </Text>
-        </View>
-      </View>
+      </ScrollView>
     </View>
   );
 }
