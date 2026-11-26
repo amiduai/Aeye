@@ -782,6 +782,15 @@
   gap: 16rpx;
 }
 
+.shutter-slot {
+  width: 172rpx;
+  height: 172rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 .shutter-trigger {
   width: 152rpx;
   height: 152rpx;

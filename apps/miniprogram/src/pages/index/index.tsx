@@ -97,6 +97,8 @@ export default function IndexPage() {
   } | null>(null);
 
   // Touch & timer refs
+  const cameraCtxRef = useRef<Taro.CameraContext | null>(null);
+  const cameraReadyRef = useRef(false);
   const pressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const recordTickRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const isRecordingRef = useRef(false);
@@ -464,6 +466,13 @@ export default function IndexPage() {
     setCancelRecording(false);
   };
 
+  const getActiveCameraContext = () => {
+    if (!cameraCtxRef.current) {
+      cameraCtxRef.current = Taro.createCameraContext();
+    }
+    return cameraCtxRef.current;
+  };
+
   const takeLivePhoto = () => {
     if (cameraFallback) {
       Taro.showToast({ title: '请先在右上角设置中开启摄像头权限', icon: 'none' });
@@ -471,7 +480,7 @@ export default function IndexPage() {
     }
 
     try {
-      const ctx = Taro.createCameraContext();
+      const ctx = getActiveCameraContext();
       ctx.takePhoto({
         quality: 'high',
         success: (res) => {
@@ -491,7 +500,7 @@ export default function IndexPage() {
 
   const invokeStopRecord = (shouldCancel: boolean) => {
     try {
-      const ctx = Taro.createCameraContext();
+      const ctx = getActiveCameraContext();
       ctx.stopRecord({
         success: (res) => {
           if (shouldCancel) {
@@ -521,41 +530,42 @@ export default function IndexPage() {
       return;
     }
 
+    if (isRecordingRef.current) return;
+
     if (micAuthStateRef.current !== 'granted') {
       void ensureMicAuth();
       return;
-    }
-
-    try {
-      void Taro.vibrateShort({ type: 'medium' });
-    } catch {
-      // ignore
     }
 
     isRecordingRef.current = true;
     recordStartedRef.current = false;
     pendingStopRef.current = false;
     cancelRecordingRef.current = false;
-    recordStartTsRef.current = Date.now();
-    setIsRecording(true);
-    setCancelRecording(false);
-    setRecordSeconds(0);
-
-    stopRecordingTimer();
-    recordTickRef.current = setInterval(() => {
-      setRecordSeconds((s) => s + 1);
-    }, 1000);
 
     try {
-      const ctx = Taro.createCameraContext();
+      const ctx = getActiveCameraContext();
       ctx.startRecord({
         success: () => {
           recordStartedRef.current = true;
+          recordStartTsRef.current = Date.now();
+          try {
+            void Taro.vibrateShort({ type: 'medium' });
+          } catch {
+            // ignore
+          }
           if (pendingStopRef.current) {
             const shouldCancel = cancelRecordingRef.current;
             resetRecordingState();
-            setTimeout(() => invokeStopRecord(shouldCancel), 250);
+            setTimeout(() => invokeStopRecord(shouldCancel), 350);
+            return;
           }
+          setIsRecording(true);
+          setCancelRecording(false);
+          setRecordSeconds(0);
+          stopRecordingTimer();
+          recordTickRef.current = setInterval(() => {
+            setRecordSeconds((s) => s + 1);
+          }, 1000);
         },
         timeoutCallback: (res: any) => {
           const shouldCancel = cancelRecordingRef.current;
@@ -566,7 +576,7 @@ export default function IndexPage() {
         },
         fail: (err) => {
           resetRecordingState();
-          const msg = String(err?.errMsg || '');
+          const msg = String(err?.errMsg || JSON.stringify(err || ''));
           const lower = msg.toLowerCase();
           if (
             lower.includes('auth') ||
@@ -577,17 +587,21 @@ export default function IndexPage() {
             micAuthStateRef.current = 'unknown';
             void ensureMicAuth();
           } else {
-            Taro.showToast({
-              title: msg ? `录像失败: ${msg.slice(0, 28)}` : '录像启动失败，请重试',
-              icon: 'none',
-              duration: 2500,
+            void Taro.showModal({
+              title: '录像启动失败',
+              content: `微信底层返回：${msg}\n\n(cameraReady=${cameraReadyRef.current}, mic=${micAuthStateRef.current})`,
+              showCancel: false,
             });
           }
         },
       });
-    } catch {
+    } catch (e) {
       resetRecordingState();
-      Taro.showToast({ title: '当前环境不支持实时录像', icon: 'none' });
+      void Taro.showModal({
+        title: '录像异常',
+        content: String(e),
+        showCancel: false,
+      });
     }
   };
 
@@ -860,6 +874,8 @@ export default function IndexPage() {
               flash={flashOn ? 'torch' : 'off'}
               resolution='medium'
               onInitDone={() => {
+                cameraReadyRef.current = true;
+                cameraCtxRef.current = Taro.createCameraContext();
                 if (micAuthStateRef.current === 'unknown') {
                   void Taro.authorize({ scope: 'scope.record' })
                     .then(() => {
@@ -870,7 +886,13 @@ export default function IndexPage() {
                     });
                 }
               }}
-              onError={() => setCameraFallback(true)}
+              onStop={() => {
+                cameraReadyRef.current = false;
+              }}
+              onError={() => {
+                cameraReadyRef.current = false;
+                setCameraFallback(true);
+              }}
             />
           ) : (
             <View
@@ -1022,18 +1044,20 @@ export default function IndexPage() {
         </View>
 
         <View className='shutter-col'>
-          <View
-            className={`shutter-trigger ${isRecording ? 'shutter-trigger--rec' : ''}`}
-            onTouchStart={handleShutterTouchStart}
-            onTouchMove={handleShutterTouchMove}
-            onTouchEnd={handleShutterTouchEnd}
-            onTouchCancel={handleShutterTouchEnd}
-          >
-            {isRecording ? (
-              <View className='shutter-stop-square' />
-            ) : (
-              <View className='shutter-inner-disc' />
-            )}
+          <View className='shutter-slot'>
+            <View
+              className={`shutter-trigger ${isRecording ? 'shutter-trigger--rec' : ''}`}
+              onTouchStart={handleShutterTouchStart}
+              onTouchMove={handleShutterTouchMove}
+              onTouchEnd={handleShutterTouchEnd}
+              onTouchCancel={handleShutterTouchEnd}
+            >
+              {isRecording ? (
+                <View className='shutter-stop-square' />
+              ) : (
+                <View className='shutter-inner-disc' />
+              )}
+            </View>
           </View>
           <Text
             className={`shutter-hint ${cancelRecording ? 'shutter-hint--danger' : ''}`}
