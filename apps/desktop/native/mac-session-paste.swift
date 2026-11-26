@@ -243,6 +243,246 @@ func switchAntigravitySession(win: AXUIElement, sessionId: String, sessionTitle:
     return "session-not-found"
 }
 
+func ensureWorkBuddySidebarOpen(_ win: AXUIElement) {
+    let isOpen = findFirst(win, maxDepth: 20, match: { _, role, title, desc, _ in
+        return role == "AXButton" && (title == "开始新会话" || desc == "收起侧边栏")
+    }) != nil
+    if isOpen { return }
+
+    if let toggle = findFirst(win, maxDepth: 20, match: { _, role, title, desc, _ in
+        return role == "AXButton" && (desc.contains("展开侧边栏") || title.contains("展开侧边栏") || desc.contains("侧边栏"))
+    }) {
+        pressElement(toggle)
+        usleep(250_000)
+    }
+}
+
+func findWorkBuddySessionButton(_ win: AXUIElement, _ cleanTitle: String) -> AXUIElement? {
+    let prefix = String(cleanTitle.prefix(20))
+    // 1. Exact or prefix match on sidebar session button title
+    if let exact = findFirst(win, maxDepth: 22, match: { _, role, title, _, _ in
+        guard role == "AXButton", !title.isEmpty, title != "开始新会话", !title.hasPrefix("查看更多") else {
+            return false
+        }
+        return title == cleanTitle || title.hasPrefix(cleanTitle + " ") || title.hasPrefix(prefix)
+    }) {
+        return exact
+    }
+    // 2. Substring match fallback
+    if cleanTitle.count >= 2 {
+        return findFirst(win, maxDepth: 22, match: { _, role, title, _, _ in
+            guard role == "AXButton", !title.isEmpty, title != "开始新会话", !title.hasPrefix("查看更多") else {
+                return false
+            }
+            return title.contains(cleanTitle) || title.contains(prefix)
+        })
+    }
+    return nil
+}
+
+func clickWorkBuddyButton(_ el: AXUIElement) {
+    AXUIElementPerformAction(el, "AXScrollToVisible" as CFString)
+    usleep(60_000)
+    var sizeRef: CFTypeRef?
+    var sz = CGSize.zero
+    if AXUIElementCopyAttributeValue(el, kAXSizeAttribute as CFString, &sizeRef) == .success, let sVal = sizeRef {
+        AXValueGetValue(sVal as! AXValue, .cgSize, &sz)
+    }
+    if sz.width > 1 && sz.height > 1 {
+        clickElementCenter(el)
+    } else {
+        AXUIElementPerformAction(el, kAXPressAction as CFString)
+    }
+}
+
+func switchWorkBuddySession(win: AXUIElement, sessionId: String, sessionTitle: String) -> String {
+    if sessionId.isEmpty { return "empty-session" }
+    ensureWorkBuddySidebarOpen(win)
+
+    if sessionId == "new" {
+        if let newBtn = findFirst(win, maxDepth: 22, match: { _, role, title, desc, _ in
+            return role == "AXButton" && (title == "开始新会话" || desc == "开始新会话" || title.contains("新会话"))
+        }) {
+            clickWorkBuddyButton(newBtn)
+            usleep(320_000)
+            return "workbuddy-new"
+        }
+        return "workbuddy-new-not-found"
+    }
+
+    let cleanTitle = sessionTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+    if cleanTitle.isEmpty { return "workbuddy-empty-title" }
+
+    // 1. Direct match in visible sidebar list
+    if let btn = findWorkBuddySessionButton(win, cleanTitle) {
+        clickWorkBuddyButton(btn)
+        usleep(320_000)
+        return "workbuddy-switched-sidebar"
+    }
+
+    // 2. Click "查看更多" to expand recent list and retry
+    if let moreBtn = findFirst(win, maxDepth: 22, match: { _, role, title, _, _ in
+        return role == "AXButton" && title.hasPrefix("查看更多")
+    }) {
+        clickWorkBuddyButton(moreBtn)
+        usleep(280_000)
+        if let btn = findWorkBuddySessionButton(win, cleanTitle) {
+            clickWorkBuddyButton(btn)
+            usleep(320_000)
+            return "workbuddy-switched-more"
+        }
+    }
+
+    // 3. Fallback: click "搜索" button, paste title, press Return
+    if let searchBtn = findFirst(win, maxDepth: 20, match: { _, role, title, desc, _ in
+        return role == "AXButton" && (desc == "搜索" || title == "搜索")
+    }) {
+        clickWorkBuddyButton(searchBtn)
+        usleep(250_000)
+
+        let pb = NSPasteboard.general
+        pb.clearContents()
+        pb.setString(String(cleanTitle.prefix(32)), forType: .string)
+        sendKeystroke(keyCode: 9, flags: .maskCommand) // Cmd+V
+        usleep(380_000)
+        sendKeystroke(keyCode: 36, flags: []) // Return
+        usleep(320_000)
+        return "workbuddy-switched-search"
+    }
+
+    return "workbuddy-session-not-found"
+}
+
+func triggerMenuItem(_ axApp: AXUIElement, menu menuName: String, item itemName: String) -> Bool {
+    var mbRef: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(axApp, kAXMenuBarAttribute as CFString, &mbRef) == .success,
+          let mb = mbRef else {
+        return false
+    }
+    let menuBar = mb as! AXUIElement
+    for mbItem in getChildren(menuBar) {
+        let title = attrString(mbItem, kAXTitleAttribute)
+        if title == menuName || title.localizedCaseInsensitiveContains(menuName) {
+            for sub in getChildren(mbItem) {
+                for mi in getChildren(sub) {
+                    let miTitle = attrString(mi, kAXTitleAttribute)
+                    if miTitle == itemName || miTitle.hasPrefix(itemName) {
+                        return AXUIElementPerformAction(mi, kAXPressAction as CFString) == .success
+                    }
+                }
+            }
+        }
+    }
+    return false
+}
+
+func switchClaudeSession(axApp: AXUIElement, win: AXUIElement, sessionId: String, sessionTitle: String) -> String {
+    if sessionId.isEmpty { return "empty-session" }
+
+    if sessionId == "new" {
+        if triggerMenuItem(axApp, menu: "File", item: "New Chat") {
+            usleep(350_000)
+            return "claude-new-menu"
+        }
+        sendKeystroke(keyCode: 45, flags: .maskCommand) // Cmd+N
+        usleep(350_000)
+        return "claude-new-hotkey"
+    }
+
+    let cleanTitle = sessionTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+
+    // 1. Try direct AX match in case sidebar DOM is exposed
+    if let match = findFirst(win, maxDepth: 30, match: { _, role, title, desc, url in
+        guard role == "AXLink" || role == "AXButton" else { return false }
+        if !url.isEmpty && url.contains(sessionId) { return true }
+        if cleanTitle.count >= 2 {
+            let prefix = String(cleanTitle.prefix(18))
+            return title.contains(prefix) || desc.contains(prefix)
+        }
+        return false
+    }) {
+        clickWorkBuddyButton(match)
+        usleep(320_000)
+        return "claude-switched-direct"
+    }
+
+    // 2. Use native Claude menu Go -> Search… (or Cmd+K)
+    if !cleanTitle.isEmpty {
+        let openedSearch = triggerMenuItem(axApp, menu: "Go", item: "Search")
+        if !openedSearch {
+            sendKeystroke(keyCode: 40, flags: .maskCommand) // Cmd+K
+        }
+        usleep(280_000)
+
+        let pb = NSPasteboard.general
+        pb.clearContents()
+        pb.setString(String(cleanTitle.prefix(32)), forType: .string)
+        sendKeystroke(keyCode: 9, flags: .maskCommand) // Cmd+V
+        usleep(420_000)
+        sendKeystroke(keyCode: 36, flags: []) // Return
+        usleep(340_000)
+        return "claude-switched-search"
+    }
+
+    return "claude-no-title"
+}
+
+func switchCodexSession(axApp: AXUIElement, win: AXUIElement, sessionId: String, sessionTitle: String) -> String {
+    if sessionId.isEmpty { return "empty-session" }
+
+    if sessionId == "new" {
+        if let newBtn = findFirst(win, maxDepth: 28, match: { _, role, title, desc, _ in
+            guard role == "AXButton" || role == "AXLink" else { return false }
+            let combined = "\(title) \(desc)".lowercased()
+            return combined.contains("new chat") || combined.contains("new thread") ||
+                   combined.contains("new session") || combined.contains("new task") ||
+                   combined.contains("新建") || combined.contains("新会话")
+        }) {
+            clickWorkBuddyButton(newBtn)
+            usleep(320_000)
+            return "codex-new-button"
+        }
+        if triggerMenuItem(axApp, menu: "File", item: "New") {
+            usleep(320_000)
+            return "codex-new-menu"
+        }
+        sendKeystroke(keyCode: 45, flags: .maskCommand) // Cmd+N
+        usleep(320_000)
+        return "codex-new-hotkey"
+    }
+
+    let cleanTitle = sessionTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+    let prefix = String(cleanTitle.prefix(18))
+
+    if let match = findFirst(win, maxDepth: 30, match: { _, role, title, desc, url in
+        guard role == "AXLink" || role == "AXButton" else { return false }
+        if !url.isEmpty && url.contains(sessionId) { return true }
+        if prefix.count >= 2 {
+            return title.contains(prefix) || desc.contains(prefix)
+        }
+        return false
+    }) {
+        clickWorkBuddyButton(match)
+        usleep(320_000)
+        return "codex-switched-direct"
+    }
+
+    if !cleanTitle.isEmpty {
+        sendKeystroke(keyCode: 40, flags: .maskCommand) // Cmd+K search
+        usleep(260_000)
+        let pb = NSPasteboard.general
+        pb.clearContents()
+        pb.setString(String(cleanTitle.prefix(32)), forType: .string)
+        sendKeystroke(keyCode: 9, flags: .maskCommand) // Cmd+V
+        usleep(380_000)
+        sendKeystroke(keyCode: 36, flags: []) // Return
+        usleep(320_000)
+        return "codex-switched-search"
+    }
+
+    return "codex-session-not-found"
+}
+
 func writeFileToClipboard(filePath: String) {
     let pb = NSPasteboard.general
     pb.clearContents()
@@ -269,18 +509,31 @@ func writeFileToClipboard(filePath: String) {
 
 func findTargetApp(agentId: String) -> NSRunningApplication? {
     let running = NSWorkspace.shared.runningApplications
+    let guiApps = running.filter { $0.activationPolicy == .regular }
     if agentId == "workbuddy" {
-        return running.first(where: { $0.localizedName == "WorkBuddy" })
-            ?? running.first(where: { ($0.localizedName ?? "").contains("WorkBuddy") })
+        return guiApps.first(where: { $0.localizedName == "WorkBuddy" })
+            ?? guiApps.first(where: { ($0.localizedName ?? "").localizedCaseInsensitiveContains("workbuddy") })
+    }
+    if agentId == "claude" {
+        return guiApps.first(where: { $0.localizedName == "Claude" })
+            ?? guiApps.first(where: { ($0.localizedName ?? "").localizedCaseInsensitiveContains("claude") })
     }
     if agentId == "codex" {
-        if let codex = running.first(where: { ($0.localizedName ?? "").localizedCaseInsensitiveContains("codex") }) {
+        if let codex = guiApps.first(where: { ($0.localizedName ?? "").localizedCaseInsensitiveContains("codex") }) {
             return codex
         }
+        // Fallback for CLI codex users: prefer active/running terminal app
+        let termNames = ["Ghostty", "iTerm2", "Warp", "Terminal", "Cursor", "Code"]
+        for name in termNames {
+            if let term = guiApps.first(where: { $0.localizedName == name }) {
+                return term
+            }
+        }
+        return nil
     }
     // Default / antigravity: prefer Antigravity 2.0 App, then Antigravity IDE
-    return running.first(where: { $0.localizedName == "Antigravity" })
-        ?? running.first(where: { $0.localizedName == "Antigravity IDE" })
+    return guiApps.first(where: { $0.localizedName == "Antigravity" })
+        ?? guiApps.first(where: { $0.localizedName == "Antigravity IDE" })
 }
 
 let args = parseArgs()
@@ -297,41 +550,74 @@ let skipSwitch = (args["skip-switch"] ?? "0") == "1"
 guard let targetApp = findTargetApp(agentId: agentId) else {
     // Still copy to clipboard even if no target app is running
     writeFileToClipboard(filePath: filePath)
+    print("trusted=\(AXIsProcessTrusted()) app=none agent=\(agentId) session=\(sessionId)")
     exit(0)
 }
 
 let wasActive = targetApp.isActive
+if targetApp.isHidden {
+    targetApp.unhide()
+}
 targetApp.activate()
 if !wasActive {
-    usleep(140_000)
+    usleep(220_000)
 }
 
 let axApp = AXUIElementCreateApplication(targetApp.processIdentifier)
 AXUIElementSetAttributeValue(axApp, "AXManualAccessibility" as CFString, kCFBooleanTrue)
-usleep(120_000)
+usleep(140_000)
 
 var switchStatus = "skipped"
 var focusedInput = false
 var winsRef: CFTypeRef?
-if AXUIElementCopyAttributeValue(axApp, kAXWindowsAttribute as CFString, &winsRef) == .success,
-   let wins = winsRef as? [AXUIElement],
+if AXUIElementCopyAttributeValue(axApp, kAXWindowsAttribute as CFString, &winsRef) != .success ||
+   ((winsRef as? [AXUIElement])?.isEmpty ?? true) {
+    // If Claude main window was closed to tray, restore it via Window -> Show Main Window
+    if (targetApp.localizedName ?? "").localizedCaseInsensitiveContains("claude") {
+        _ = triggerMenuItem(axApp, menu: "Window", item: "Show Main Window")
+        usleep(280_000)
+        AXUIElementCopyAttributeValue(axApp, kAXWindowsAttribute as CFString, &winsRef)
+    }
+}
+
+if let wins = winsRef as? [AXUIElement],
    let win = wins.first {
-    if !skipSwitch && targetApp.localizedName == "Antigravity" && !sessionId.isEmpty {
-        switchStatus = switchAntigravitySession(win: win, sessionId: sessionId, sessionTitle: sessionTitle)
+    // Unminimize window if minimized
+    var minRef: CFTypeRef?
+    if AXUIElementCopyAttributeValue(win, kAXMinimizedAttribute as CFString, &minRef) == .success,
+       (minRef as? Bool) == true {
+        AXUIElementSetAttributeValue(win, kAXMinimizedAttribute as CFString, kCFBooleanFalse)
+        usleep(200_000)
+    }
+
+    let appName = targetApp.localizedName ?? ""
+    if !skipSwitch && !sessionId.isEmpty {
+        if appName == "Antigravity" {
+            switchStatus = switchAntigravitySession(win: win, sessionId: sessionId, sessionTitle: sessionTitle)
+        } else if appName.localizedCaseInsensitiveContains("workbuddy") {
+            switchStatus = switchWorkBuddySession(win: win, sessionId: sessionId, sessionTitle: sessionTitle)
+        } else if appName.localizedCaseInsensitiveContains("claude") {
+            switchStatus = switchClaudeSession(axApp: axApp, win: win, sessionId: sessionId, sessionTitle: sessionTitle)
+        } else if appName.localizedCaseInsensitiveContains("codex") {
+            switchStatus = switchCodexSession(axApp: axApp, win: win, sessionId: sessionId, sessionTitle: sessionTitle)
+        }
     }
 
     // Retry focusing the chat input textarea until mounted (up to ~800ms)
-    for _ in 0..<10 {
-        if focusTextArea(win) {
-            focusedInput = true
-            break
+    let isTerminal = ["Ghostty", "iTerm2", "Warp", "Terminal"].contains(appName)
+    if !isTerminal {
+        for _ in 0..<8 {
+            if focusTextArea(win) {
+                focusedInput = true
+                break
+            }
+            usleep(70_000)
         }
-        usleep(80_000)
+        usleep(100_000)
     }
-    usleep(100_000)
 }
 
 writeFileToClipboard(filePath: filePath)
 usleep(60_000)
 sendKeystroke(keyCode: 9, flags: .maskCommand) // Cmd + V
-print("trusted=\(AXIsProcessTrusted()) app=\(targetApp.localizedName ?? "-") session=\(sessionId) switch=\(switchStatus) focusInput=\(focusedInput)")
+print("trusted=\(AXIsProcessTrusted()) app=\(targetApp.localizedName ?? "-") agent=\(agentId) session=\(sessionId) switch=\(switchStatus) focusInput=\(focusedInput)")

@@ -22,6 +22,7 @@ const AGENT_LIST: AgentInfo[] = [
   { id: 'antigravity', name: 'Antigravity', cliName: 'agy', available: false },
   { id: 'codex', name: 'Codex', cliName: 'codex', available: false },
   { id: 'workbuddy', name: 'WorkBuddy', cliName: 'workbuddy', available: false },
+  { id: 'claude', name: 'Claude', cliName: 'claude', available: false },
 ];
 
 function formatTime(timestamp?: number): string {
@@ -43,11 +44,13 @@ export default function IndexPage() {
     antigravity: [],
     codex: [],
     workbuddy: [],
+    claude: [],
   });
   const [expandedMap, setExpandedMap] = useState<Record<string, boolean>>({
     antigravity: true,
     codex: false,
     workbuddy: false,
+    claude: false,
     gallery: false,
   });
   const [statusText, setStatusText] = useState<string | null>(null);

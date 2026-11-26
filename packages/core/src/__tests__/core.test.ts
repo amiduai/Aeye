@@ -56,7 +56,8 @@ test('AeyeCoreServer end-to-end LAN API, deduplication, hardware raw upload, and
       agents: Array<{ id: string; available: boolean }>;
     };
     assert.equal(agentsBody.ok, true);
-    assert.equal(agentsBody.agents.length, 3);
+    assert.equal(agentsBody.agents.length, 4);
+    assert.ok(agentsBody.agents.some((a) => a.id === 'claude'));
 
     for (const agent of agentsBody.agents) {
       const sessRes = await fetch(`${baseUrl}/api/agents/${agent.id}/sessions?limit=5`, {

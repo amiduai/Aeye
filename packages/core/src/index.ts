@@ -6,4 +6,5 @@ export * from './adapters/types.js';
 export * from './adapters/antigravity.js';
 export * from './adapters/codex.js';
 export * from './adapters/workbuddy.js';
+export * from './adapters/claude.js';
 export * from './adapters/registry.js';

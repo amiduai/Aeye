@@ -1,4 +1,4 @@
-export type AgentId = 'antigravity' | 'codex' | 'workbuddy';
+export type AgentId = 'antigravity' | 'codex' | 'workbuddy' | 'claude';
 
 export interface AgentInfo {
   id: AgentId;

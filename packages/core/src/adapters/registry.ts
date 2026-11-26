@@ -8,6 +8,7 @@ import type {
   TaskRecord,
 } from '@aeye/protocol';
 import { AntigravityAdapter } from './antigravity.js';
+import { ClaudeAdapter } from './claude.js';
 import { CodexAdapter } from './codex.js';
 import type { AgentAdapter } from './types.js';
 import { WorkBuddyAdapter } from './workbuddy.js';
@@ -22,6 +23,7 @@ export class AgentRegistry {
       new AntigravityAdapter(),
       new CodexAdapter(),
       new WorkBuddyAdapter(),
+      new ClaudeAdapter(),
     ];
     this.adapters = new Map(list.map((a) => [a.id, a]));
   }

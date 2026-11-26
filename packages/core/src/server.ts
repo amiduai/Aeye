@@ -320,7 +320,10 @@ export class AeyeCoreServer {
 
       const rawAgentId = pickStr('agentId', 'agentId', 'x-aeye-agent-id');
       const targetAgentId: AgentId | undefined =
-        rawAgentId === 'antigravity' || rawAgentId === 'codex' || rawAgentId === 'workbuddy'
+        rawAgentId === 'antigravity' ||
+        rawAgentId === 'codex' ||
+        rawAgentId === 'workbuddy' ||
+        rawAgentId === 'claude'
           ? rawAgentId
           : undefined;
       const targetSessionId = pickStr('sessionId', 'sessionId', 'x-aeye-session-id') || undefined;
