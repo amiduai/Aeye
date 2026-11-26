@@ -1,0 +1,100 @@
+page {
+  /* Surface Tokens */
+  --surface-bg: #0b0c0e;
+  --surface-card: #15181e;
+  --surface-card-subtle: #1c2027;
+  --surface-border: #242933;
+  --surface-border-subtle: #1e222a;
+
+  /* Brand & Functional Tokens */
+  --brand: #3b82f6;
+  --brand-subtle: #1d3356;
+  --status-ok: #10b981;
+  --status-warn: #f59e0b;
+  --status-error: #ef4444;
+
+  /* Typography Tokens */
+  --text-main: #f3f5f8;
+  --text-muted: #848ea1;
+  --text-sub: #5d6778;
+
+  /* Radius Tokens (4px阶梯) */
+  --radius-sm: 8rpx;
+  --radius-md: 16rpx;
+  --radius-lg: 24rpx;
+  --radius-xl: 32rpx;
+  --radius-full: 9999rpx;
+
+  background-color: var(--surface-bg);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+  font-size: 28rpx;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+view,
+text,
+button,
+input,
+textarea {
+  box-sizing: border-box;
+}
+
+/* 一屏沉浸容器：禁止多余滚动，4px(8rpx)网格规范 */
+.screen-container {
+  width: 100vw;
+  height: 100vh;
+  padding: 32rpx 32rpx 48rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* 基础卡片 */
+.card-unit {
+  background-color: var(--surface-card);
+  border: 2rpx solid var(--surface-border);
+  border-radius: var(--radius-lg);
+  padding: 24rpx;
+}
+
+/* 极简按钮 */
+.btn-unit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 80rpx;
+  border-radius: var(--radius-md);
+  font-size: 28rpx;
+  font-weight: 600;
+  border: 2rpx solid var(--surface-border);
+  background-color: var(--surface-card-subtle);
+  color: var(--text-main);
+  padding: 0 32rpx;
+  margin: 0;
+  line-height: normal;
+}
+
+.btn-unit::after {
+  display: none;
+}
+
+.btn-unit--primary {
+  background-color: var(--brand);
+  border-color: var(--brand);
+  color: #ffffff;
+}
+
+.btn-unit--sm {
+  height: 56rpx;
+  font-size: 24rpx;
+  padding: 0 24rpx;
+  border-radius: var(--radius-sm);
+}
+
+.mono-font {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}

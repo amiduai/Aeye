@@ -1,0 +1,139 @@
+.inbox-screen {
+  gap: 24rpx;
+  overflow-y: auto;
+  height: 100vh;
+  padding-bottom: 220rpx;
+}
+
+/* 顶部路径头 */
+.inbox-top-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.inbox-title-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.inbox-heading {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.inbox-path-sub {
+  font-size: 22rpx;
+  color: var(--text-sub);
+  max-width: 480rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 4rpx;
+}
+
+/* 批次与照片网格 */
+.batch-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.batch-title-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.batch-name-text {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.batch-count-tag {
+  font-size: 22rpx;
+  color: var(--text-sub);
+}
+
+.photo-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16rpx;
+}
+
+.photo-cell {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background-color: var(--surface-bg);
+  border: 2rpx solid var(--surface-border);
+}
+
+.photo-cell--active {
+  border-color: var(--brand);
+}
+
+.photo-img {
+  width: 100%;
+  height: 100%;
+}
+
+.select-indicator {
+  position: absolute;
+  top: 12rpx;
+  right: 12rpx;
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: var(--radius-full);
+  background-color: rgba(11, 12, 14, 0.7);
+  border: 2rpx solid rgba(255, 255, 255, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.select-indicator--checked {
+  background-color: var(--brand);
+  border-color: var(--brand);
+}
+
+.source-badge {
+  position: absolute;
+  left: 8rpx;
+  bottom: 8rpx;
+  padding: 2rpx 12rpx;
+  border-radius: var(--radius-sm);
+  background-color: rgba(11, 12, 14, 0.85);
+  font-size: 18rpx;
+  color: var(--text-muted);
+}
+
+/* 悬浮操作底栏 */
+.bottom-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--surface-card);
+  border-top: 2rpx solid var(--surface-border);
+  padding: 24rpx 32rpx calc(24rpx + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  z-index: 50;
+}
+
+.dock-action-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16rpx;
+}

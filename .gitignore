@@ -1,0 +1,11 @@
+node_modules/
+dist/
+out/
+release/
+build/
+.DS_Store
+*.log
+.aeye/
+coverage/
+apps/miniprogram/dist/
+.swc/

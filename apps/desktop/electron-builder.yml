@@ -1,0 +1,36 @@
+appId: com.aeye.desktop
+productName: Aeye
+copyright: Copyright © 2026 Aeye
+asar: true
+compression: maximum
+directories:
+  output: release
+files:
+  - dist/**/*
+  - package.json
+  - "!src/**"
+  - "!**/*.map"
+asarUnpack:
+  - "**/node_modules/sharp/**"
+  - "**/node_modules/@img/**"
+  - "dist/native/**"
+mac:
+  category: public.app-category.developer-tools
+  target:
+    - target: dmg
+      arch:
+        - arm64
+        - x64
+  electronLanguages:
+    - en
+    - zh_CN
+dmg:
+  format: ULFO
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true

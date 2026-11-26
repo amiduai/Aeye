@@ -1,0 +1,36 @@
+{
+  "name": "@aeye/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Aeye Cross-Platform Desktop Tray Client (Electron V1)",
+  "main": "dist/electron/main/index.js",
+  "scripts": {
+    "build:main": "tsup src/main/index.ts src/preload/index.ts --format cjs --out-dir dist/electron --clean --external electron --external sharp --external @fastify/multipart --external fastify --external ws --external bonjour-service --external qrcode",
+    "build:native": "node -e \"const cp=require('child_process'),fs=require('fs');if(process.platform==='darwin'){fs.mkdirSync('dist/native',{recursive:true});cp.execFileSync('swiftc',['-O','native/mac-session-paste.swift','-o','dist/native/mac-session-paste'],{stdio:'inherit'});}\"",
+    "build:renderer": "vite build",
+    "build": "yarn build:main && yarn build:native && yarn build:renderer",
+    "dev:renderer": "vite",
+    "dev": "yarn build && electron .",
+    "start": "electron .",
+    "typecheck": "tsc --noEmit",
+    "pack:mac": "yarn build && electron-builder --mac --config electron-builder.yml",
+    "pack:win": "yarn build && electron-builder --win --config electron-builder.yml"
+  },
+  "dependencies": {
+    "@aeye/core": "0.1.0",
+    "@aeye/protocol": "0.1.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^35.0.2",
+    "electron-builder": "^25.1.8",
+    "tsup": "^8.4.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0"
+  }
+}

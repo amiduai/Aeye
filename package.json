@@ -1,0 +1,38 @@
+{
+  "name": "aeye-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Aeye — Mobile & Hardware Wireless Eyes for Local AI Agents",
+  "workspaces": {
+    "packages": [
+      "packages/*",
+      "apps/*"
+    ],
+    "nohoist": [
+      "**/electron",
+      "**/electron/**",
+      "**/electron-builder",
+      "**/electron-builder/**",
+      "**/@tarojs/**",
+      "**/webpack",
+      "**/webpack/**",
+      "**/babel-preset-taro",
+      "**/babel-preset-taro/**"
+    ]
+  },
+  "scripts": {
+    "build:protocol": "yarn workspace @aeye/protocol build",
+    "build:core": "yarn workspace @aeye/core build",
+    "build:desktop": "yarn workspace @aeye/desktop build",
+    "build:weapp": "yarn workspace @aeye/miniprogram build:weapp",
+    "build": "yarn build:protocol && yarn build:core && yarn build:desktop && yarn build:weapp",
+    "dev:core": "yarn workspace @aeye/core dev",
+    "dev:desktop": "yarn workspace @aeye/desktop dev",
+    "dev:weapp": "yarn workspace @aeye/miniprogram dev:weapp",
+    "typecheck": "yarn workspace @aeye/protocol typecheck && yarn workspace @aeye/core typecheck && yarn workspace @aeye/desktop typecheck && yarn workspace @aeye/miniprogram typecheck",
+    "test:core": "yarn workspace @aeye/core test"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2"
+  }
+}

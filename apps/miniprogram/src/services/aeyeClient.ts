@@ -1,0 +1,478 @@
+import Taro from '@tarojs/taro';
+import {
+  decodePairingUri,
+  type AgentId,
+  type AgentInfo,
+  type AgentListResponse,
+  type AgentSession,
+  type AgentSessionsResponse,
+  type DeleteImageResponse,
+  type HealthResponse,
+  type InboxListResponse,
+  type InjectRequest,
+  type InjectResponse,
+  type ServerEvent,
+  type TaskListResponse,
+  type TaskRecord,
+  type UploadResponse,
+} from '@aeye/protocol';
+
+const STORAGE_CONN_KEY = 'aeye_connection_v1';
+const STORAGE_TARGET_KEY = 'aeye_target_v1';
+
+export interface SavedConnection {
+  host: string;
+  port: number;
+  token: string;
+  deviceName: string;
+  platform?: string;
+  inboxDir?: string;
+  candidateIps: string[];
+  updatedAt: number;
+}
+
+export interface SelectedTarget {
+  agentId: AgentId;
+  sessionId: string; // existing ID or 'new'
+  sessionTitle: string;
+  cwd?: string;
+}
+
+export interface DiscoveredLanDevice {
+  serviceName: string;
+  ip: string;
+  port: number;
+}
+
+export function loadSavedConnection(): SavedConnection | null {
+  try {
+    const raw = Taro.getStorageSync(STORAGE_CONN_KEY);
+    if (!raw || typeof raw !== 'object') return null;
+    const conn = raw as Partial<SavedConnection>;
+    if (!conn.host || !conn.port || !conn.token) return null;
+    return {
+      host: conn.host,
+      port: conn.port,
+      token: conn.token,
+      deviceName: conn.deviceName || conn.host,
+      platform: conn.platform,
+      inboxDir: conn.inboxDir,
+      candidateIps: Array.isArray(conn.candidateIps) ? conn.candidateIps : [conn.host],
+      updatedAt: conn.updatedAt || Date.now(),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveConnection(conn: SavedConnection): void {
+  Taro.setStorageSync(STORAGE_CONN_KEY, conn);
+}
+
+export function clearConnection(): void {
+  Taro.removeStorageSync(STORAGE_CONN_KEY);
+  wsManager.disconnect();
+}
+
+export function loadSelectedTarget(): SelectedTarget {
+  try {
+    const raw = Taro.getStorageSync(STORAGE_TARGET_KEY);
+    if (raw && typeof raw === 'object' && (raw as SelectedTarget).agentId) {
+      return raw as SelectedTarget;
+    }
+  } catch {
+    // ignore
+  }
+  return {
+    agentId: 'antigravity',
+    sessionId: 'new',
+    sessionTitle: '新建会话',
+  };
+}
+
+export function saveSelectedTarget(target: SelectedTarget): void {
+  Taro.setStorageSync(STORAGE_TARGET_KEY, target);
+}
+
+export function getBaseUrl(conn: Pick<SavedConnection, 'host' | 'port'>): string {
+  return `http://${conn.host}:${conn.port}`;
+}
+
+export function buildImageUrl(conn: SavedConnection, relativeApiPath: string): string {
+  const sep = relativeApiPath.includes('?') ? '&' : '?';
+  return `${getBaseUrl(conn)}${relativeApiPath}${sep}token=${encodeURIComponent(conn.token)}`;
+}
+
+async function apiRequest<T>(
+  conn: Pick<SavedConnection, 'host' | 'port' | 'token'>,
+  path: string,
+  options?: {
+    method?: 'GET' | 'POST' | 'DELETE';
+    data?: Record<string, unknown>;
+    timeout?: number;
+  }
+): Promise<T> {
+  const res = await Taro.request<T & { ok?: boolean; error?: string }>({
+    url: `${getBaseUrl(conn)}${path}`,
+    method: options?.method ?? 'GET',
+    data: options?.data,
+    timeout: options?.timeout ?? 8000,
+    header: {
+      Authorization: `Bearer ${conn.token}`,
+      'Content-Type': 'application/json',
+    },
+  });
+
+  if (res.statusCode === 401) {
+    throw new Error('密钥已失效，请在电脑端重新扫码配对');
+  }
+  if (res.statusCode < 200 || res.statusCode >= 300) {
+    const errMsg =
+      (res.data && typeof res.data === 'object' && 'error' in res.data && String(res.data.error)) ||
+      `请求失败 (${res.statusCode})`;
+    throw new Error(errMsg);
+  }
+  return res.data;
+}
+
+export async function checkHealth(
+  host: string,
+  port: number,
+  token: string,
+  timeout = 2500
+): Promise<HealthResponse> {
+  return await apiRequest<HealthResponse>({ host, port, token }, '/api/health', { timeout });
+}
+
+/**
+ * Concurrently probes all candidate LAN IPs from QR payload and binds to the first reachable host.
+ */
+export async function pairFromUri(rawUri: string): Promise<SavedConnection> {
+  const parsed = decodePairingUri(rawUri);
+  if (!parsed) {
+    throw new Error('无效的 Aeye 配对码，请扫描 PC 桌面端显示的二维码');
+  }
+
+  return await probeAndSaveConnection({
+    ips: parsed.ips,
+    port: parsed.port,
+    token: parsed.token,
+    fallbackName: parsed.name,
+  });
+}
+
+export async function probeAndSaveConnection(params: {
+  ips: string[];
+  port: number;
+  token: string;
+  fallbackName?: string;
+}): Promise<SavedConnection> {
+  const uniqueIps = Array.from(new Set(params.ips.map((s) => s.trim()).filter(Boolean)));
+  if (!uniqueIps.length) {
+    throw new Error('未提供有效的局域网 IP 地址');
+  }
+
+  let winner: { ip: string; health: HealthResponse } | null = null;
+  let lastError = '无法连接到电脑，请确认在同一 Wi-Fi 并已开启本地网络权限';
+
+  // Race probes manually so we work cleanly across all WeChat Mini Program runtimes
+  const results = await Promise.all(
+    uniqueIps.map(async (ip) => {
+      try {
+        const health = await checkHealth(ip, params.port, params.token, 2500);
+        return { ip, health, error: null as string | null };
+      } catch (err) {
+        return {
+          ip,
+          health: null as HealthResponse | null,
+          error: err instanceof Error ? err.message : String(err),
+        };
+      }
+    })
+  );
+
+  for (const item of results) {
+    if (item.health) {
+      winner = { ip: item.ip, health: item.health };
+      break;
+    }
+    if (item.error) lastError = item.error;
+  }
+
+  if (!winner) {
+    throw new Error(lastError);
+  }
+
+  const conn: SavedConnection = {
+    host: winner.ip,
+    port: params.port,
+    token: params.token,
+    deviceName: winner.health.deviceName || params.fallbackName || winner.ip,
+    platform: winner.health.platform,
+    inboxDir: winner.health.inboxDir,
+    candidateIps: uniqueIps,
+    updatedAt: Date.now(),
+  };
+
+  saveConnection(conn);
+  wsManager.connect(conn);
+  return conn;
+}
+
+export async function fetchAgents(conn: SavedConnection): Promise<AgentInfo[]> {
+  const res = await apiRequest<AgentListResponse>(conn, '/api/agents');
+  return res.agents ?? [];
+}
+
+export async function fetchSessions(
+  conn: SavedConnection,
+  agentId: AgentId,
+  limit = 20
+): Promise<AgentSession[]> {
+  const res = await apiRequest<AgentSessionsResponse>(
+    conn,
+    `/api/agents/${encodeURIComponent(agentId)}/sessions?limit=${limit}`
+  );
+  return res.sessions ?? [];
+}
+
+export async function fetchInbox(conn: SavedConnection, limit = 80): Promise<InboxListResponse> {
+  return await apiRequest<InboxListResponse>(conn, `/api/inbox?limit=${limit}`);
+}
+
+export async function deleteInboxImage(
+  conn: SavedConnection,
+  imageId: string
+): Promise<DeleteImageResponse> {
+  return await apiRequest<DeleteImageResponse>(conn, `/api/inbox/${encodeURIComponent(imageId)}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function injectImages(
+  conn: SavedConnection,
+  payload: InjectRequest
+): Promise<InjectResponse> {
+  return await apiRequest<InjectResponse>(conn, '/api/inject', {
+    method: 'POST',
+    data: payload as unknown as Record<string, unknown>,
+    timeout: 15000,
+  });
+}
+
+export async function fetchTasks(conn: SavedConnection): Promise<TaskRecord[]> {
+  const res = await apiRequest<TaskListResponse>(conn, '/api/tasks');
+  return res.tasks ?? [];
+}
+
+export async function fetchTaskDetail(
+  conn: SavedConnection,
+  taskId: string
+): Promise<TaskRecord | null> {
+  const res = await apiRequest<{ ok: boolean; task?: TaskRecord }>(
+    conn,
+    `/api/tasks/${encodeURIComponent(taskId)}`
+  );
+  return res.task ?? null;
+}
+
+export async function uploadLocalImage(
+  conn: SavedConnection,
+  filePath: string,
+  batchId?: string,
+  target?: Pick<SelectedTarget, 'agentId' | 'sessionId' | 'sessionTitle'>
+): Promise<UploadResponse> {
+  const formData: Record<string, string> = { source: 'miniprogram' };
+  const queryParts: string[] = [];
+  if (batchId) {
+    formData.batchId = batchId;
+    queryParts.push(`batchId=${encodeURIComponent(batchId)}`);
+  }
+  if (target?.agentId) {
+    formData.agentId = target.agentId;
+    queryParts.push(`agentId=${encodeURIComponent(target.agentId)}`);
+  }
+  if (target?.sessionId) {
+    formData.sessionId = target.sessionId;
+    queryParts.push(`sessionId=${encodeURIComponent(target.sessionId)}`);
+  }
+  if (target?.sessionTitle) {
+    formData.sessionTitle = target.sessionTitle;
+    queryParts.push(`sessionTitle=${encodeURIComponent(target.sessionTitle)}`);
+  }
+
+  const qs = queryParts.length ? `?${queryParts.join('&')}` : '';
+  const res = await Taro.uploadFile({
+    url: `${getBaseUrl(conn)}/api/upload${qs}`,
+    filePath,
+    name: 'file',
+    formData,
+    header: {
+      Authorization: `Bearer ${conn.token}`,
+    },
+    timeout: 30000,
+  });
+
+  if (res.statusCode === 401) {
+    throw new Error('密钥已失效，请重新扫码配对');
+  }
+  if (res.statusCode < 200 || res.statusCode >= 300) {
+    throw new Error(`上传失败 (${res.statusCode})`);
+  }
+
+  const parsed = JSON.parse(res.data) as UploadResponse & { error?: string };
+  if (!parsed.ok) {
+    throw new Error(parsed.error || '上传返回异常');
+  }
+  return parsed;
+}
+
+/**
+ * Discovers Aeye PC instances on the same Wi-Fi via WeChat mDNS API.
+ */
+export function discoverLanDevices(durationMs = 4000): Promise<DiscoveredLanDevice[]> {
+  return new Promise((resolve) => {
+    const found = new Map<string, DiscoveredLanDevice>();
+
+    const onFound = (res: { serviceName?: string; ip?: string; port?: number }) => {
+      if (res.ip && res.port) {
+        const key = `${res.ip}:${res.port}`;
+        found.set(key, {
+          serviceName: res.serviceName || `Aeye (${res.ip})`,
+          ip: res.ip,
+          port: res.port,
+        });
+      }
+    };
+
+    const cleanup = () => {
+      try {
+        Taro.offLocalServiceFound(onFound as never);
+        Taro.stopLocalServiceDiscovery();
+      } catch {
+        // ignore unsupported platform error
+      }
+      resolve(Array.from(found.values()));
+    };
+
+    try {
+      Taro.onLocalServiceFound(onFound as never);
+      const discoveryOption: Taro.startLocalServiceDiscovery.Option & { serviceType: string } = {
+        serviceType: '_aeye._tcp.',
+        fail: () => {
+          cleanup();
+        },
+      };
+      Taro.startLocalServiceDiscovery(discoveryOption);
+      setTimeout(cleanup, durationMs);
+    } catch {
+      resolve([]);
+    }
+  });
+}
+
+type EventListener = (event: ServerEvent) => void;
+
+class AeyeWsManager {
+  private task: Taro.SocketTask | null = null;
+  private activeUrl: string | null = null;
+  private listeners = new Set<EventListener>();
+  private heartbeatTimer: ReturnType<typeof setInterval> | null = null;
+
+  subscribe(listener: EventListener): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  connect(conn: SavedConnection): void {
+    const url = `ws://${conn.host}:${conn.port}/ws?token=${encodeURIComponent(conn.token)}`;
+    if (this.task && this.activeUrl === url) {
+      return;
+    }
+    this.disconnect();
+    this.activeUrl = url;
+
+    const socketOption: Taro.connectSocket.Option & { timeout?: number } = {
+      url,
+      timeout: 6000,
+    };
+    void Taro.connectSocket(socketOption)
+      .then((socketTask) => {
+        this.task = socketTask;
+
+        socketTask.onOpen(() => {
+          this.startHeartbeat();
+        });
+
+        socketTask.onMessage((msg) => {
+          if (typeof msg.data !== 'string') return;
+          try {
+            const parsed = JSON.parse(msg.data) as ServerEvent;
+            for (const fn of this.listeners) {
+              try {
+                fn(parsed);
+              } catch {
+                // isolate subscriber error
+              }
+            }
+          } catch {
+            // ignore non-JSON frames
+          }
+        });
+
+        socketTask.onClose(() => {
+          this.stopHeartbeat();
+          if (this.task === socketTask) {
+            this.task = null;
+            this.activeUrl = null;
+          }
+        });
+
+        socketTask.onError(() => {
+          this.stopHeartbeat();
+          if (this.task === socketTask) {
+            this.task = null;
+            this.activeUrl = null;
+          }
+        });
+      })
+      .catch(() => {
+        this.activeUrl = null;
+      });
+  }
+
+  disconnect(): void {
+    this.stopHeartbeat();
+    if (this.task) {
+      try {
+        this.task.close({});
+      } catch {
+        // ignore
+      }
+      this.task = null;
+    }
+    this.activeUrl = null;
+  }
+
+  private startHeartbeat(): void {
+    this.stopHeartbeat();
+    this.heartbeatTimer = setInterval(() => {
+      if (this.task) {
+        try {
+          this.task.send({ data: JSON.stringify({ type: 'ping' }) });
+        } catch {
+          // ignore
+        }
+      }
+    }, 20000);
+  }
+
+  private stopHeartbeat(): void {
+    if (this.heartbeatTimer) {
+      clearInterval(this.heartbeatTimer);
+      this.heartbeatTimer = null;
+    }
+  }
+}
+
+export const wsManager = new AeyeWsManager();

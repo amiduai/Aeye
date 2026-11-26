@@ -1,0 +1,38 @@
+{
+  "name": "@aeye/miniprogram",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Aeye Taro WeChat Mini Program (LAN Vision Client)",
+  "scripts": {
+    "build:weapp": "taro build --type weapp",
+    "dev:weapp": "yarn build:weapp -- --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aeye/protocol": "0.1.0",
+    "@babel/runtime": "^7.26.0",
+    "@tarojs/components": "4.3.3",
+    "@tarojs/helper": "4.3.3",
+    "@tarojs/plugin-framework-react": "4.3.3",
+    "@tarojs/plugin-platform-weapp": "4.3.3",
+    "@tarojs/react": "4.3.3",
+    "@tarojs/runtime": "4.3.3",
+    "@tarojs/shared": "4.3.3",
+    "@tarojs/taro": "4.3.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.26.0",
+    "@babel/preset-react": "^7.26.0",
+    "@tarojs/cli": "4.3.3",
+    "@tarojs/webpack5-runner": "4.3.3",
+    "@types/react": "^18.3.18",
+    "babel-preset-taro": "4.3.3",
+    "postcss": "^8.4.49",
+    "sass": "^1.83.4",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.8.2",
+    "webpack": "5.91.0"
+  }
+}

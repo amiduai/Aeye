@@ -1,0 +1,25 @@
+.meta-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.meta-row {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  font-size: 24rpx;
+}
+
+.output-box {
+  background-color: #0f1115;
+  border: 2rpx solid #272c37;
+  border-radius: 14rpx;
+  padding: 20rpx;
+  min-height: 360rpx;
+  font-size: 26rpx;
+  line-height: 1.65;
+  color: #e5e7eb;
+  white-space: pre-wrap;
+  word-break: break-all;
+}

@@ -1,0 +1,545 @@
+/* ==========================================================================
+   未配对状态：极简一屏，单一大按钮核心流
+   ========================================================================== */
+.unbonded-screen {
+  justify-content: space-between;
+  align-items: center;
+  padding: 80rpx 48rpx 64rpx;
+  background-color: var(--surface-bg);
+}
+
+.unbonded-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 40rpx;
+}
+
+.brand-title {
+  font-size: 56rpx;
+  font-weight: 800;
+  letter-spacing: -2rpx;
+  color: var(--text-main);
+}
+
+.brand-tagline {
+  font-size: 26rpx;
+  color: var(--text-muted);
+  letter-spacing: 0.5rpx;
+}
+
+.unbonded-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40rpx;
+  width: 100%;
+}
+
+/* 视觉镜头取景框 */
+.scan-viewfinder {
+  position: relative;
+  width: 280rpx;
+  height: 280rpx;
+  border-radius: var(--radius-xl);
+  background-color: var(--surface-card);
+  border: 2rpx solid var(--surface-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.viewfinder-corner {
+  position: absolute;
+  width: 32rpx;
+  height: 32rpx;
+  border-color: var(--brand);
+  border-style: solid;
+}
+
+.corner-tl {
+  top: 16rpx;
+  left: 16rpx;
+  border-width: 4rpx 0 0 4rpx;
+  border-top-left-radius: 8rpx;
+}
+
+.corner-tr {
+  top: 16rpx;
+  right: 16rpx;
+  border-width: 4rpx 4rpx 0 0;
+  border-top-right-radius: 8rpx;
+}
+
+.corner-bl {
+  bottom: 16rpx;
+  left: 16rpx;
+  border-width: 0 0 4rpx 4rpx;
+  border-bottom-left-radius: 8rpx;
+}
+
+.corner-br {
+  bottom: 16rpx;
+  right: 16rpx;
+  border-width: 0 4rpx 4rpx 0;
+  border-bottom-right-radius: 8rpx;
+}
+
+.viewfinder-pulse {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: var(--radius-full);
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.25) 0%, rgba(59, 130, 246, 0) 70%);
+}
+
+.viewfinder-center-dot {
+  position: absolute;
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: var(--radius-full);
+  background-color: var(--brand);
+}
+
+/* 核心行动按钮：全宽、高对比、大触摸热区 */
+.scan-action-btn {
+  width: 100%;
+  max-width: 520rpx;
+  height: 96rpx;
+  background-color: var(--brand);
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 24rpx rgba(59, 130, 246, 0.35);
+}
+
+.scan-action-btn:active {
+  opacity: 0.88;
+  transform: scale(0.98);
+}
+
+.scan-action-btn-text {
+  color: #ffffff;
+  font-size: 32rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+}
+
+.scan-action-hint {
+  font-size: 24rpx;
+  color: var(--text-sub);
+}
+
+.unbonded-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 24rpx;
+}
+
+.manual-link {
+  font-size: 24rpx;
+  color: var(--text-sub);
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   配对成功后：AI Agent 与 会话/绘画 目录树
+   ========================================================================== */
+.home-screen {
+  gap: 20rpx;
+  padding-bottom: 32rpx;
+}
+
+/* 顶部状态栏 */
+.top-bar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  height: 56rpx;
+}
+
+.brand-group {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.brand-text {
+  font-size: 34rpx;
+  font-weight: 700;
+  letter-spacing: -1rpx;
+  color: var(--text-main);
+}
+
+.brand-badge-tag {
+  font-size: 20rpx;
+  color: var(--status-ok);
+  background-color: rgba(16, 185, 129, 0.12);
+  padding: 2rpx 12rpx;
+  border-radius: var(--radius-full);
+}
+
+.status-capsule {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12rpx;
+  background-color: var(--surface-card);
+  border: 2rpx solid var(--surface-border);
+  border-radius: var(--radius-full);
+  padding: 6rpx 20rpx;
+}
+
+.state-dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: var(--radius-full);
+  background-color: var(--status-ok);
+}
+
+.state-text {
+  font-size: 22rpx;
+  color: var(--text-muted);
+}
+
+/* 拍照操作卡片 */
+.capture-action-card {
+  background-color: var(--surface-card);
+  border: 2rpx solid var(--surface-border);
+  border-radius: var(--radius-xl);
+  padding: 20rpx 24rpx;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.capture-card-left {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  overflow: hidden;
+}
+
+.target-indicator-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.target-label {
+  font-size: 22rpx;
+  color: var(--brand);
+  background-color: var(--brand-subtle);
+  padding: 2rpx 10rpx;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+
+.target-val {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.capture-hint {
+  font-size: 22rpx;
+  color: var(--text-muted);
+}
+
+.capture-card-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.capture-sub-buttons {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.shutter-btn-mini {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: var(--radius-full);
+  border: 4rpx solid var(--brand-subtle);
+  background-color: rgba(59, 130, 246, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shutter-btn-mini:active {
+  transform: scale(0.92);
+}
+
+.shutter-btn-inner {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: var(--radius-full);
+  background-color: var(--brand);
+}
+
+.shutter-btn-caption {
+  font-size: 20rpx;
+  color: var(--text-sub);
+}
+
+/* 响应结果简报条 */
+.task-bar-notice {
+  background-color: var(--surface-card);
+  border: 2rpx solid var(--surface-border);
+  border-radius: var(--radius-md);
+  padding: 14rpx 20rpx;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.task-bar-title {
+  font-size: 24rpx;
+  color: var(--text-muted);
+}
+
+.task-bar-state {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: var(--status-ok);
+}
+
+/* ==========================================================================
+   AI Agent 与 会话 / 绘画 目录树
+   ========================================================================== */
+.tree-card {
+  flex: 1;
+  background-color: var(--surface-card);
+  border: 2rpx solid var(--surface-border);
+  border-radius: var(--radius-xl);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tree-header-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 24rpx;
+  border-bottom: 2rpx solid var(--surface-border-subtle);
+}
+
+.tree-header-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.tree-mode-toggle {
+  font-size: 22rpx;
+  color: var(--brand);
+  background-color: var(--brand-subtle);
+  padding: 4rpx 14rpx;
+  border-radius: var(--radius-full);
+}
+
+.tree-scroll-body {
+  flex: 1;
+  height: 0;
+}
+
+.tree-content-list {
+  padding: 16rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+/* Agent 树根节点 */
+.tree-agent-node {
+  background-color: var(--surface-bg);
+  border: 2rpx solid var(--surface-border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.tree-agent-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx;
+}
+
+.tree-agent-row:active {
+  background-color: var(--surface-card-subtle);
+}
+
+.tree-agent-row--selected {
+  border-left: 6rpx solid var(--brand);
+}
+
+.tree-agent-left {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.tree-chevron-icon {
+  font-size: 24rpx;
+  color: var(--text-sub);
+  width: 24rpx;
+}
+
+.tree-agent-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.tree-agent-cli {
+  font-size: 22rpx;
+  color: var(--text-sub);
+}
+
+.tree-agent-right {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.status-pill {
+  padding: 2rpx 12rpx;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+}
+
+.status-pill--active {
+  background-color: rgba(16, 185, 129, 0.12);
+}
+
+.status-pill--off {
+  background-color: rgba(148, 163, 184, 0.1);
+}
+
+.status-pill-text {
+  font-size: 20rpx;
+  color: var(--status-ok);
+}
+
+.status-pill--off .status-pill-text {
+  color: var(--text-sub);
+}
+
+.tree-count-text {
+  font-size: 22rpx;
+  color: var(--text-sub);
+}
+
+.tree-link-text {
+  font-size: 22rpx;
+  color: var(--brand);
+}
+
+/* 二级叶子节点列表 */
+.tree-children-container {
+  padding: 8rpx 16rpx 16rpx 36rpx;
+  border-top: 2rpx solid var(--surface-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.tree-leaf-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14rpx 16rpx;
+  border-radius: var(--radius-sm);
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.tree-leaf-row:active {
+  background-color: rgba(59, 130, 246, 0.08);
+}
+
+.tree-leaf-row--active {
+  background-color: rgba(59, 130, 246, 0.15);
+  border: 2rpx solid var(--brand);
+}
+
+.tree-leaf-left {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12rpx;
+  overflow: hidden;
+}
+
+.tree-branch-line {
+  font-family: ui-monospace, monospace;
+  font-size: 24rpx;
+  color: var(--text-sub);
+  white-space: pre;
+}
+
+.tree-leaf-title {
+  font-size: 26rpx;
+  color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 360rpx;
+}
+
+.tree-leaf-title--new {
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.tree-leaf-right {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.tree-leaf-time {
+  font-size: 20rpx;
+  color: var(--text-sub);
+}
+
+.tree-leaf-badge {
+  font-size: 20rpx;
+  color: #ffffff;
+  background-color: var(--brand);
+  padding: 2rpx 10rpx;
+  border-radius: var(--radius-full);
+}
+
+.tree-leaf-row--empty {
+  padding: 10rpx 16rpx;
+}
+
+.tree-empty-hint {
+  font-size: 22rpx;
+  color: var(--text-sub);
+}
