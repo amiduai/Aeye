@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import Taro, { useDidShow, usePullDownRefresh } from '@tarojs/taro';
 import { Image, ScrollView, Text, View } from '@tarojs/components';
 import type { InboxBatch, InboxImage } from '@aeye/protocol';
@@ -24,6 +24,39 @@ export default function InboxPage() {
   const [batches, setBatches] = useState<InboxBatch[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
+  const [fallbackThumbs, setFallbackThumbs] = useState<Record<string, string>>({});
+  const fetchingThumbsRef = useRef<Set<string>>(new Set());
+
+  const handleThumbError = useCallback(
+    async (img: InboxImage) => {
+      if (!conn) return;
+      if (fetchingThumbsRef.current.has(img.id)) return;
+      fetchingThumbsRef.current.add(img.id);
+      try {
+        const res = await Taro.request<ArrayBuffer>({
+          url: buildImageUrl(conn, img.thumbUrl),
+          method: 'GET',
+          responseType: 'arraybuffer',
+          timeout: 8000,
+          header: {
+            Authorization: `Bearer ${conn.token}`,
+          },
+        });
+        if (res.statusCode >= 200 && res.statusCode < 300 && res.data) {
+          const base64 = Taro.arrayBufferToBase64(res.data);
+          if (base64) {
+            setFallbackThumbs((prev) => ({
+              ...prev,
+              [img.id]: `data:image/jpeg;base64,${base64}`,
+            }));
+          }
+        }
+      } catch {
+        // ignore fallback fetch failure
+      }
+    },
+    [conn]
+  );
 
   const loadList = useCallback(async () => {
     const saved = loadSavedConnection();
@@ -182,8 +215,8 @@ export default function InboxPage() {
                         <Image
                           className='photo-img'
                           mode='aspectFill'
-                          lazyLoad
-                          src={buildImageUrl(conn, img.thumbUrl)}
+                          src={fallbackThumbs[img.id] || buildImageUrl(conn, img.thumbUrl)}
+                          onError={() => void handleThumbError(img)}
                         />
                         <View
                           className={`select-indicator ${isSelected ? 'select-indicator--checked' : ''}`}

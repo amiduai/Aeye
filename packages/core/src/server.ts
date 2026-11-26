@@ -454,17 +454,21 @@ export class AeyeCoreServer {
       if (!thumbPath || !fs.existsSync(thumbPath)) {
         return reply.code(404).send({ ok: false, error: 'Image not found' });
       }
+      const data = fs.readFileSync(thumbPath);
       reply.header('Content-Type', 'image/jpeg');
+      reply.header('Content-Length', data.length);
       reply.header('Cache-Control', 'public, max-age=3600');
-      return reply.send(fs.createReadStream(thumbPath));
+      return reply.send(data);
     });
 
     app.get<{ Params: { id: string } }>('/api/inbox/raw/:id', async (req, reply) => {
       const img = this.inbox.getImage(req.params.id);
-      if (!img) {
+      if (!img || !fs.existsSync(img.absolutePath)) {
         return reply.code(404).send({ ok: false, error: 'Image not found' });
       }
+      const stat = fs.statSync(img.absolutePath);
       reply.header('Content-Type', img.mimeType || 'image/jpeg');
+      reply.header('Content-Length', stat.size);
       reply.header('Cache-Control', 'public, max-age=3600');
       return reply.send(fs.createReadStream(img.absolutePath));
     });

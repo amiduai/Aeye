@@ -132,7 +132,9 @@
 
 .photo-cell {
   position: relative;
-  aspect-ratio: 1;
+  width: 100%;
+  height: 0;
+  padding-bottom: 100%;
   border-radius: var(--radius-md);
   overflow: hidden;
   background-color: var(--surface-subtle);
@@ -144,8 +146,12 @@
 }
 
 .photo-img {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
+  display: block;
 }
 
 .select-indicator {
