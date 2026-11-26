@@ -22,6 +22,7 @@ import {
 } from '../../services/aeyeClient';
 import { AppIcon, type AppIconName } from '../../components/AppIcon';
 import { BrandHeader } from '../../components/BrandHeader';
+import { ManualPairModal } from '../../components/ManualPairModal';
 import { getCaptureModeOption, SettingsSheet } from '../../components/SettingsSheet';
 import './index.scss';
 
@@ -68,6 +69,7 @@ export default function IndexPage() {
   const [captureMode, setCaptureMode] = useState<CaptureMode>(() => loadCaptureMode());
   const [copyToClipboard, setCopyToClipboard] = useState<boolean>(() => loadCopyToClipboard());
   const [showSettings, setShowSettings] = useState(false);
+  const [showManualPair, setShowManualPair] = useState(false);
 
   const [agents, setAgents] = useState<AgentInfo[]>(DEFAULT_AGENTS);
   const [target, setTarget] = useState<SelectedTarget>(() => loadSelectedTarget());
@@ -295,31 +297,21 @@ export default function IndexPage() {
     }
   };
 
-  const handleManualPairPrompt = () => {
-    (Taro.showModal as any)({
-      title: '手动连接',
-      content: '',
-      editable: true,
-      placeholderText: '粘贴电脑端 aeye://pair?...',
-      success: (res: any) => {
-        if (res.confirm && res.content?.trim()) {
-          Taro.showLoading({ title: '连接中…' });
-          pairFromUri(res.content.trim())
-            .then(async (connected) => {
-              Taro.hideLoading();
-              Taro.showToast({ title: `已连接 ${connected.deviceName}`, icon: 'success' });
-              await syncState(true);
-            })
-            .catch((err: unknown) => {
-              Taro.hideLoading();
-              Taro.showToast({
-                title: err instanceof Error ? err.message : '配对失败',
-                icon: 'none',
-              });
-            });
-        }
-      },
-    });
+  const handleManualPairSubmit = async (uri: string) => {
+    try {
+      Taro.showLoading({ title: '连接中…' });
+      const connected = await pairFromUri(uri);
+      Taro.hideLoading();
+      setShowManualPair(false);
+      Taro.showToast({ title: `已连接 ${connected.deviceName}`, icon: 'success' });
+      await syncState(true);
+    } catch (err) {
+      Taro.hideLoading();
+      Taro.showToast({
+        title: err instanceof Error ? err.message : '配对失败',
+        icon: 'none',
+      });
+    }
   };
 
   const handleSelectMode = (nextMode: CaptureMode) => {
@@ -711,10 +703,16 @@ export default function IndexPage() {
         </View>
 
         <View className='scan-footer'>
-          <Text className='scan-manual-link' onClick={handleManualPairPrompt}>
+          <Text className='scan-manual-link' onClick={() => setShowManualPair(true)}>
             手动输入配对码
           </Text>
         </View>
+
+        <ManualPairModal
+          visible={showManualPair}
+          onClose={() => setShowManualPair(false)}
+          onSubmit={handleManualPairSubmit}
+        />
       </View>
     );
   }

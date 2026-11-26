@@ -8,11 +8,13 @@ import {
   type SavedConnection,
 } from '../../services/aeyeClient';
 import { AppIcon } from '../../components/AppIcon';
+import { ManualPairModal } from '../../components/ManualPairModal';
 import './index.scss';
 
 export default function ConnectPage() {
   const [conn, setConn] = useState<SavedConnection | null>(null);
   const [showTroubleshooting, setShowTroubleshooting] = useState(false);
+  const [showManualPair, setShowManualPair] = useState(false);
 
   const refresh = () => {
     setConn(loadSavedConnection());
@@ -42,34 +44,24 @@ export default function ConnectPage() {
     }
   };
 
-  const handleManualPairPrompt = () => {
-    (Taro.showModal as any)({
-      title: '手动连接',
-      content: '',
-      editable: true,
-      placeholderText: '粘贴电脑端 aeye://pair?...',
-      success: (res: any) => {
-        if (res.confirm && res.content?.trim()) {
-          Taro.showLoading({ title: '连接中…' });
-          pairFromUri(res.content.trim())
-            .then((connected) => {
-              Taro.hideLoading();
-              refresh();
-              Taro.showToast({ title: `已连接 ${connected.deviceName}`, icon: 'success' });
-              setTimeout(() => {
-                void Taro.switchTab({ url: '/pages/index/index' });
-              }, 450);
-            })
-            .catch((err: unknown) => {
-              Taro.hideLoading();
-              Taro.showToast({
-                title: err instanceof Error ? err.message : '配对失败',
-                icon: 'none',
-              });
-            });
-        }
-      },
-    });
+  const handleManualPairSubmit = async (uri: string) => {
+    try {
+      Taro.showLoading({ title: '连接中…' });
+      const connected = await pairFromUri(uri);
+      Taro.hideLoading();
+      setShowManualPair(false);
+      refresh();
+      Taro.showToast({ title: `已连接 ${connected.deviceName}`, icon: 'success' });
+      setTimeout(() => {
+        void Taro.switchTab({ url: '/pages/index/index' });
+      }, 450);
+    } catch (err) {
+      Taro.hideLoading();
+      Taro.showToast({
+        title: err instanceof Error ? err.message : '配对失败',
+        icon: 'none',
+      });
+    }
   };
 
   const handleDisconnect = () => {
@@ -96,7 +88,7 @@ export default function ConnectPage() {
         </View>
 
         <View className='connect-footer'>
-          <Text className='footer-link' onClick={handleManualPairPrompt}>
+          <Text className='footer-link' onClick={() => setShowManualPair(true)}>
             手动输入配对码
           </Text>
           <Text
@@ -115,6 +107,12 @@ export default function ConnectPage() {
             </View>
           )}
         </View>
+
+        <ManualPairModal
+          visible={showManualPair}
+          onClose={() => setShowManualPair(false)}
+          onSubmit={handleManualPairSubmit}
+        />
       </View>
     );
   }
