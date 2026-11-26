@@ -668,10 +668,12 @@ export default function IndexPage() {
                             <Text className='agent-row-offline'>未启动</Text>
                           )}
                         </View>
-                        <AppIcon
-                          name={isSelected ? 'chevron-right-accent' : 'chevron-right-muted'}
-                          size={34}
-                        />
+                        <View className={`agent-chevron ${isExpanded ? 'agent-chevron--expanded' : ''}`}>
+                          <AppIcon
+                            name={isSelected ? 'chevron-right-accent' : 'chevron-right-muted'}
+                            size={34}
+                          />
+                        </View>
                       </View>
 
                       {isExpanded && (

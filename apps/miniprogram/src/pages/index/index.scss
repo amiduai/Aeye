@@ -267,6 +267,18 @@
   border-radius: var(--radius-full);
 }
 
+.agent-chevron {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.agent-chevron--expanded {
+  transform: rotate(90deg);
+}
+
 .session-sublist {
   background-color: var(--surface-subtle);
   border: 2rpx solid var(--border);
