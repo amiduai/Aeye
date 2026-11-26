@@ -105,6 +105,39 @@ export default function IndexPage() {
   const recordStartTsRef = useRef(0);
   const cancelRecordingRef = useRef(false);
   const touchStartYRef = useRef(0);
+  const micAuthStateRef = useRef<'unknown' | 'granted' | 'denied'>('unknown');
+
+  const refreshMicAuth = useCallback(() => {
+    void Taro.getSetting({
+      success: (res) => {
+        const val = res.authSetting?.['scope.record'];
+        if (val === true) micAuthStateRef.current = 'granted';
+        else if (val === false) micAuthStateRef.current = 'denied';
+        else micAuthStateRef.current = 'unknown';
+      },
+    });
+  }, []);
+
+  const ensureMicAuth = useCallback(async (): Promise<boolean> => {
+    if (micAuthStateRef.current === 'granted') return true;
+    try {
+      await Taro.authorize({ scope: 'scope.record' });
+      micAuthStateRef.current = 'granted';
+      return true;
+    } catch {
+      micAuthStateRef.current = 'denied';
+      const modal = await Taro.showModal({
+        title: '需要麦克风权限',
+        content: '页内长按录像需要开启麦克风权限，是否前往设置开启？',
+        confirmText: '去开启',
+      });
+      if (modal.confirm) {
+        await Taro.openSetting();
+        refreshMicAuth();
+      }
+      return false;
+    }
+  }, [refreshMicAuth]);
 
   const syncTabBarVisibility = useCallback((shouldShow: boolean) => {
     try {
@@ -194,6 +227,7 @@ export default function IndexPage() {
 
   useDidShow(() => {
     void syncState(false);
+    refreshMicAuth();
   });
 
   useEffect(() => {
@@ -487,6 +521,11 @@ export default function IndexPage() {
       return;
     }
 
+    if (micAuthStateRef.current !== 'granted') {
+      void ensureMicAuth();
+      return;
+    }
+
     try {
       void Taro.vibrateShort({ type: 'medium' });
     } catch {
@@ -527,13 +566,22 @@ export default function IndexPage() {
         },
         fail: (err) => {
           resetRecordingState();
-          const msg = err?.errMsg || '';
-          if (msg.includes('auth') || msg.includes('record')) {
-            void Taro.authorize({ scope: 'scope.record' }).catch(() => {
-              Taro.showToast({ title: '请开启麦克风权限后再长按录像', icon: 'none' });
-            });
+          const msg = String(err?.errMsg || '');
+          const lower = msg.toLowerCase();
+          if (
+            lower.includes('auth') ||
+            lower.includes('perm') ||
+            lower.includes('deny') ||
+            lower.includes('record')
+          ) {
+            micAuthStateRef.current = 'unknown';
+            void ensureMicAuth();
           } else {
-            Taro.showToast({ title: '录像启动失败，请重试', icon: 'none' });
+            Taro.showToast({
+              title: msg ? `录像失败: ${msg.slice(0, 28)}` : '录像启动失败，请重试',
+              icon: 'none',
+              duration: 2500,
+            });
           }
         },
       });
@@ -810,8 +858,18 @@ export default function IndexPage() {
               className='viewfinder-camera'
               devicePosition='back'
               flash={flashOn ? 'torch' : 'off'}
-              resolution='high'
-              frameSize='medium'
+              resolution='medium'
+              onInitDone={() => {
+                if (micAuthStateRef.current === 'unknown') {
+                  void Taro.authorize({ scope: 'scope.record' })
+                    .then(() => {
+                      micAuthStateRef.current = 'granted';
+                    })
+                    .catch(() => {
+                      refreshMicAuth();
+                    });
+                }
+              }}
               onError={() => setCameraFallback(true)}
             />
           ) : (
