@@ -97,10 +97,12 @@ export default function IndexPage() {
   } | null>(null);
 
   // Touch & timer refs
-  const cameraCtxRef = useRef<Taro.CameraContext | null>(null);
   const pressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const recordTickRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const isRecordingRef = useRef(false);
+  const recordStartedRef = useRef(false);
+  const pendingStopRef = useRef(false);
+  const recordStartTsRef = useRef(0);
   const cancelRecordingRef = useRef(false);
   const touchStartYRef = useRef(0);
 
@@ -117,9 +119,10 @@ export default function IndexPage() {
   }, []);
 
   useEffect(() => {
-    const visible = Boolean(conn && online && screenView === 'camera' && !showSettings && !isRecording);
+    // 录像时不切换 TabBar，避免 iOS 按住期间页面高度跳动触发 onTouchCancel 中断录像
+    const visible = Boolean(conn && online && screenView === 'camera' && !showSettings);
     syncTabBarVisibility(visible);
-  }, [conn, online, screenView, showSettings, isRecording, syncTabBarVisibility]);
+  }, [conn, online, screenView, showSettings, syncTabBarVisibility]);
 
   const loadAllSessions = useCallback(async (c: SavedConnection, agentList: AgentInfo[]) => {
     const nextMap: Record<string, AgentSession[]> = {};
@@ -410,13 +413,6 @@ export default function IndexPage() {
     }
   };
 
-  const getCameraContext = () => {
-    if (!cameraCtxRef.current) {
-      cameraCtxRef.current = Taro.createCameraContext();
-    }
-    return cameraCtxRef.current;
-  };
-
   const stopRecordingTimer = () => {
     if (recordTickRef.current) {
       clearInterval(recordTickRef.current);
@@ -424,14 +420,24 @@ export default function IndexPage() {
     }
   };
 
+  const resetRecordingState = () => {
+    stopRecordingTimer();
+    isRecordingRef.current = false;
+    recordStartedRef.current = false;
+    pendingStopRef.current = false;
+    cancelRecordingRef.current = false;
+    setIsRecording(false);
+    setCancelRecording(false);
+  };
+
   const takeLivePhoto = () => {
     if (cameraFallback) {
-      void fallbackCapture('camera', 'image');
+      Taro.showToast({ title: '请先在右上角设置中开启摄像头权限', icon: 'none' });
       return;
     }
 
     try {
-      const ctx = getCameraContext();
+      const ctx = Taro.createCameraContext();
       ctx.takePhoto({
         quality: 'high',
         success: (res) => {
@@ -439,78 +445,19 @@ export default function IndexPage() {
             void uploadMediaFiles([res.tempImagePath]);
           }
         },
-        fail: () => {
-          setCameraFallback(true);
-          void fallbackCapture('camera', 'image');
+        fail: (err) => {
+          const msg = err?.errMsg || '拍照失败';
+          Taro.showToast({ title: msg.includes('auth') ? '请授权摄像头权限' : '拍照失败，请重试', icon: 'none' });
         },
       });
     } catch {
-      setCameraFallback(true);
-      void fallbackCapture('camera', 'image');
+      Taro.showToast({ title: '摄像头初始化失败', icon: 'none' });
     }
   };
 
-  const startLiveRecording = () => {
+  const invokeStopRecord = (shouldCancel: boolean) => {
     try {
-      void Taro.vibrateShort({ type: 'medium' });
-    } catch {
-      // ignore
-    }
-
-    if (cameraFallback) {
-      void fallbackCapture('camera', 'video');
-      return;
-    }
-
-    isRecordingRef.current = true;
-    cancelRecordingRef.current = false;
-    setIsRecording(true);
-    setCancelRecording(false);
-    setRecordSeconds(0);
-
-    stopRecordingTimer();
-    recordTickRef.current = setInterval(() => {
-      setRecordSeconds((s) => s + 1);
-    }, 1000);
-
-    try {
-      const ctx = getCameraContext();
-      ctx.startRecord({
-        timeoutCallback: (res: any) => {
-          stopRecordingTimer();
-          isRecordingRef.current = false;
-          setIsRecording(false);
-          if (res?.tempVideoPath && !cancelRecordingRef.current) {
-            void uploadMediaFiles([res.tempVideoPath]);
-          }
-        },
-        fail: () => {
-          stopRecordingTimer();
-          isRecordingRef.current = false;
-          setIsRecording(false);
-          setCameraFallback(true);
-          void fallbackCapture('camera', 'video');
-        },
-      });
-    } catch {
-      stopRecordingTimer();
-      isRecordingRef.current = false;
-      setIsRecording(false);
-      setCameraFallback(true);
-      void fallbackCapture('camera', 'video');
-    }
-  };
-
-  const stopLiveRecording = () => {
-    stopRecordingTimer();
-    const shouldCancel = cancelRecordingRef.current;
-    isRecordingRef.current = false;
-    cancelRecordingRef.current = false;
-    setIsRecording(false);
-    setCancelRecording(false);
-
-    try {
-      const ctx = getCameraContext();
+      const ctx = Taro.createCameraContext();
       ctx.stopRecord({
         success: (res) => {
           if (shouldCancel) {
@@ -524,11 +471,95 @@ export default function IndexPage() {
         fail: () => {
           if (shouldCancel) {
             Taro.showToast({ title: '已取消录像', icon: 'none' });
+          } else {
+            Taro.showToast({ title: '录制时间太短', icon: 'none' });
           }
         },
       });
     } catch {
       // ignore
+    }
+  };
+
+  const startLiveRecording = () => {
+    if (cameraFallback) {
+      Taro.showToast({ title: '请先授权摄像头权限', icon: 'none' });
+      return;
+    }
+
+    try {
+      void Taro.vibrateShort({ type: 'medium' });
+    } catch {
+      // ignore
+    }
+
+    isRecordingRef.current = true;
+    recordStartedRef.current = false;
+    pendingStopRef.current = false;
+    cancelRecordingRef.current = false;
+    recordStartTsRef.current = Date.now();
+    setIsRecording(true);
+    setCancelRecording(false);
+    setRecordSeconds(0);
+
+    stopRecordingTimer();
+    recordTickRef.current = setInterval(() => {
+      setRecordSeconds((s) => s + 1);
+    }, 1000);
+
+    try {
+      const ctx = Taro.createCameraContext();
+      ctx.startRecord({
+        success: () => {
+          recordStartedRef.current = true;
+          if (pendingStopRef.current) {
+            const shouldCancel = cancelRecordingRef.current;
+            resetRecordingState();
+            setTimeout(() => invokeStopRecord(shouldCancel), 250);
+          }
+        },
+        timeoutCallback: (res: any) => {
+          const shouldCancel = cancelRecordingRef.current;
+          resetRecordingState();
+          if (res?.tempVideoPath && !shouldCancel) {
+            void uploadMediaFiles([res.tempVideoPath]);
+          }
+        },
+        fail: (err) => {
+          resetRecordingState();
+          const msg = err?.errMsg || '';
+          if (msg.includes('auth') || msg.includes('record')) {
+            void Taro.authorize({ scope: 'scope.record' }).catch(() => {
+              Taro.showToast({ title: '请开启麦克风权限后再长按录像', icon: 'none' });
+            });
+          } else {
+            Taro.showToast({ title: '录像启动失败，请重试', icon: 'none' });
+          }
+        },
+      });
+    } catch {
+      resetRecordingState();
+      Taro.showToast({ title: '当前环境不支持实时录像', icon: 'none' });
+    }
+  };
+
+  const stopLiveRecording = () => {
+    if (!isRecordingRef.current) return;
+    if (!recordStartedRef.current) {
+      pendingStopRef.current = true;
+      return;
+    }
+
+    const shouldCancel = cancelRecordingRef.current;
+    const elapsed = Date.now() - recordStartTsRef.current;
+    resetRecordingState();
+
+    // 避免极短按住立即 stopRecord 失败，确保至少延迟至安全窗口
+    const delay = elapsed < 450 ? 450 - elapsed : 0;
+    if (delay > 0) {
+      setTimeout(() => invokeStopRecord(shouldCancel), delay);
+    } else {
+      invokeStopRecord(shouldCancel);
     }
   };
 
@@ -784,7 +815,18 @@ export default function IndexPage() {
               onError={() => setCameraFallback(true)}
             />
           ) : (
-            <View className='viewfinder-fallback' onClick={() => void fallbackCapture('camera', 'image')}>
+            <View
+              className='viewfinder-fallback'
+              onClick={() => {
+                void Taro.openSetting({
+                  success: (res) => {
+                    if (res.authSetting?.['scope.camera']) {
+                      setCameraFallback(false);
+                    }
+                  },
+                });
+              }}
+            >
               <View className='reticle-box'>
                 <View className='reticle-corner reticle-corner--tl' />
                 <View className='reticle-corner reticle-corner--tr' />
@@ -792,7 +834,7 @@ export default function IndexPage() {
                 <View className='reticle-corner reticle-corner--br' />
               </View>
               <View className='live-pill'>
-                <Text className='live-pill-text'>实时取景</Text>
+                <Text className='live-pill-text'>点击授权实时取景</Text>
               </View>
             </View>
           )}
