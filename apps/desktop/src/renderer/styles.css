@@ -131,6 +131,15 @@ html, body, #root {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
 }
 
+.warn-card {
+  background: rgba(245, 158, 11, 0.08);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.warn-title {
+  color: #fbbf24;
+}
+
 .section-head {
   display: flex;
   align-items: center;

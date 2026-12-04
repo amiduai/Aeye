@@ -8,6 +8,17 @@ export function App() {
   const [batches, setBatches] = useState<InboxBatch[]>([]);
   const [totalImages, setTotalImages] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
+  const [axTrusted, setAxTrusted] = useState<boolean>(true);
+
+  const refreshAccessibility = useCallback(async () => {
+    try {
+      const ok = await window.aeyeDesktop.checkAccessibility();
+      setAxTrusted(ok);
+      return ok;
+    } catch {
+      return true;
+    }
+  }, []);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -30,6 +41,13 @@ export function App() {
 
   useEffect(() => {
     void loadAll();
+    void refreshAccessibility();
+    const onFocus = () => void refreshAccessibility();
+    window.addEventListener('focus', onFocus);
+    const unsubAx = window.aeyeDesktop.onAccessibilityRequired(() => {
+      setAxTrusted(false);
+      showToast('缺少辅助功能权限，无法自动贴图到输入框');
+    });
     const unsub = window.aeyeDesktop.onEvent((evt: ServerEvent) => {
       if (evt.type === 'inbox.updated') {
         void window.aeyeDesktop.getInbox().then((ib) => {
@@ -45,8 +63,12 @@ export function App() {
         showToast(`Agent 任务失败: ${evt.message.slice(0, 32)}`);
       }
     });
-    return unsub;
-  }, [loadAll, showToast]);
+    return () => {
+      window.removeEventListener('focus', onFocus);
+      unsubAx();
+      unsub();
+    };
+  }, [loadAll, refreshAccessibility, showToast]);
 
   const recentImages = useMemo<InboxImage[]>(() => {
     const list: InboxImage[] = [];
@@ -113,6 +135,34 @@ export function App() {
             </span>
           </div>
         </header>
+
+        {!axTrusted && (
+          <section className="card warn-card">
+            <div className="section-head">
+              <span className="section-title warn-title">辅助功能权限未生效</span>
+            </div>
+            <div className="agent-sub">
+              自动粘贴图片到对话输入框需要 macOS「辅助功能」授权。若列表中已有旧版 Aeye，请先点「-」移除再重新添加，并重启 Aeye。
+            </div>
+            <div className="btn-row">
+              <button
+                className="btn primary sm"
+                onClick={() => void window.aeyeDesktop.openAccessibilitySettings()}
+              >
+                打开辅助功能设置
+              </button>
+              <button
+                className="btn sm"
+                onClick={async () => {
+                  const ok = await refreshAccessibility();
+                  showToast(ok ? '辅助功能权限已生效' : '仍未生效，请删掉旧项后重加并重启');
+                }}
+              >
+                重新检测
+              </button>
+            </div>
+          </section>
+        )}
 
         {/* Pairing QR Card */}
         <section className="card">

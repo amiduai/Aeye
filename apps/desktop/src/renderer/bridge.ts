@@ -17,6 +17,9 @@ export interface AeyeDesktopBridge {
   copyText: (text: string) => Promise<boolean>;
   copyImage: (filePath: string) => Promise<boolean>;
   startDrag: (filePath: string) => void;
+  checkAccessibility: () => Promise<boolean>;
+  openAccessibilitySettings: () => Promise<boolean>;
+  onAccessibilityRequired: (listener: () => void) => () => void;
   onEvent: (listener: (event: ServerEvent) => void) => () => void;
 }
 
@@ -58,6 +61,22 @@ export const desktopBridge: AeyeDesktopBridge = {
       const icon = IMAGE_EXT_RE.test(filePath) ? filePath : await getFallbackDragIcon();
       await tauriStartDrag({ item: [filePath], icon });
     })();
+  },
+  checkAccessibility: () => invoke<boolean>('check_accessibility'),
+  openAccessibilitySettings: () => invoke<boolean>('open_accessibility_settings'),
+  onAccessibilityRequired: (listener) => {
+    let unlisten: (() => void) | null = null;
+    let disposed = false;
+    void listen('aeye:accessibility-required', () => {
+      listener();
+    }).then((fn) => {
+      if (disposed) fn();
+      else unlisten = fn;
+    });
+    return () => {
+      disposed = true;
+      if (unlisten) unlisten();
+    };
   },
   onEvent: (listener) => {
     let unlisten: (() => void) | null = null;

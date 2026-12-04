@@ -313,6 +313,35 @@ async fn copy_image(app: AppHandle, file_path: String) -> Result<bool, String> {
     }
 }
 
+#[cfg(target_os = "macos")]
+extern "C" {
+    fn AXIsProcessTrusted() -> bool;
+}
+
+#[tauri::command]
+fn check_accessibility() -> bool {
+    #[cfg(target_os = "macos")]
+    {
+        unsafe { AXIsProcessTrusted() }
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        true
+    }
+}
+
+#[tauri::command]
+fn open_accessibility_settings() -> Result<bool, String> {
+    #[cfg(target_os = "macos")]
+    {
+        StdCommand::new("open")
+            .arg("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
+            .spawn()
+            .map_err(|e| e.to_string())?;
+    }
+    Ok(true)
+}
+
 #[tauri::command]
 async fn get_drag_fallback_icon(app: AppHandle) -> Result<String, String> {
     let icon_path = app
@@ -334,6 +363,9 @@ async fn run_mac_session_paste(app: &AppHandle, args: &[&str]) -> bool {
     let stdout = String::from_utf8_lossy(&output.stdout);
     if !stdout.trim().is_empty() {
         println!("[Aeye] mac-session-paste: {}", stdout.trim());
+        if stdout.contains("trusted=false") {
+            let _ = app.emit("aeye:accessibility-required", true);
+        }
     }
     let stderr = String::from_utf8_lossy(&output.stderr);
     if !stderr.trim().is_empty() {
@@ -742,6 +774,8 @@ pub fn run() {
             copy_text,
             copy_image,
             get_drag_fallback_icon,
+            check_accessibility,
+            open_accessibility_settings,
         ])
         .setup(|app| {
             setup_tray(app.handle())?;
