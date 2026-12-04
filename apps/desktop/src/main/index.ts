@@ -295,7 +295,7 @@ async function bootstrap(): Promise<void> {
         if (!item || !fs.existsSync(item.absolutePath)) return;
 
         const mode = event.captureMode ?? 'inject_input';
-        const shouldPasteToInput = mode === 'inject_input';
+        const shouldPasteToInput = mode === 'inject_input' || mode === 'auto_send';
         const shouldCopyOnly = !shouldPasteToInput && event.copyToClipboard === true;
 
         if (!shouldPasteToInput && !shouldCopyOnly) {
@@ -346,6 +346,8 @@ async function bootstrap(): Promise<void> {
                   alreadySwitched ? '1' : '0',
                   '--restore-clipboard',
                   event.copyToClipboard === false ? '1' : '0',
+                  '--auto-submit',
+                  mode === 'auto_send' && event.autoSubmit === true ? '1' : '0',
                 ];
                 execFile(helperPath, args, { timeout: 6000 }, (err, stdout, stderr) => {
                   if (stdout?.trim()) console.log(`[Aeye] mac-session-paste: ${stdout.trim()}`);

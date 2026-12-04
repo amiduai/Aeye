@@ -1,25 +1,60 @@
 {
+    "miniprogramRoot": "apps/miniprogram/dist/",
+    "projectname": "aeye-miniprogram",
+    "description": "Aeye — 手机局域网视觉采集与 AI Agent 注入小程序",
+    "appid": "wxccdac4047dd147bd",
     "setting": {
-        "es6": true,
-        "postcss": true,
-        "minified": true,
+        "urlCheck": false,
+        "es6": false,
+        "enhance": false,
+        "compileHotReLoad": false,
+        "postcss": false,
+        "minified": false,
+        "compileWorklet": false,
         "uglifyFileName": false,
-        "enhance": true,
+        "uploadWithSourceMap": true,
+        "packNpmManually": false,
         "packNpmRelationList": [],
+        "minifyWXSS": true,
+        "minifyWXML": true,
+        "localPlugins": false,
+        "disableUseStrict": false,
+        "useCompilerPlugins": false,
+        "condition": false,
+        "swc": false,
+        "disableSWC": true,
         "babelSetting": {
             "ignore": [],
             "disablePlugins": [],
             "outputPath": ""
-        },
-        "useCompilerPlugins": false,
-        "minifyWXML": true
+        }
     },
     "compileType": "miniprogram",
     "simulatorPluginLibVersion": {},
     "packOptions": {
-        "ignore": [],
+        "ignore": [
+            {
+                "type": "folder",
+                "value": "apps/desktop"
+            },
+            {
+                "type": "folder",
+                "value": "packages"
+            },
+            {
+                "type": "folder",
+                "value": "docs"
+            },
+            {
+                "type": "folder",
+                "value": "apps/miniprogram/src"
+            },
+            {
+                "type": "folder",
+                "value": "node_modules"
+            }
+        ],
         "include": []
     },
-    "appid": "wx010e3cd598a636b8",
     "editorSetting": {}
 }

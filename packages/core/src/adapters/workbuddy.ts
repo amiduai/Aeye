@@ -80,15 +80,19 @@ export class WorkBuddyAdapter implements AgentAdapter {
 
     const fullPrompt = buildImagePrompt(params.imagePaths, params.prompt);
     const args: string[] = [
-      '--output-format=stream-json',
-      `--add-dir=${params.inboxDir}`,
+      '--print',
+      '--output-format',
+      'stream-json',
+      '--verbose',
+      '--add-dir',
+      params.inboxDir,
     ];
 
     if (params.sessionId && params.sessionId !== 'new') {
-      args.push(`--resume=${params.sessionId}`);
+      args.push('--resume', params.sessionId);
     }
 
-    args.push(`--print=${fullPrompt}`);
+    args.push('--', fullPrompt);
 
     return await new Promise<InjectResult>((resolve, reject) => {
       const child = spawn(bin, args, {

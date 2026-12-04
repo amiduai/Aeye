@@ -21,13 +21,13 @@ export const CAPTURE_MODE_OPTIONS: CaptureModeOption[] = [
     value: 'inject_input',
     title: '注入 Agent 输入框',
     shortLabel: '注入输入框',
-    desc: '图片进入输入框，等待你输入指令并发送',
+    desc: '电脑自动切到对应会话并贴入图片，等你打字发送',
   },
   {
     value: 'auto_send',
     title: '直接发送并执行',
     shortLabel: '直接发送执行',
-    desc: '使用默认指令自动处理',
+    desc: '电脑自动切到对应会话并触发发送（电脑直接可见新会话）',
   },
 ];
 
@@ -41,9 +41,11 @@ interface SettingsSheetProps {
   visible: boolean;
   mode: CaptureMode;
   copyToClipboard: boolean;
+  waitAgentReply: boolean;
   inboxDir?: string;
   onSelectMode: (mode: CaptureMode) => void;
   onToggleCopyToClipboard: () => void;
+  onToggleWaitAgentReply: () => void;
   onClose: () => void;
 }
 
@@ -51,9 +53,11 @@ export function SettingsSheet({
   visible,
   mode,
   copyToClipboard,
+  waitAgentReply,
   inboxDir,
   onSelectMode,
   onToggleCopyToClipboard,
+  onToggleWaitAgentReply,
   onClose,
 }: SettingsSheetProps) {
   if (!visible) return null;
@@ -127,11 +131,25 @@ export function SettingsSheet({
           </View>
         </View>
 
+        <View className='sheet-check-row' onClick={onToggleWaitAgentReply}>
+          <AppIcon name='sliders-dark' size={34} />
+          <View className='sheet-dir-text'>
+            <Text className='sheet-dir-label'>手机端同步等待 Agent 回复</Text>
+            <Text className='sheet-dir-sub'>
+              开启后在手机端查看分析回复；关闭时仅在电脑端展示会话与回复
+            </Text>
+          </View>
+          <View className={`sheet-checkbox ${waitAgentReply ? 'sheet-checkbox--on' : ''}`}>
+            {waitAgentReply && <AppIcon name='check-white' size={24} />}
+          </View>
+        </View>
+
         <View className='sheet-current-choice' onClick={onClose}>
           <AppIcon name='circle-check-green' size={30} />
           <Text className='sheet-current-label'>
             当前选择：{activeOpt.title}
             {copyToClipboard ? ' · 同步剪切板' : ''}
+            {mode === 'auto_send' && waitAgentReply ? ' · 回传手机' : ''}
           </Text>
         </View>
       </View>

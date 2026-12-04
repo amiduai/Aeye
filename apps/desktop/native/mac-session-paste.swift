@@ -563,6 +563,44 @@ func findTargetApp(agentId: String) -> NSRunningApplication? {
         ?? guiApps.first(where: { $0.localizedName == "Antigravity IDE" })
 }
 
+func findEnabledSendButton(_ win: AXUIElement) -> AXUIElement? {
+    return findFirst(win, maxDepth: 40, match: { el, role, title, desc, _ in
+        guard role == "AXButton" else { return false }
+        let combined = "\(title) \(desc)".lowercased()
+        let matchesSend =
+            desc == "发送" || title == "发送" ||
+            combined.contains("send message") || combined.contains("submit") ||
+            combined == "send"
+        guard matchesSend else { return false }
+        var enRef: CFTypeRef?
+        if AXUIElementCopyAttributeValue(el, kAXEnabledAttribute as CFString, &enRef) == .success,
+           let enabled = enRef as? Bool {
+            return enabled
+        }
+        return true
+    })
+}
+
+func submitComposer(_ win: AXUIElement, appName: String) -> String {
+    // Allow time for attachment preview/upload inside the desktop composer
+    usleep(420_000)
+
+    if appName != "Antigravity" {
+        for _ in 0..<10 {
+            if let btn = findEnabledSendButton(win) {
+                clickWorkBuddyButton(btn)
+                return "clicked-send"
+            }
+            usleep(100_000)
+        }
+    }
+
+    _ = focusTextArea(win)
+    usleep(80_000)
+    sendKeystroke(keyCode: 36, flags: []) // Return
+    return "pressed-return"
+}
+
 let args = parseArgs()
 guard let filePath = args["file"], !filePath.isEmpty, FileManager.default.fileExists(atPath: filePath) else {
     fputs("Missing or invalid --file\n", stderr)
@@ -575,6 +613,7 @@ let sessionTitle = args["title"] ?? ""
 let skipSwitch = (args["skip-switch"] ?? "0") == "1"
 let clipboardOnly = (args["clipboard-only"] ?? "0") == "1"
 let shouldRestoreClipboard = (args["restore-clipboard"] ?? "0") == "1"
+let shouldAutoSubmit = (args["auto-submit"] ?? "0") == "1"
 
 if clipboardOnly {
     writeFileToClipboard(filePath: filePath)
@@ -606,6 +645,7 @@ usleep(140_000)
 
 var switchStatus = "skipped"
 var focusedInput = false
+var targetWin: AXUIElement?
 var winsRef: CFTypeRef?
 if AXUIElementCopyAttributeValue(axApp, kAXWindowsAttribute as CFString, &winsRef) != .success ||
    ((winsRef as? [AXUIElement])?.isEmpty ?? true) {
@@ -619,6 +659,7 @@ if AXUIElementCopyAttributeValue(axApp, kAXWindowsAttribute as CFString, &winsRe
 
 if let wins = winsRef as? [AXUIElement],
    let win = wins.first {
+    targetWin = win
     // Unminimize window if minimized
     var minRef: CFTypeRef?
     if AXUIElementCopyAttributeValue(win, kAXMinimizedAttribute as CFString, &minRef) == .success,
@@ -657,8 +698,20 @@ if let wins = winsRef as? [AXUIElement],
 writeFileToClipboard(filePath: filePath)
 usleep(60_000)
 sendKeystroke(keyCode: 9, flags: .maskCommand) // Cmd + V
+
+var submitStatus = "draft"
+if shouldAutoSubmit {
+    if let win = targetWin {
+        submitStatus = submitComposer(win, appName: targetApp.localizedName ?? "")
+    } else {
+        usleep(420_000)
+        sendKeystroke(keyCode: 36, flags: [])
+        submitStatus = "pressed-return"
+    }
+}
+
 if shouldRestoreClipboard {
     usleep(260_000)
     restorePasteboard(savedClipboard)
 }
-print("trusted=\(AXIsProcessTrusted()) app=\(targetApp.localizedName ?? "-") agent=\(agentId) session=\(sessionId) switch=\(switchStatus) focusInput=\(focusedInput)")
+print("trusted=\(AXIsProcessTrusted()) app=\(targetApp.localizedName ?? "-") agent=\(agentId) session=\(sessionId) switch=\(switchStatus) focusInput=\(focusedInput) submit=\(submitStatus)")

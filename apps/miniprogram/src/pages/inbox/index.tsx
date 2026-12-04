@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import Taro, { useDidShow, usePullDownRefresh } from '@tarojs/taro';
 import { Image, ScrollView, Text, View } from '@tarojs/components';
 import type { InboxBatch, InboxImage } from '@aeye/protocol';
@@ -98,10 +98,31 @@ export default function InboxPage() {
     );
   };
 
-  const handlePreview = (batch: InboxBatch, img: InboxImage) => {
+  const dailyGroups = useMemo(() => {
+    const map = new Map<string, { date: string; images: InboxImage[] }>();
+    for (const batch of batches) {
+      let group = map.get(batch.date);
+      if (!group) {
+        group = { date: batch.date, images: [] };
+        map.set(batch.date, group);
+      }
+      group.images.push(...batch.images);
+    }
+    return Array.from(map.values()).map((g) => ({
+      ...g,
+      images: g.images.sort((a, b) => b.createdAt - a.createdAt),
+    }));
+  }, [batches]);
+
+  const allImages = useMemo(
+    () => dailyGroups.flatMap((g) => g.images),
+    [dailyGroups]
+  );
+
+  const handlePreview = (img: InboxImage) => {
     if (!conn) return;
     void Taro.previewImage({
-      urls: batch.images.map((item) => buildImageUrl(conn, item.rawUrl)),
+      urls: allImages.map((item) => buildImageUrl(conn, item.rawUrl)),
       current: buildImageUrl(conn, img.rawUrl),
     });
   };
@@ -193,16 +214,14 @@ export default function InboxPage() {
               </Text>
             </View>
           ) : (
-            batches.map((batch) => (
-              <View key={batch.batchId} className='batch-section'>
+            dailyGroups.map((group) => (
+              <View key={group.date} className='batch-section'>
                 <View className='batch-title-row'>
-                  <Text className='batch-name-text mono-font'>
-                    {batch.date} · {batch.batchId}
-                  </Text>
-                  <Text className='batch-count-tag'>{batch.images.length} 项</Text>
+                  <Text className='batch-name-text mono-font'>{group.date}</Text>
+                  <Text className='batch-count-tag'>{group.images.length} 项</Text>
                 </View>
                 <View className='photo-grid-3'>
-                  {batch.images.map((img) => {
+                  {group.images.map((img) => {
                     const order = selectedIds.indexOf(img.id);
                     const isSelected = order >= 0;
                     return (
@@ -210,7 +229,7 @@ export default function InboxPage() {
                         key={img.id}
                         className={`photo-cell ${isSelected ? 'photo-cell--active' : ''}`}
                         onClick={() => toggleSelect(img.id)}
-                        onLongPress={() => handlePreview(batch, img)}
+                        onLongPress={() => handlePreview(img)}
                       >
                         <Image
                           className='photo-img'

@@ -52,16 +52,40 @@ function formatDateYmd(ts: number): string {
   return `${y}-${m}-${day}`;
 }
 
-function formatTimeHms(ts: number): string {
+function formatTimeHmsCn(ts: number): string {
   const d = new Date(ts);
   const h = String(d.getHours()).padStart(2, '0');
   const m = String(d.getMinutes()).padStart(2, '0');
   const s = String(d.getSeconds()).padStart(2, '0');
-  return `${h}${m}${s}`;
+  return `${h}点${m}分${s}秒`;
 }
 
 function sanitizeSegment(raw: string): string {
   return raw.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 64) || 'batch';
+}
+
+function buildSimpleFilename(params: {
+  ts: number;
+  ext: string;
+  targetDir: string;
+  currentAbs?: string;
+}): string {
+  const time = formatTimeHmsCn(params.ts);
+  let candidate = `${time}${params.ext}`;
+  let idx = 2;
+  while (
+    fs.existsSync(path.join(params.targetDir, candidate)) &&
+    (!params.currentAbs ||
+      path.resolve(params.targetDir, candidate) !== path.resolve(params.currentAbs))
+  ) {
+    candidate = `${time}_${idx}${params.ext}`;
+    idx += 1;
+  }
+  return candidate;
+}
+
+function isSimpleTimeFilename(filename: string): boolean {
+  return /^\d{2}点\d{2}分\d{2}秒(?:_\d+)?\.[a-z0-9]+$/i.test(filename);
 }
 
 export class InboxManager {
@@ -72,6 +96,7 @@ export class InboxManager {
     this.inboxDir = path.resolve(inboxDir);
     this.ensureDirs();
     this.index = this.loadIndex();
+    this.normalizeDateFolders();
   }
 
   getInboxDir(): string {
@@ -82,6 +107,7 @@ export class InboxManager {
     this.inboxDir = path.resolve(nextDir);
     this.ensureDirs();
     this.index = this.loadIndex();
+    this.normalizeDateFolders();
   }
 
   private get metaDir(): string {
@@ -122,6 +148,77 @@ export class InboxManager {
     const tmp = `${this.indexPath}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify(this.index, null, 2), 'utf8');
     fs.renameSync(tmp, this.indexPath);
+  }
+
+  private removeDirIfEmpty(dirPath: string): void {
+    try {
+      if (!fs.existsSync(dirPath)) return;
+      const entries = fs.readdirSync(dirPath);
+      if (entries.every((e) => e === '.DS_Store')) {
+        for (const e of entries) {
+          fs.unlinkSync(path.join(dirPath, e));
+        }
+        fs.rmdirSync(dirPath);
+      }
+    } catch {
+      // ignore non-empty or permission errors
+    }
+  }
+
+  private normalizeDateFolders(): void {
+    let changed = false;
+    const dirsToPrune = new Set<string>();
+
+    for (const img of this.index.images) {
+      const currentAbs = path.resolve(img.absolutePath);
+      if (!fs.existsSync(currentAbs)) {
+        continue;
+      }
+
+      const date = img.date || formatDateYmd(img.createdAt || Date.now());
+      const targetDir = path.join(this.inboxDir, date);
+      const currentDir = path.dirname(currentAbs);
+      if (currentDir === targetDir && isSimpleTimeFilename(img.filename)) {
+        continue;
+      }
+
+      fs.mkdirSync(targetDir, { recursive: true });
+      const ext = path.extname(img.filename) || path.extname(currentAbs) || '.jpg';
+      const filename = buildSimpleFilename({
+        ts: img.createdAt || Date.now(),
+        ext,
+        targetDir,
+        currentAbs,
+      });
+      const targetAbs = path.join(targetDir, filename);
+
+      try {
+        fs.renameSync(currentAbs, targetAbs);
+        if (currentDir !== this.inboxDir && currentDir.startsWith(this.inboxDir + path.sep)) {
+          dirsToPrune.add(currentDir);
+          const parentDir = path.dirname(currentDir);
+          if (parentDir !== this.inboxDir && parentDir.startsWith(this.inboxDir + path.sep)) {
+            dirsToPrune.add(parentDir);
+          }
+        }
+        img.date = date;
+        img.filename = filename;
+        img.relativePath = `${date}/${filename}`;
+        img.absolutePath = targetAbs;
+        changed = true;
+      } catch {
+        // leave file in place if rename fails
+      }
+    }
+
+    if (changed) {
+      this.persistIndex();
+      // Remove deepest legacy subdirectories (e.g. b_xxx) before parent dirs
+      const sortedDirs = Array.from(dirsToPrune).sort((a, b) => b.length - a.length);
+      for (const dir of sortedDirs) {
+        this.removeDirIfEmpty(dir);
+      }
+    }
   }
 
   async saveImage(input: SaveImageInput): Promise<SaveImageResult> {
@@ -210,18 +307,17 @@ export class InboxManager {
 
     const id = crypto.randomBytes(6).toString('hex');
     const date = formatDateYmd(now);
+    const time = formatTimeHmsCn(now).replace(/[点分秒]/g, '');
     const batchId = input.batchId
       ? sanitizeSegment(input.batchId)
-      : `batch_${formatTimeHms(now)}_${id.slice(0, 4)}`;
+      : `batch_${time}_${id.slice(0, 4)}`;
 
-    const batchDir = path.join(this.inboxDir, date, batchId);
-    fs.mkdirSync(batchDir, { recursive: true });
-
-    const existingInBatch = this.index.images.filter((img) => img.batchId === batchId).length;
-    const seq = String(existingInBatch + 1).padStart(3, '0');
-    const filename = `${seq}_${id}${ext}`;
-    const absolutePath = path.join(batchDir, filename);
-    const relativePath = path.relative(this.inboxDir, absolutePath).split(path.sep).join('/');
+    // 按日期单层目录存放（YYYY-MM-DD/HH点mm分ss秒.ext），简洁直观且按时间排序
+    const dateDir = path.join(this.inboxDir, date);
+    fs.mkdirSync(dateDir, { recursive: true });
+    const filename = buildSimpleFilename({ ts: now, ext, targetDir: dateDir });
+    const absolutePath = path.join(dateDir, filename);
+    const relativePath = `${date}/${filename}`;
 
     fs.writeFileSync(absolutePath, finalBuffer);
 

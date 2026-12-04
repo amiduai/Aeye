@@ -11,10 +11,12 @@ import {
   loadCopyToClipboard,
   loadSavedConnection,
   loadSelectedTarget,
+  loadWaitAgentReply,
   pairFromUri,
   saveCaptureMode,
   saveCopyToClipboard,
   saveSelectedTarget,
+  saveWaitAgentReply,
   uploadLocalImage,
   wsManager,
   type SavedConnection,
@@ -68,6 +70,7 @@ export default function IndexPage() {
   const [screenView, setScreenView] = useState<ScreenView>('camera');
   const [captureMode, setCaptureMode] = useState<CaptureMode>(() => loadCaptureMode());
   const [copyToClipboard, setCopyToClipboard] = useState<boolean>(() => loadCopyToClipboard());
+  const [waitAgentReply, setWaitAgentReply] = useState<boolean>(() => loadWaitAgentReply());
   const [showSettings, setShowSettings] = useState(false);
   const [showManualPair, setShowManualPair] = useState(false);
 
@@ -191,6 +194,7 @@ export default function IndexPage() {
       setTarget(savedTarget);
       setCaptureMode(loadCaptureMode());
       setCopyToClipboard(loadCopyToClipboard());
+      setWaitAgentReply(loadWaitAgentReply());
 
       if (!saved) {
         setOnline(false);
@@ -327,6 +331,15 @@ export default function IndexPage() {
     });
   };
 
+  const handleToggleWaitAgentReply = () => {
+    setWaitAgentReply((prev) => {
+      const next = !prev;
+      saveWaitAgentReply(next);
+      if (!next) setLatestTask(null);
+      return next;
+    });
+  };
+
   const handleSelectSession = (
     agentId: AgentId,
     sessionId: string,
@@ -358,20 +371,23 @@ export default function IndexPage() {
       try {
         const batchId = `b_${Date.now().toString(36)}`;
         const uploadedIds: string[] = [];
+        const desktopAutoSubmit = captureMode === 'auto_send' && !waitAgentReply;
 
         for (let i = 0; i < filePaths.length; i++) {
+          const isLastInBatch = i === filePaths.length - 1;
           const res = await uploadLocalImage(
             conn,
             filePaths[i],
             batchId,
             target,
             captureMode,
-            copyToClipboard
+            copyToClipboard,
+            desktopAutoSubmit && isLastInBatch
           );
           uploadedIds.push(res.image.id);
         }
 
-        if (captureMode === 'auto_send') {
+        if (captureMode === 'auto_send' && waitAgentReply) {
           const injectRes = await injectImages(conn, {
             agentId: target.agentId,
             sessionId: target.sessionId,
@@ -384,6 +400,8 @@ export default function IndexPage() {
             status: 'running',
             summary: '已送达会话，正在等待响应…',
           });
+        } else {
+          setLatestTask(null);
         }
 
         setSentCount((prev) => prev + uploadedIds.length);
@@ -395,7 +413,7 @@ export default function IndexPage() {
         Taro.showToast({ title: msg, icon: 'none' });
       }
     },
-    [conn, online, target, captureMode, copyToClipboard]
+    [conn, online, target, captureMode, copyToClipboard, waitAgentReply]
   );
 
   const fallbackCapture = useCallback(
@@ -1101,9 +1119,11 @@ export default function IndexPage() {
         visible={showSettings}
         mode={captureMode}
         copyToClipboard={copyToClipboard}
+        waitAgentReply={waitAgentReply}
         inboxDir={conn.inboxDir}
         onSelectMode={handleSelectMode}
         onToggleCopyToClipboard={handleToggleCopyToClipboard}
+        onToggleWaitAgentReply={handleToggleWaitAgentReply}
         onClose={() => setShowSettings(false)}
       />
     </View>

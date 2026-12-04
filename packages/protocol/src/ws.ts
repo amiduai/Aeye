@@ -21,6 +21,7 @@ export type ServerEvent =
       targetSessionTitle?: string;
       captureMode?: CaptureMode;
       copyToClipboard?: boolean;
+      autoSubmit?: boolean;
       timestamp: number;
     }
   | {

@@ -204,6 +204,7 @@ export class ClaudeAdapter implements AgentAdapter {
 
     const fullPrompt = buildImagePrompt(params.imagePaths, params.prompt);
     const args: string[] = [
+      '--print',
       '--output-format',
       'stream-json',
       '--verbose',
@@ -215,7 +216,7 @@ export class ClaudeAdapter implements AgentAdapter {
       args.push('--resume', params.sessionId);
     }
 
-    args.push('-p', fullPrompt);
+    args.push('--', fullPrompt);
 
     return await new Promise<InjectResult>((resolve, reject) => {
       const child = spawn(bin, args, {

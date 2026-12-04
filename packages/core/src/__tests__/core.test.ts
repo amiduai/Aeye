@@ -101,13 +101,24 @@ test('AeyeCoreServer end-to-end LAN API, deduplication, hardware raw upload, and
     const up1 = (await up1Res.json()) as {
       ok: boolean;
       duplicate: boolean;
-      image: { id: string; width?: number; height?: number; absolutePath: string };
+      image: {
+        id: string;
+        date: string;
+        width?: number;
+        height?: number;
+        filename: string;
+        relativePath: string;
+        absolutePath: string;
+      };
     };
     assert.equal(up1.ok, true);
     assert.equal(up1.duplicate, false);
     assert.equal(up1.image.width, 640);
     assert.equal(up1.image.height, 480);
     assert.equal(fs.existsSync(up1.image.absolutePath), true);
+    assert.equal(path.dirname(up1.image.absolutePath), path.join(path.resolve(tmpInbox), up1.image.date));
+    assert.equal(up1.image.relativePath, `${up1.image.date}/${up1.image.filename}`);
+    assert.match(up1.image.filename, /^\d{2}点\d{2}分\d{2}秒(?:_\d+)?\.jpg$/);
 
     // Duplicate upload returns duplicate=true and same ID
     const up2Res = await fetch(`${baseUrl}/api/upload`, {
