@@ -86,7 +86,7 @@ export function App() {
 
   return (
     <>
-      <div className="drag-region" />
+      <div className="drag-region" data-tauri-drag-region />
       <main className="app">
         <header className="header">
           <div className="brand">

@@ -9,10 +9,6 @@
       "apps/*"
     ],
     "nohoist": [
-      "**/electron",
-      "**/electron/**",
-      "**/electron-builder",
-      "**/electron-builder/**",
       "**/@tarojs/**",
       "**/webpack",
       "**/webpack/**",
@@ -34,5 +30,8 @@
   },
   "devDependencies": {
     "typescript": "^5.8.2"
+  },
+  "resolutions": {
+    "@tauri-apps/api": "2.12.5"
   }
 }

@@ -1,7 +1,12 @@
+import { execFile } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { promisify } from 'node:util';
 import type { InboxBatch, InboxImage, MediaSource } from '@aeye/protocol';
+
+const execFileAsync = promisify(execFile);
 
 interface IndexSchema {
   version: 1;
@@ -291,6 +296,49 @@ export class InboxManager {
         // Fallback: preserve original bytes if sharp cannot decode the payload
         if (origExt && ['.jpg', '.jpeg', '.png', '.webp', '.heic'].includes(origExt)) {
           ext = origExt === '.jpeg' ? '.jpg' : origExt;
+        }
+      }
+    } else {
+      if (origExt && ['.jpg', '.jpeg', '.png', '.webp', '.heic'].includes(origExt)) {
+        ext = origExt === '.jpeg' ? '.jpg' : origExt;
+        if (ext === '.png') mimeType = 'image/png';
+        else if (ext === '.webp') mimeType = 'image/webp';
+        else if (ext === '.heic') mimeType = 'image/heic';
+      }
+
+      if (process.platform === 'darwin') {
+        const tmpBase = path.join(os.tmpdir(), `aeye-sips-${crypto.randomBytes(6).toString('hex')}`);
+        const srcTmp = `${tmpBase}${ext}`;
+        const thumbTmp = `${tmpBase}-thumb.jpg`;
+        try {
+          fs.writeFileSync(srcTmp, finalBuffer);
+          const { stdout } = await execFileAsync(
+            'sips',
+            ['-g', 'pixelWidth', '-g', 'pixelHeight', srcTmp],
+            { timeout: 3000 }
+          );
+          const wMatch = stdout.match(/pixelWidth:\s*(\d+)/);
+          const hMatch = stdout.match(/pixelHeight:\s*(\d+)/);
+          if (wMatch) width = Number(wMatch[1]);
+          if (hMatch) height = Number(hMatch[1]);
+
+          await execFileAsync(
+            'sips',
+            ['-Z', '320', '-s', 'format', 'jpeg', '-s', 'formatOptions', '78', srcTmp, '--out', thumbTmp],
+            { timeout: 4000 }
+          );
+          if (fs.existsSync(thumbTmp)) {
+            thumbBuffer = fs.readFileSync(thumbTmp);
+          }
+        } catch {
+          // Best-effort macOS sips fallback
+        } finally {
+          try {
+            if (fs.existsSync(srcTmp)) fs.unlinkSync(srcTmp);
+            if (fs.existsSync(thumbTmp)) fs.unlinkSync(thumbTmp);
+          } catch {
+            // ignore cleanup errors
+          }
         }
       }
     }

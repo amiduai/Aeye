@@ -57,6 +57,11 @@ export interface AeyeCoreServerOptions {
   persistConfig?: boolean;
   enableMdns?: boolean;
   host?: string;
+  adminToken?: string;
+}
+
+function isLoopbackIp(ip: string | undefined): boolean {
+  return ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1';
 }
 
 export class AeyeCoreServer {
@@ -65,6 +70,7 @@ export class AeyeCoreServer {
   private readonly persistConfig: boolean;
   private readonly enableMdns: boolean;
   private readonly host: string;
+  private readonly adminToken?: string;
   private readonly inbox: InboxManager;
   private readonly agents: AgentRegistry;
   private readonly mdns = new MdnsBroadcaster();
@@ -83,6 +89,7 @@ export class AeyeCoreServer {
     });
     this.enableMdns = options.enableMdns ?? true;
     this.host = options.host ?? '0.0.0.0';
+    this.adminToken = options.adminToken;
     this.inbox = new InboxManager(this.config.inboxDir);
     this.agents = new AgentRegistry();
   }
@@ -129,6 +136,23 @@ export class AeyeCoreServer {
     const token = this.extractToken(req);
     if (!token || token !== this.config.token) {
       void reply.code(401).send({ ok: false, error: 'Unauthorized: invalid or missing token' });
+      return false;
+    }
+    return true;
+  }
+
+  private checkAdminAuth(req: FastifyRequest, reply: FastifyReply): boolean {
+    if (!this.adminToken) {
+      void reply.code(404).send({ ok: false, error: 'Internal API disabled' });
+      return false;
+    }
+    if (!isLoopbackIp(req.ip)) {
+      void reply.code(403).send({ ok: false, error: 'Forbidden: loopback only' });
+      return false;
+    }
+    const header = req.headers['x-aeye-admin-token'];
+    if (typeof header !== 'string' || header !== this.adminToken) {
+      void reply.code(401).send({ ok: false, error: 'Unauthorized: invalid admin token' });
       return false;
     }
     return true;
@@ -240,13 +264,44 @@ export class AeyeCoreServer {
       }
     );
 
-    // Auth hook for all /api/* routes
+    // Auth hook for all /api/* and /internal/* routes
     app.addHook('preHandler', async (req, reply) => {
       if (req.url.startsWith('/api/')) {
         if (!this.checkAuth(req, reply)) {
           return reply;
         }
+      } else if (req.url.startsWith('/internal/')) {
+        if (!this.checkAdminAuth(req, reply)) {
+          return reply;
+        }
       }
+    });
+
+    // Loopback-only internal admin endpoints for desktop shell (Tauri sidecar bridge)
+    app.get('/internal/status', async () => {
+      return await this.getStatusSnapshot();
+    });
+
+    app.post('/internal/rotate-token', async () => {
+      this.rotateToken();
+      return await this.getStatusSnapshot();
+    });
+
+    app.post<{ Body: { inboxDir?: string } }>('/internal/inbox-dir', async (req, reply) => {
+      const nextDir = req.body?.inboxDir;
+      if (typeof nextDir !== 'string' || !nextDir.trim()) {
+        return reply.code(400).send({ ok: false, error: 'inboxDir is required' });
+      }
+      this.setInboxDir(nextDir.trim());
+      return await this.getStatusSnapshot();
+    });
+
+    app.get<{ Params: { id: string } }>('/internal/image/:id', async (req, reply) => {
+      const image = this.inbox.getImage(req.params.id);
+      if (!image) {
+        return reply.code(404).send({ ok: false, error: 'Image not found' });
+      }
+      return { ok: true, image };
     });
 
     // 1. Health check

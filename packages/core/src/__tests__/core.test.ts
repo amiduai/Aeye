@@ -41,6 +41,10 @@ test('AeyeCoreServer end-to-end LAN API, deduplication, hardware raw upload, and
     const unauth = await fetch(`${baseUrl}/api/health`);
     assert.equal(unauth.status, 401);
 
+    // Internal endpoints disabled when adminToken is omitted
+    const internalDisabled = await fetch(`${baseUrl}/internal/status`);
+    assert.equal(internalDisabled.status, 404);
+
     // 3. Health check
     const healthRes = await fetch(`${baseUrl}/api/health`, { headers: authHeaders });
     assert.equal(healthRes.status, 200);
@@ -181,6 +185,51 @@ test('AeyeCoreServer end-to-end LAN API, deduplication, hardware raw upload, and
     assert.ok(wsEvents.some((e) => e.type === 'inbox.updated' && e.action === 'deleted'));
 
     ws.close();
+  } finally {
+    await server.stop();
+    fs.rmSync(tmpInbox, { recursive: true, force: true });
+  }
+});
+
+test('AeyeCoreServer loopback internal admin API enforces admin token and rotates token', async () => {
+  const tmpInbox = fs.mkdtempSync(path.join(os.tmpdir(), 'aeye-test-admin-'));
+  const adminToken = 'test-admin-secret-123';
+  const server = new AeyeCoreServer({
+    host: '127.0.0.1',
+    enableMdns: false,
+    persistConfig: false,
+    adminToken,
+    configOverrides: {
+      port: 0,
+      inboxDir: tmpInbox,
+      deviceName: 'Admin-Mac',
+    },
+  });
+
+  try {
+    await server.start();
+    const initial = await server.getStatusSnapshot();
+    const baseUrl = `http://127.0.0.1:${initial.port}`;
+
+    const badRes = await fetch(`${baseUrl}/internal/status`, {
+      headers: { 'x-aeye-admin-token': 'wrong' },
+    });
+    assert.equal(badRes.status, 401);
+
+    const okRes = await fetch(`${baseUrl}/internal/status`, {
+      headers: { 'x-aeye-admin-token': adminToken },
+    });
+    assert.equal(okRes.status, 200);
+    const snap = (await okRes.json()) as { token: string; port: number };
+    assert.equal(snap.token, initial.token);
+
+    const rotRes = await fetch(`${baseUrl}/internal/rotate-token`, {
+      method: 'POST',
+      headers: { 'x-aeye-admin-token': adminToken },
+    });
+    assert.equal(rotRes.status, 200);
+    const rotated = (await rotRes.json()) as { token: string };
+    assert.notEqual(rotated.token, initial.token);
   } finally {
     await server.stop();
     fs.rmSync(tmpInbox, { recursive: true, force: true });

@@ -1,4 +1,4 @@
-import type { AeyeDesktopBridge } from '../preload/index.js';
+import type { AeyeDesktopBridge } from './bridge.js';
 
 declare global {
   interface Window {
