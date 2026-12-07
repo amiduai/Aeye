@@ -1,13 +1,11 @@
-import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type { AgentInfo, AgentSession } from '@aeye/protocol';
+import type { AgentInfo, AgentSession, AgentSessionMessage } from '@aeye/protocol';
 import {
   buildImagePrompt,
-  buildSpawnEnv,
-  extractTextFromJsonLine,
   findBinary,
+  runAgentCliStream,
   type AgentAdapter,
   type InjectParams,
   type InjectResult,
@@ -196,6 +194,74 @@ export class ClaudeAdapter implements AgentAdapter {
     return sessions;
   }
 
+  private findClaudeSessionFile(sessionId: string): string | null {
+    if (!sessionId || sessionId === 'new' || !/^[0-9a-zA-Z_-]{8,}$/.test(sessionId)) {
+      return null;
+    }
+    if (!fs.existsSync(this.projectsRoot)) return null;
+    try {
+      for (const dir of fs.readdirSync(this.projectsRoot, { withFileTypes: true })) {
+        if (!dir.isDirectory()) continue;
+        const candidate = path.join(this.projectsRoot, dir.name, `${sessionId}.jsonl`);
+        if (fs.existsSync(candidate)) return candidate;
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  }
+
+  async getSessionMessages(sessionId: string, limit = 60): Promise<AgentSessionMessage[]> {
+    const filePath = this.findClaudeSessionFile(sessionId);
+    if (!filePath) return [];
+
+    let raw: string;
+    try {
+      raw = fs.readFileSync(filePath, 'utf8');
+    } catch {
+      return [];
+    }
+
+    const messages: AgentSessionMessage[] = [];
+    for (const line of raw.split('\n')) {
+      if (!line.trim()) continue;
+      let obj: Record<string, unknown>;
+      try {
+        obj = JSON.parse(line) as Record<string, unknown>;
+      } catch {
+        continue;
+      }
+
+      if (obj.isMeta === true) continue;
+      const msg = obj.message as Record<string, unknown> | undefined;
+      if (!msg || typeof msg !== 'object') continue;
+
+      const createdAt =
+        typeof obj.timestamp === 'string' ? Date.parse(obj.timestamp) || undefined : undefined;
+      const msgId = typeof obj.uuid === 'string' ? obj.uuid : `cl_${messages.length}`;
+
+      if (obj.type === 'user') {
+        const text = cleanClaudeTitle(extractUserText(msg.content));
+        if (text) {
+          messages.push({ id: msgId, role: 'user', text, createdAt });
+        }
+      } else if (obj.type === 'assistant') {
+        const text = extractUserText(msg.content).trim();
+        if (text) {
+          const prev = messages[messages.length - 1];
+          if (prev && prev.role === 'assistant') {
+            prev.text = `${prev.text}\n\n${text}`;
+          } else {
+            messages.push({ id: msgId, role: 'assistant', text, createdAt });
+          }
+        }
+      }
+    }
+
+    const safeLimit = Math.min(Math.max(Math.floor(limit), 1), 200);
+    return messages.slice(-safeLimit);
+  }
+
   async inject(params: InjectParams): Promise<InjectResult> {
     const bin = findBinary(['claude']);
     if (!bin) {
@@ -217,64 +283,18 @@ export class ClaudeAdapter implements AgentAdapter {
     }
 
     args.push('--', fullPrompt);
+    const cwd = params.cwd && fs.existsSync(params.cwd) ? params.cwd : params.inboxDir;
 
-    return await new Promise<InjectResult>((resolve, reject) => {
-      const child = spawn(bin, args, {
-        cwd: params.cwd && fs.existsSync(params.cwd) ? params.cwd : params.inboxDir,
-        env: buildSpawnEnv(),
-        stdio: ['ignore', 'pipe', 'pipe'],
-      });
-
-      let stdoutBuf = '';
-      let stderrBuf = '';
-      let accumulated = '';
-      let finalText = '';
-      let resolvedSessionId = params.sessionId;
-
-      const handleLine = (line: string) => {
-        const extracted = extractTextFromJsonLine(line);
-        if (extracted.sessionId) resolvedSessionId = extracted.sessionId;
-        if (extracted.text) {
-          if (extracted.isFinal) {
-            finalText = extracted.text;
-          } else {
-            accumulated += extracted.text;
-          }
-          params.onDelta(extracted.text);
-        }
-      };
-
-      child.stdout.on('data', (chunk: Buffer) => {
-        stdoutBuf += chunk.toString('utf8');
-        let idx: number;
-        while ((idx = stdoutBuf.indexOf('\n')) !== -1) {
-          const line = stdoutBuf.slice(0, idx);
-          stdoutBuf = stdoutBuf.slice(idx + 1);
-          handleLine(line);
-        }
-      });
-
-      child.stderr.on('data', (chunk: Buffer) => {
-        stderrBuf += chunk.toString('utf8');
-      });
-
-      child.on('error', (err) => reject(err));
-      child.on('close', (code) => {
-        if (stdoutBuf.trim()) handleLine(stdoutBuf);
-        const resultText = (finalText || accumulated).trim();
-        if (code === 0) {
-          resolve({
-            sessionId: resolvedSessionId,
-            finalText: resultText || 'Claude 已执行完成。',
-          });
-        } else {
-          reject(
-            new Error(
-              stderrBuf.trim() || resultText || `claude 进程异常退出（code=${code ?? 'unknown'}）`
-            )
-          );
-        }
-      });
+    return await runAgentCliStream({
+      agentId: this.id,
+      bin,
+      args,
+      cwd,
+      sessionId: params.sessionId,
+      fallbackResultText: 'Claude 已执行完成。',
+      exitLabel: 'claude',
+      onDelta: params.onDelta,
+      signal: params.signal,
     });
   }
 }

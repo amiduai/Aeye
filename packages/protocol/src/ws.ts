@@ -56,7 +56,19 @@ export type ServerEvent =
       timestamp: number;
     }
   | {
+      type: 'task.stopped';
+      taskId: string;
+      agentId: AgentId;
+      sessionId: string;
+      timestamp: number;
+    }
+  | {
       type: 'pong';
+      timestamp: number;
+    }
+  | {
+      type: 'clients.updated';
+      connectedClients: number;
       timestamp: number;
     };
 

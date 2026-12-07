@@ -29,6 +29,21 @@ export interface AgentSessionsResponse {
   sessions: AgentSession[];
 }
 
+export interface AgentSessionMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  text: string;
+  attachments?: string[];
+  createdAt?: number;
+}
+
+export interface AgentSessionMessagesResponse {
+  ok: true;
+  agentId: AgentId;
+  sessionId: string;
+  messages: AgentSessionMessage[];
+}
+
 export interface InjectRequest {
   agentId: AgentId;
   /** Existing session ID, or 'new' to start a new session */
@@ -48,7 +63,7 @@ export interface InjectResponse {
   sessionId: string;
 }
 
-export type TaskStatus = 'running' | 'completed' | 'error';
+export type TaskStatus = 'running' | 'completed' | 'error' | 'stopped';
 
 export interface TaskRecord {
   taskId: string;
@@ -66,4 +81,10 @@ export interface TaskRecord {
 export interface TaskListResponse {
   ok: true;
   tasks: TaskRecord[];
+}
+
+export interface StopTaskResponse {
+  ok: true;
+  taskId: string;
+  stopped: boolean;
 }

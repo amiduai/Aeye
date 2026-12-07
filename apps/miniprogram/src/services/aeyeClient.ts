@@ -5,6 +5,8 @@ import {
   type AgentInfo,
   type AgentListResponse,
   type AgentSession,
+  type AgentSessionMessage,
+  type AgentSessionMessagesResponse,
   type AgentSessionsResponse,
   type CaptureMode,
   type DeleteImageResponse,
@@ -13,6 +15,7 @@ import {
   type InjectRequest,
   type InjectResponse,
   type ServerEvent,
+  type StopTaskResponse,
   type TaskListResponse,
   type TaskRecord,
   type UploadResponse,
@@ -151,6 +154,56 @@ export function buildImageUrl(conn: SavedConnection, relativeApiPath: string): s
   return `${getBaseUrl(conn)}${relativeApiPath}${sep}token=${encodeURIComponent(conn.token)}`;
 }
 
+function formatWeChatErrMsg(errMsg: string, errno?: number): string {
+  const lower = errMsg.toLowerCase();
+  if (lower.includes('cancel')) {
+    return errMsg;
+  }
+  if (lower.includes('timeout')) {
+    return '连接超时，请确认手机与电脑在同一 Wi-Fi';
+  }
+  if (
+    errno === 600001 ||
+    lower.includes('local network') ||
+    lower.includes('permission')
+  ) {
+    return '请开启微信「本地网络」权限后重试';
+  }
+  if (lower.startsWith('request:fail') || lower.startsWith('uploadfile:fail')) {
+    return '无法连接电脑，请确认同一 Wi-Fi、本地网络权限及 19890 端口';
+  }
+  return errMsg;
+}
+
+/**
+ * Extracts a human-readable error message from Error instances, strings, or
+ * WeChat Mini Program `{ errMsg, errno }` rejection objects without ever yielding `[object Object]`.
+ */
+export function extractErrorMessage(err: unknown, fallback = '操作失败'): string {
+  if (err instanceof Error) {
+    const msg = err.message.trim();
+    return msg && msg !== '[object Object]' ? msg : fallback;
+  }
+  if (typeof err === 'string') {
+    const msg = err.trim();
+    return msg && msg !== '[object Object]' ? msg : fallback;
+  }
+  if (err && typeof err === 'object') {
+    const record = err as Record<string, unknown>;
+    if (typeof record.errMsg === 'string' && record.errMsg.trim()) {
+      const errno = typeof record.errno === 'number' ? record.errno : undefined;
+      return formatWeChatErrMsg(record.errMsg.trim(), errno);
+    }
+    if ('error' in record && record.error != null) {
+      return extractErrorMessage(record.error, fallback);
+    }
+    if ('message' in record && record.message != null) {
+      return extractErrorMessage(record.message, fallback);
+    }
+  }
+  return fallback;
+}
+
 async function apiRequest<T>(
   conn: Pick<SavedConnection, 'host' | 'port' | 'token'>,
   path: string,
@@ -160,24 +213,31 @@ async function apiRequest<T>(
     timeout?: number;
   }
 ): Promise<T> {
-  const res = await Taro.request<T & { ok?: boolean; error?: string }>({
-    url: `${getBaseUrl(conn)}${path}`,
-    method: options?.method ?? 'GET',
-    data: options?.data,
-    timeout: options?.timeout ?? 8000,
-    header: {
-      Authorization: `Bearer ${conn.token}`,
-      'Content-Type': 'application/json',
-    },
-  });
+  let res: Taro.request.SuccessCallbackResult<T & { ok?: boolean; error?: string }>;
+  try {
+    res = await Taro.request<T & { ok?: boolean; error?: string }>({
+      url: `${getBaseUrl(conn)}${path}`,
+      method: options?.method ?? 'GET',
+      data: options?.data,
+      timeout: options?.timeout ?? 8000,
+      header: {
+        Authorization: `Bearer ${conn.token}`,
+        'Content-Type': 'application/json',
+      },
+    });
+  } catch (err) {
+    throw new Error(extractErrorMessage(err, '网络请求失败'));
+  }
 
   if (res.statusCode === 401) {
     throw new Error('密钥已失效，请在电脑端重新扫码配对');
   }
   if (res.statusCode < 200 || res.statusCode >= 300) {
+    const fallback = `请求失败 (${res.statusCode})`;
     const errMsg =
-      (res.data && typeof res.data === 'object' && 'error' in res.data && String(res.data.error)) ||
-      `请求失败 (${res.statusCode})`;
+      res.data && typeof res.data === 'object' && 'error' in res.data
+        ? extractErrorMessage(res.data.error, fallback)
+        : fallback;
     throw new Error(errMsg);
   }
   return res.data;
@@ -233,7 +293,7 @@ export async function probeAndSaveConnection(params: {
         return {
           ip,
           health: null as HealthResponse | null,
-          error: err instanceof Error ? err.message : String(err),
+          error: extractErrorMessage(err, ''),
         };
       }
     })
@@ -282,6 +342,29 @@ export async function fetchSessions(
     `/api/agents/${encodeURIComponent(agentId)}/sessions?limit=${limit}`
   );
   return res.sessions ?? [];
+}
+
+export async function fetchSessionMessages(
+  conn: SavedConnection,
+  agentId: AgentId,
+  sessionId: string,
+  limit = 60
+): Promise<AgentSessionMessage[]> {
+  if (!sessionId || sessionId === 'new') return [];
+  const res = await apiRequest<AgentSessionMessagesResponse>(
+    conn,
+    `/api/agents/${encodeURIComponent(agentId)}/sessions/${encodeURIComponent(sessionId)}/messages?limit=${limit}`
+  );
+  return res.messages ?? [];
+}
+
+export async function stopTask(
+  conn: SavedConnection,
+  taskId: string
+): Promise<StopTaskResponse> {
+  return await apiRequest<StopTaskResponse>(conn, `/api/tasks/${encodeURIComponent(taskId)}/stop`, {
+    method: 'POST',
+  });
 }
 
 export async function fetchInbox(conn: SavedConnection, limit = 80): Promise<InboxListResponse> {
@@ -367,16 +450,21 @@ export async function uploadLocalImage(
   }
 
   const qs = queryParts.length ? `?${queryParts.join('&')}` : '';
-  const res = await Taro.uploadFile({
-    url: `${getBaseUrl(conn)}/api/upload${qs}`,
-    filePath,
-    name: 'file',
-    formData,
-    header: {
-      Authorization: `Bearer ${conn.token}`,
-    },
-    timeout: 30000,
-  });
+  let res: Taro.uploadFile.SuccessCallbackResult;
+  try {
+    res = await Taro.uploadFile({
+      url: `${getBaseUrl(conn)}/api/upload${qs}`,
+      filePath,
+      name: 'file',
+      formData,
+      header: {
+        Authorization: `Bearer ${conn.token}`,
+      },
+      timeout: 30000,
+    });
+  } catch (err) {
+    throw new Error(extractErrorMessage(err, '上传失败'));
+  }
 
   if (res.statusCode === 401) {
     throw new Error('密钥已失效，请重新扫码配对');
@@ -441,8 +529,12 @@ type EventListener = (event: ServerEvent) => void;
 class AeyeWsManager {
   private task: Taro.SocketTask | null = null;
   private activeUrl: string | null = null;
+  private isOpen = false;
+  private isConnecting = false;
+  private lastConn: SavedConnection | null = null;
   private listeners = new Set<EventListener>();
   private heartbeatTimer: ReturnType<typeof setInterval> | null = null;
+  private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 
   subscribe(listener: EventListener): () => void {
     this.listeners.add(listener);
@@ -450,12 +542,14 @@ class AeyeWsManager {
   }
 
   connect(conn: SavedConnection): void {
+    this.lastConn = conn;
     const url = `ws://${conn.host}:${conn.port}/ws?token=${encodeURIComponent(conn.token)}`;
-    if (this.task && this.activeUrl === url) {
+    if (this.task && this.activeUrl === url && (this.isOpen || this.isConnecting)) {
       return;
     }
-    this.disconnect();
+    this.disconnectSocketOnly();
     this.activeUrl = url;
+    this.isConnecting = true;
 
     const socketOption: Taro.connectSocket.Option & { timeout?: number } = {
       url,
@@ -463,9 +557,19 @@ class AeyeWsManager {
     };
     void Taro.connectSocket(socketOption)
       .then((socketTask) => {
+        if (this.activeUrl !== url) {
+          try {
+            socketTask.close({});
+          } catch {
+            // ignore stale socket
+          }
+          return;
+        }
         this.task = socketTask;
 
         socketTask.onOpen(() => {
+          this.isConnecting = false;
+          this.isOpen = true;
           this.startHeartbeat();
         });
 
@@ -490,6 +594,9 @@ class AeyeWsManager {
           if (this.task === socketTask) {
             this.task = null;
             this.activeUrl = null;
+            this.isOpen = false;
+            this.isConnecting = false;
+            this.scheduleReconnect();
           }
         });
 
@@ -498,16 +605,39 @@ class AeyeWsManager {
           if (this.task === socketTask) {
             this.task = null;
             this.activeUrl = null;
+            this.isOpen = false;
+            this.isConnecting = false;
+            this.scheduleReconnect();
           }
         });
       })
       .catch(() => {
         this.activeUrl = null;
+        this.isOpen = false;
+        this.isConnecting = false;
+        this.scheduleReconnect();
       });
   }
 
-  disconnect(): void {
+  private scheduleReconnect(): void {
+    if (!this.lastConn || this.reconnectTimer) return;
+    const targetConn = this.lastConn;
+    this.reconnectTimer = setTimeout(() => {
+      this.reconnectTimer = null;
+      if (this.lastConn) {
+        this.connect(targetConn);
+      }
+    }, 2000);
+  }
+
+  private disconnectSocketOnly(): void {
     this.stopHeartbeat();
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+    this.isOpen = false;
+    this.isConnecting = false;
     if (this.task) {
       try {
         this.task.close({});
@@ -517,6 +647,11 @@ class AeyeWsManager {
       this.task = null;
     }
     this.activeUrl = null;
+  }
+
+  disconnect(): void {
+    this.lastConn = null;
+    this.disconnectSocketOnly();
   }
 
   private startHeartbeat(): void {

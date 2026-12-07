@@ -1,14 +1,12 @@
-import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type { AgentInfo, AgentSession } from '@aeye/protocol';
+import type { AgentInfo, AgentSession, AgentSessionMessage } from '@aeye/protocol';
 import { querySqliteReadonly } from '../sqlite.js';
 import {
   buildImagePrompt,
-  buildSpawnEnv,
-  extractTextFromJsonLine,
   findBinary,
+  runAgentCliStream,
   type AgentAdapter,
   type InjectParams,
   type InjectResult,
@@ -72,6 +70,10 @@ export class WorkBuddyAdapter implements AgentAdapter {
       }));
   }
 
+  async getSessionMessages(_sessionId: string, _limit = 60): Promise<AgentSessionMessage[]> {
+    return [];
+  }
+
   async inject(params: InjectParams): Promise<InjectResult> {
     const bin = findBinary(['workbuddy', 'codebuddy']);
     if (!bin) {
@@ -93,66 +95,18 @@ export class WorkBuddyAdapter implements AgentAdapter {
     }
 
     args.push('--', fullPrompt);
+    const cwd = params.cwd && fs.existsSync(params.cwd) ? params.cwd : params.inboxDir;
 
-    return await new Promise<InjectResult>((resolve, reject) => {
-      const child = spawn(bin, args, {
-        cwd: params.cwd && fs.existsSync(params.cwd) ? params.cwd : params.inboxDir,
-        env: buildSpawnEnv(),
-        stdio: ['ignore', 'pipe', 'pipe'],
-      });
-
-      let stdoutBuf = '';
-      let stderrBuf = '';
-      let accumulated = '';
-      let finalText = '';
-      let resolvedSessionId = params.sessionId;
-
-      const handleLine = (line: string) => {
-        const extracted = extractTextFromJsonLine(line);
-        if (extracted.sessionId) resolvedSessionId = extracted.sessionId;
-        if (extracted.text) {
-          if (extracted.isFinal) {
-            finalText = extracted.text;
-          } else {
-            accumulated += extracted.text;
-          }
-          params.onDelta(extracted.text);
-        }
-      };
-
-      child.stdout.on('data', (chunk: Buffer) => {
-        stdoutBuf += chunk.toString('utf8');
-        let idx: number;
-        while ((idx = stdoutBuf.indexOf('\n')) !== -1) {
-          const line = stdoutBuf.slice(0, idx);
-          stdoutBuf = stdoutBuf.slice(idx + 1);
-          handleLine(line);
-        }
-      });
-
-      child.stderr.on('data', (chunk: Buffer) => {
-        stderrBuf += chunk.toString('utf8');
-      });
-
-      child.on('error', (err) => reject(err));
-      child.on('close', (code) => {
-        if (stdoutBuf.trim()) handleLine(stdoutBuf);
-        const resultText = (finalText || accumulated).trim();
-        if (code === 0) {
-          resolve({
-            sessionId: resolvedSessionId,
-            finalText: resultText || 'WorkBuddy 已执行完成。',
-          });
-        } else {
-          reject(
-            new Error(
-              stderrBuf.trim() ||
-                resultText ||
-                `workbuddy 进程异常退出（code=${code ?? 'unknown'}）`
-            )
-          );
-        }
-      });
+    return await runAgentCliStream({
+      agentId: this.id,
+      bin,
+      args,
+      cwd,
+      sessionId: params.sessionId,
+      fallbackResultText: 'WorkBuddy 已执行完成。',
+      exitLabel: 'workbuddy',
+      onDelta: params.onDelta,
+      signal: params.signal,
     });
   }
 }

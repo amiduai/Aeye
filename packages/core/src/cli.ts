@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import QRCode from 'qrcode';
+import { previewLogText } from './adapters/types.js';
 import { AeyeCoreServer } from './server.js';
 
 async function main() {
@@ -20,6 +21,12 @@ async function main() {
     // Machine-readable readiness signal for Tauri desktop shell
     console.log(
       `AEYE_CORE_READY ${JSON.stringify({ port: status.port, token: status.token })}`
+    );
+    console.log(
+      `[Core] listening port=${status.port} ips=[${ips.join(', ') || 'none'}] inbox=${status.inboxDir}`
+    );
+    console.log(
+      `[Core] agents: ${agents.map((a) => `${a.id}=${a.available ? `ready(${a.sessionCount ?? 0})` : 'missing'}`).join(' ')}`
     );
   } else {
     console.log('\n========================================');
@@ -42,14 +49,50 @@ async function main() {
     console.log(ascii);
   }
 
+  const deltaBuffers = new Map<string, { text: string; lastFlush: number }>();
+  const flushDelta = (taskId: string) => {
+    const entry = deltaBuffers.get(taskId);
+    if (!entry || !entry.text) return;
+    const preview = previewLogText(entry.text, 120);
+    if (preview) {
+      console.log(`[Task] delta ${taskId} +${entry.text.length}c: "${preview}"`);
+    }
+    entry.text = '';
+    entry.lastFlush = Date.now();
+  };
+
   server.onEvent((evt) => {
     if (evt.type === 'inbox.updated') {
-      console.log(`[Inbox] ${evt.action} image=${evt.imageId} duplicate=${Boolean(evt.duplicate)}`);
+      console.log(
+        `[Inbox] ${evt.action} image=${evt.imageId} dup=${Boolean(evt.duplicate)} agent=${evt.targetAgentId ?? '-'} mode=${evt.captureMode ?? '-'}`
+      );
+    } else if (evt.type === 'clients.updated') {
+      console.log(`[WS] clients=${evt.connectedClients}`);
     } else if (evt.type === 'task.started') {
-      console.log(`[Task] started ${evt.taskId} -> ${evt.agentId} (${evt.sessionId})`);
+      console.log(
+        `[Task] started ${evt.taskId} -> ${evt.agentId} (${evt.sessionId}) images=${evt.imageCount} prompt="${previewLogText(evt.prompt, 80)}"`
+      );
+    } else if (evt.type === 'task.delta') {
+      const now = Date.now();
+      const entry = deltaBuffers.get(evt.taskId) ?? { text: '', lastFlush: now };
+      entry.text += evt.text;
+      deltaBuffers.set(evt.taskId, entry);
+      if (entry.text.length >= 120 || now - entry.lastFlush >= 600) {
+        flushDelta(evt.taskId);
+      }
     } else if (evt.type === 'task.completed') {
-      console.log(`[Task] completed ${evt.taskId}`);
+      flushDelta(evt.taskId);
+      deltaBuffers.delete(evt.taskId);
+      console.log(
+        `[Task] completed ${evt.taskId} session=${evt.sessionId} len=${evt.finalText.length} preview="${previewLogText(evt.finalText, 100)}"`
+      );
+    } else if (evt.type === 'task.stopped') {
+      flushDelta(evt.taskId);
+      deltaBuffers.delete(evt.taskId);
+      console.log(`[Task] stopped ${evt.taskId} (${evt.agentId})`);
     } else if (evt.type === 'task.error') {
+      flushDelta(evt.taskId);
+      deltaBuffers.delete(evt.taskId);
       console.error(`[Task] error ${evt.taskId}: ${evt.message}`);
     }
   });

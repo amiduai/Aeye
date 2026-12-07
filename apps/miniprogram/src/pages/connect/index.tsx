@@ -3,6 +3,7 @@ import Taro, { useDidShow } from '@tarojs/taro';
 import { Text, View } from '@tarojs/components';
 import {
   clearConnection,
+  extractErrorMessage,
   loadSavedConnection,
   pairFromUri,
   type SavedConnection,
@@ -37,8 +38,8 @@ export default function ConnectPage() {
       }, 450);
     } catch (err) {
       Taro.hideLoading();
-      const msg = err instanceof Error ? err.message : '连接失败';
-      if (!msg.includes('cancel')) {
+      const msg = extractErrorMessage(err, '连接失败');
+      if (!msg.toLowerCase().includes('cancel')) {
         Taro.showToast({ title: msg, icon: 'none' });
       }
     }
@@ -58,7 +59,7 @@ export default function ConnectPage() {
     } catch (err) {
       Taro.hideLoading();
       Taro.showToast({
-        title: err instanceof Error ? err.message : '配对失败',
+        title: extractErrorMessage(err, '配对失败'),
         icon: 'none',
       });
     }

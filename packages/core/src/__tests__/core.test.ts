@@ -6,6 +6,7 @@ import test from 'node:test';
 import sharp from 'sharp';
 import WebSocket from 'ws';
 import { decodePairingUri, type ServerEvent } from '@aeye/protocol';
+import { extractTextFromJsonLine } from '../adapters/types.js';
 import { AeyeCoreServer } from '../server.js';
 
 test('AeyeCoreServer end-to-end LAN API, deduplication, hardware raw upload, and WS events', async () => {
@@ -220,8 +221,42 @@ test('AeyeCoreServer loopback internal admin API enforces admin token and rotate
       headers: { 'x-aeye-admin-token': adminToken },
     });
     assert.equal(okRes.status, 200);
-    const snap = (await okRes.json()) as { token: string; port: number };
+    const snap = (await okRes.json()) as { token: string; port: number; connectedClients: number };
     assert.equal(snap.token, initial.token);
+
+    // Desktop internal WS bridge (?role=desktop) should not be counted as an external connected client
+    const desktopWs = new WebSocket(`ws://127.0.0.1:${initial.port}/ws?token=${initial.token}&role=desktop`);
+    await new Promise<void>((resolve, reject) => {
+      desktopWs.once('open', () => resolve());
+      desktopWs.once('error', reject);
+    });
+    const mobileWs = new WebSocket(`ws://127.0.0.1:${initial.port}/ws?token=${initial.token}&device=Test-iPhone`);
+    await new Promise<void>((resolve, reject) => {
+      mobileWs.once('open', () => resolve());
+      mobileWs.once('error', reject);
+    });
+
+    const withClientsRes = await fetch(`${baseUrl}/internal/status`, {
+      headers: { 'x-aeye-admin-token': adminToken },
+    });
+    const withClients = (await withClientsRes.json()) as {
+      connectedClients: number;
+      clients: Array<{ id: string; name: string }>;
+    };
+    assert.equal(withClients.connectedClients, 1);
+    assert.equal(withClients.clients[0]?.name, 'Test-iPhone');
+
+    const discRes = await fetch(`${baseUrl}/internal/disconnect-client`, {
+      method: 'POST',
+      headers: { 'x-aeye-admin-token': adminToken, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: withClients.clients[0]?.id }),
+    });
+    assert.equal(discRes.status, 200);
+    const afterDisc = (await discRes.json()) as { connectedClients: number };
+    assert.equal(afterDisc.connectedClients, 0);
+
+    desktopWs.close();
+    mobileWs.close();
 
     const rotRes = await fetch(`${baseUrl}/internal/rotate-token`, {
       method: 'POST',
@@ -234,4 +269,121 @@ test('AeyeCoreServer loopback internal admin API enforces admin token and rotate
     await server.stop();
     fs.rmSync(tmpInbox, { recursive: true, force: true });
   }
+});
+
+test('decodePairingUri parses full URI and bare query payloads while rejecting invalid input', () => {
+  const full = decodePairingUri(
+    'aeye://pair?v=1&ips=192.168.31.69&port=19890&token=abc123&name=My-Mac'
+  );
+  assert.deepEqual(full, {
+    v: 1,
+    ips: ['192.168.31.69'],
+    port: 19890,
+    token: 'abc123',
+    name: 'My-Mac',
+  });
+
+  const bare = decodePairingUri(
+    'v=1&ips=192.168.31.69&port=19890&token=abc123&name=My-Mac'
+  );
+  assert.deepEqual(bare, full);
+
+  assert.equal(decodePairingUri('hello world'), null);
+  assert.equal(decodePairingUri('aeye://pair?ips=&port=19890&token=abc123'), null);
+});
+
+test('session messages endpoint and task stop endpoint handle valid and missing resources', async () => {
+  const tmpInbox = fs.mkdtempSync(path.join(os.tmpdir(), 'aeye-test-msg-'));
+  const server = new AeyeCoreServer({
+    host: '127.0.0.1',
+    enableMdns: false,
+    persistConfig: false,
+    configOverrides: {
+      port: 0,
+      inboxDir: tmpInbox,
+      deviceName: 'Test-Msg-Mac',
+    },
+  });
+
+  try {
+    await server.start();
+    const status = await server.getStatusSnapshot();
+    const baseUrl = `http://127.0.0.1:${status.port}`;
+    const authHeaders = { Authorization: `Bearer ${status.token}` };
+
+    const msgRes = await fetch(
+      `${baseUrl}/api/agents/antigravity/sessions/nonexistent_session_1234/messages`,
+      { headers: authHeaders }
+    );
+    assert.equal(msgRes.status, 200);
+    const msgBody = (await msgRes.json()) as { ok: boolean; messages: unknown[] };
+    assert.equal(msgBody.ok, true);
+    assert.deepEqual(msgBody.messages, []);
+
+    const badAgentRes = await fetch(
+      `${baseUrl}/api/agents/unknown_agent/sessions/abc12345/messages`,
+      { headers: authHeaders }
+    );
+    assert.equal(badAgentRes.status, 404);
+
+    const stopMissingRes = await fetch(`${baseUrl}/api/tasks/missing_task/stop`, {
+      method: 'POST',
+      headers: authHeaders,
+    });
+    assert.equal(stopMissingRes.status, 404);
+  } finally {
+    await server.stop();
+    fs.rmSync(tmpInbox, { recursive: true, force: true });
+  }
+});
+
+test('extractTextFromJsonLine parses agy result success and error events', () => {
+  const delta = extractTextFromJsonLine(
+    JSON.stringify({
+      event: 'step_update',
+      step_update: {
+        conversation_id: 'conv-123',
+        step_index: 1,
+        state: 'ACTIVE',
+        step_type: 'agent_response',
+        text_delta: '你好',
+      },
+    })
+  );
+  assert.deepEqual(delta, {
+    text: '你好',
+    sessionId: 'conv-123',
+  });
+
+  const ok = extractTextFromJsonLine(
+    JSON.stringify({
+      event: 'result',
+      result: {
+        conversation_id: 'conv-123',
+        status: 'SUCCESS',
+        response: '你好！',
+      },
+    })
+  );
+  assert.deepEqual(ok, {
+    text: '你好！',
+    isFinal: true,
+    sessionId: 'conv-123',
+  });
+
+  const err = extractTextFromJsonLine(
+    JSON.stringify({
+      event: 'result',
+      result: {
+        conversation_id: 'conv-123',
+        status: 'ERROR',
+        response: '',
+        error: 'print timeout after 90s',
+      },
+    })
+  );
+  assert.deepEqual(err, {
+    error: 'print timeout after 90s',
+    sessionId: 'conv-123',
+  });
 });

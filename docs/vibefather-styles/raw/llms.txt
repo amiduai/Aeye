@@ -1,0 +1,1061 @@
+# VibeFather
+
+> Vibe coding website templates with live demos. Every site was built by an AI agent from one prompt — copy it into Claude Code, Codex or Cursor and get the same site.
+
+- Most prompts and every DESIGN.md are free for personal and non-commercial use (CC BY-NC 4.0); commercial use needs a Pro license; Pro templates publish the brief, stack and variables, and the full prompt is for Pro members. Source code and commercial licenses are paid. Every live demo is built from exactly the published prompt, with nothing added.
+- Plain-text prompt for any template: https://vibefather.ai/templates/<slug>.md (Simplified Chinese edition: https://vibefather.ai/zh/templates/<slug>.md)
+- Simplified Chinese edition (简体中文版): https://vibefather.ai/zh — templates (https://vibefather.ai/zh/templates), AI models (https://vibefather.ai/zh/models), head-to-head comparisons (https://vibefather.ai/zh/compare), AI tools (https://vibefather.ai/zh/ai), AI Picks rankings (https://vibefather.ai/zh/picks)
+- Agent Skill: `npx skills add https://vibefather.ai` (or `npx vibefather skill`) teaches Claude Code, Codex, Cursor, Copilot, Gemini CLI, Windsurf and other agents to find and build templates. Raw: https://vibefather.ai/skill.md
+- CLI: `npx vibefather add <slug>` writes prompt.md and DESIGN.md into your project.
+- MCP: https://mcp.vibefather.ai (tools: search_templates, get_template, get_prompt, get_design_md, list_tags, get_source; prompts: build_website, apply_design)
+- Supported AI coding tools: Claude Code, Codex, Cursor, GitHub Copilot, Windsurf, Gemini CLI, OpenCode, T3 Code, Aider, Grok Build, Pi, Amp, goose, Kiro, Qwen Code, Kimi Code, DeepSeek Harness, Factory Droid, OpenHands, Warp, Devin, Zed, Trae, Qoder, ZCode, Kilo Code, Cline, Roo Code, Antigravity, Junie, Augment Code, CodeBuddy, Tongyi Lingma, Baidu Comate, Lovable, Bolt, v0, Replit. Setup per tool: https://vibefather.ai/ai/<tool>
+- Every template is original; inspiration is credited on each page.
+- Operated by Cyber Koi Limited (Hong Kong SAR). Contact: hello@vibefather.ai
+
+## Key Hubs & Datasets (Start Here)
+- [All 611 Website Templates](https://vibefather.ai/templates): 1354 live single-prompt websites built across 15 frontier AI models and 38 AI coding tools (landing pages, SaaS dashboards, portfolios, web PPT slide decks, resumes, mobile PWAs, 3D WebGL, interactive explainers, games)
+- [AI Models Directory & Cross-Dataset](https://vibefather.ai/models): filterable directory of 15 AI models pairing API pricing (models.dev, MIT), independent benchmarks (Epoch AI, CC BY 4.0), real single-prompt websites, 7-criterion QA averages, and AI Picks adoption
+- [AI Model Head-to-Head Comparisons](https://vibefather.ai/compare): 81 same-prompt model comparisons side by side with live demos and 7-criterion review scores
+- [AI Model Visual Benchmarks](https://vibefather.ai/benchmarks): classic one-line SVG visual tests (static and animated Pelican Riding a Bicycle) across frontier AI models, first answer unedited
+- [AI Picks — Community Vote on Best AI Models & Tools by Task](https://vibefather.ai/picks): live verified community rankings (249 verified voters) across 12 AI workflows
+- [Free AI APIs, Credits & Global Quota Reset Radar](https://vibefather.ai/free-ai) ([plain-text Markdown](https://vibefather.ai/free-ai.md)): 60+ 100% official verified free LLM APIs (no credit card), live OpenRouter :free model pool, 6h auto-audited global quota reset tracker (Codex, Claude Code, Antigravity, MiniMax, GLM, Kimi, Qwen Code, Gemini CLI, Kiro), coding plan comparisons, and startup/student cloud grants
+- [AI Website Build Stats & Cross-Dataset](https://vibefather.ai/stats): CC BY 4.0 live dataset of model pricing, Epoch AI scores, frameworks, file counts, build size, tokens, and community votes
+- [Use VibeFather with AI (Skill, MCP, CLI)](https://vibefather.ai/ai): setup guides for 38 AI coding agents, editors, and app builders
+- [Full text for LLMs](https://vibefather.ai/llms-full.txt) · [How we make templates](https://vibefather.ai/how-we-make-templates) · [Pricing](https://vibefather.ai/pricing) · [Refund Policy](https://vibefather.ai/refund) · [Privacy](https://vibefather.ai/privacy) · [Terms](https://vibefather.ai/terms)
+
+## Live Community AI Rankings (/picks)
+Based on 249 verified voters across 12 daily AI tasks ([full live rankings](https://vibefather.ai/picks), [中文排行榜](https://vibefather.ai/zh/picks)):
+- Web & Frontend Coding: #1 model/pick DeepSeek V4.1 (49%), #1 tool Codex (46%)
+- Backend & Debugging: #1 model/pick DeepSeek V4.1 (48%), #1 tool Codex (46%)
+- Writing & Copywriting: #1 model/pick ChatGPT (30%)
+- AI Image & Visual Design: #1 model/pick GPT Image 2.6 (55%)
+- Personal Agent & Automation: #1 model/pick DeepSeek V4.1 (51%), #1 tool WorkBuddy (38%)
+
+## Built with AI models
+Each live demo is labeled with the model and tool that built it, from the published prompt. Specs and pricing from models.dev (MIT); third-party benchmarks from Epoch AI (CC BY 4.0).
+- [Websites built with MiniMax M4](https://vibefather.ai/models/minimax-m4) (MiniMax; 122 sites, ran in MiniMax Code; 1M ctx, $0.80/$3.10 per 1M)
+- [Websites built with GLM-5.4](https://vibefather.ai/models/glm-5-4) (Zhipu AI; 115 sites, ran in ZCode; 1M ctx, $1.40/$4.40 per 1M)
+- [Websites built with GPT-6.2 Sol](https://vibefather.ai/models/gpt-6-2-sol) (OpenAI; 113 sites, ran in Codex; 1.05M ctx, $2/$10 per 1M, Epoch ECI 168.1)
+- [Websites built with GPT-6.2 Astra](https://vibefather.ai/models/gpt-6-2-astra) (OpenAI; 7 sites, ran in Codex; 1.05M ctx, $8/$40 per 1M, Epoch ECI 171.4)
+- [Websites built with Gemini 4 Carbon](https://vibefather.ai/models/gemini-4-carbon) (Google; 17 sites, ran in Cursor; 1M ctx, $4/$20 per 1M, Epoch ECI 168.9)
+- [Websites built with Claude Fable 5.2](https://vibefather.ai/models/claude-fable-5-2) (Anthropic; 8 sites, ran in Claude Code, Cursor; 1M ctx, $8/$40 per 1M, Epoch ECI 172.9)
+- [Websites built with Gemini 4 Neon](https://vibefather.ai/models/gemini-4-neon) (Google; 311 sites, ran in Antigravity, Cursor; 1M ctx, $3/$15 per 1M, Epoch ECI 171.6)
+- [Websites built with Kimi K3.1 Pro](https://vibefather.ai/models/kimi-k3-1-pro) (Moonshot AI; 184 sites, ran in Kimi Code; open weights, 1M ctx, $2/$10 per 1M, Epoch ECI 160.9)
+- [Websites built with GPT-6.1 Sol](https://vibefather.ai/models/gpt-6-1-sol) (OpenAI; 20 sites, ran in Codex; 1.05M ctx, $2/$10 per 1M, Epoch ECI 168.3)
+- [Websites built with Claude Opus 5.5](https://vibefather.ai/models/claude-opus-5-5) (Anthropic; 79 sites, ran in Claude Code, Cursor; 1M ctx, $4/$20 per 1M, Epoch ECI 168.3)
+- [Websites built with Grok 4.7](https://vibefather.ai/models/grok-4-7) (xAI; 22 sites, ran in Cursor, Grok Build; 500K ctx, $2/$6 per 1M, Epoch ECI 156.2)
+- [Websites built with GPT-6 Astra](https://vibefather.ai/models/gpt-6-astra) (OpenAI; 10 sites, ran in Codex; 1.05M ctx, $10/$50 per 1M, Epoch ECI 168.9)
+- [Websites built with Claude Sonnet 5.5](https://vibefather.ai/models/claude-sonnet-5-5) (Anthropic; 36 sites, ran in Claude Code, Cursor; 1M ctx, $2/$10 per 1M, Epoch ECI 166.2)
+- [Websites built with DeepSeek V4.1 Flash](https://vibefather.ai/models/deepseek-v4-1-flash) (DeepSeek; 181 sites, ran in DeepSeek Harness; open weights, 1M ctx, $0.21/$0.96 per 1M, Epoch ECI 156.9)
+- [Websites built with GLM-5.3](https://vibefather.ai/models/glm-5-3) (Zhipu AI; 129 sites, ran in ZCode; open weights, 1M ctx, $1.40/$4.40 per 1M, Epoch ECI 156.9)
+
+### Head-to-head model comparisons (81 pairs)
+- [DeepSeek V4.1 Flash vs GLM-5.3](https://vibefather.ai/compare/deepseek-v4-1-flash-vs-glm-5-3): 94 templates built by both from the same prompt
+- [DeepSeek V4.1 Flash vs Kimi K3.1 Pro](https://vibefather.ai/compare/deepseek-v4-1-flash-vs-kimi-k3-1-pro): 85 templates built by both from the same prompt
+- [Gemini 4 Neon vs GPT-6.2 Sol](https://vibefather.ai/compare/gemini-4-neon-vs-gpt-6-2-sol): 74 templates built by both from the same prompt
+- [GLM-5.4 vs Kimi K3.1 Pro](https://vibefather.ai/compare/glm-5-4-vs-kimi-k3-1-pro): 69 templates built by both from the same prompt
+- [Gemini 4 Neon vs GLM-5.4](https://vibefather.ai/compare/gemini-4-neon-vs-glm-5-4): 58 templates built by both from the same prompt
+- [Gemini 4 Neon vs MiniMax M4](https://vibefather.ai/compare/gemini-4-neon-vs-minimax-m4): 53 templates built by both from the same prompt
+- [Gemini 4 Neon vs Kimi K3.1 Pro](https://vibefather.ai/compare/gemini-4-neon-vs-kimi-k3-1-pro): 51 templates built by both from the same prompt
+- [Kimi K3.1 Pro vs MiniMax M4](https://vibefather.ai/compare/kimi-k3-1-pro-vs-minimax-m4): 49 templates built by both from the same prompt
+- [GPT-6.2 Sol vs Kimi K3.1 Pro](https://vibefather.ai/compare/gpt-6-2-sol-vs-kimi-k3-1-pro): 48 templates built by both from the same prompt
+- [GLM-5.4 vs GPT-6.2 Sol](https://vibefather.ai/compare/glm-5-4-vs-gpt-6-2-sol): 43 templates built by both from the same prompt
+- [GLM-5.4 vs MiniMax M4](https://vibefather.ai/compare/glm-5-4-vs-minimax-m4): 41 templates built by both from the same prompt
+- [GPT-6.2 Sol vs MiniMax M4](https://vibefather.ai/compare/gpt-6-2-sol-vs-minimax-m4): 35 templates built by both from the same prompt
+- [Claude Opus 5.5 vs Claude Sonnet 5.5](https://vibefather.ai/compare/claude-opus-5-5-vs-claude-sonnet-5-5): 35 templates built by both from the same prompt
+- [GLM-5.3 vs Kimi K3.1 Pro](https://vibefather.ai/compare/glm-5-3-vs-kimi-k3-1-pro): 31 templates built by both from the same prompt
+- [DeepSeek V4.1 Flash vs Gemini 4 Neon](https://vibefather.ai/compare/deepseek-v4-1-flash-vs-gemini-4-neon): 27 templates built by both from the same prompt
+- [Claude Opus 5.5 vs MiniMax M4](https://vibefather.ai/compare/claude-opus-5-5-vs-minimax-m4): 18 templates built by both from the same prompt
+- [Claude Opus 5.5 vs Gemini 4 Carbon](https://vibefather.ai/compare/claude-opus-5-5-vs-gemini-4-carbon): 17 templates built by both from the same prompt
+- [DeepSeek V4.1 Flash vs GLM-5.4](https://vibefather.ai/compare/deepseek-v4-1-flash-vs-glm-5-4): 16 templates built by both from the same prompt
+- [Claude Opus 5.5 vs Gemini 4 Neon](https://vibefather.ai/compare/claude-opus-5-5-vs-gemini-4-neon): 16 templates built by both from the same prompt
+- [Gemini 4 Neon vs GLM-5.3](https://vibefather.ai/compare/gemini-4-neon-vs-glm-5-3): 15 templates built by both from the same prompt
+- [Claude Opus 5.5 vs DeepSeek V4.1 Flash](https://vibefather.ai/compare/claude-opus-5-5-vs-deepseek-v4-1-flash): 15 templates built by both from the same prompt
+- [Claude Sonnet 5.5 vs DeepSeek V4.1 Flash](https://vibefather.ai/compare/claude-sonnet-5-5-vs-deepseek-v4-1-flash): 14 templates built by both from the same prompt
+- [Claude Opus 5.5 vs Kimi K3.1 Pro](https://vibefather.ai/compare/claude-opus-5-5-vs-kimi-k3-1-pro): 13 templates built by both from the same prompt
+- [DeepSeek V4.1 Flash vs MiniMax M4](https://vibefather.ai/compare/deepseek-v4-1-flash-vs-minimax-m4): 12 templates built by both from the same prompt
+- [Claude Opus 5.5 vs GLM-5.4](https://vibefather.ai/compare/claude-opus-5-5-vs-glm-5-4): 12 templates built by both from the same prompt
+- [GLM-5.3 vs GLM-5.4](https://vibefather.ai/compare/glm-5-3-vs-glm-5-4): 10 templates built by both from the same prompt
+- [GLM-5.3 vs GPT-6.1 Sol](https://vibefather.ai/compare/glm-5-3-vs-gpt-6-1-sol): 10 templates built by both from the same prompt
+- [Claude Sonnet 5.5 vs GLM-5.4](https://vibefather.ai/compare/claude-sonnet-5-5-vs-glm-5-4): 9 templates built by both from the same prompt
+- [Claude Sonnet 5.5 vs MiniMax M4](https://vibefather.ai/compare/claude-sonnet-5-5-vs-minimax-m4): 8 templates built by both from the same prompt
+- [Gemini 4 Carbon vs GLM-5.4](https://vibefather.ai/compare/gemini-4-carbon-vs-glm-5-4): 8 templates built by both from the same prompt
+- [Claude Sonnet 5.5 vs Gemini 4 Carbon](https://vibefather.ai/compare/claude-sonnet-5-5-vs-gemini-4-carbon): 8 templates built by both from the same prompt
+- [GLM-5.4 vs GPT-6 Astra](https://vibefather.ai/compare/glm-5-4-vs-gpt-6-astra): 7 templates built by both from the same prompt
+- [DeepSeek V4.1 Flash vs GPT-6.2 Sol](https://vibefather.ai/compare/deepseek-v4-1-flash-vs-gpt-6-2-sol): 7 templates built by both from the same prompt
+- [Gemini 4 Neon vs GPT-6.2 Astra](https://vibefather.ai/compare/gemini-4-neon-vs-gpt-6-2-astra): 7 templates built by both from the same prompt
+- [Gemini 4 Carbon vs Kimi K3.1 Pro](https://vibefather.ai/compare/gemini-4-carbon-vs-kimi-k3-1-pro): 7 templates built by both from the same prompt
+- [Claude Fable 5.2 vs Claude Opus 5.5](https://vibefather.ai/compare/claude-fable-5-2-vs-claude-opus-5-5): 7 templates built by both from the same prompt
+- [GLM-5.3 vs MiniMax M4](https://vibefather.ai/compare/glm-5-3-vs-minimax-m4): 6 templates built by both from the same prompt
+- [Gemini 4 Carbon vs MiniMax M4](https://vibefather.ai/compare/gemini-4-carbon-vs-minimax-m4): 6 templates built by both from the same prompt
+- [GPT-6 Astra vs MiniMax M4](https://vibefather.ai/compare/gpt-6-astra-vs-minimax-m4): 6 templates built by both from the same prompt
+- [Claude Sonnet 5.5 vs Gemini 4 Neon](https://vibefather.ai/compare/claude-sonnet-5-5-vs-gemini-4-neon): 6 templates built by both from the same prompt
+- [Claude Sonnet 5.5 vs Kimi K3.1 Pro](https://vibefather.ai/compare/claude-sonnet-5-5-vs-kimi-k3-1-pro): 6 templates built by both from the same prompt
+- [GPT-6.1 Sol vs MiniMax M4](https://vibefather.ai/compare/gpt-6-1-sol-vs-minimax-m4): 5 templates built by both from the same prompt
+- [Grok 4.7 vs MiniMax M4](https://vibefather.ai/compare/grok-4-7-vs-minimax-m4): 5 templates built by both from the same prompt
+- [Claude Opus 5.5 vs GPT-6.2 Sol](https://vibefather.ai/compare/claude-opus-5-5-vs-gpt-6-2-sol): 5 templates built by both from the same prompt
+- [Gemini 4 Carbon vs GPT-6 Astra](https://vibefather.ai/compare/gemini-4-carbon-vs-gpt-6-astra): 5 templates built by both from the same prompt
+- [Claude Fable 5.2 vs Gemini 4 Neon](https://vibefather.ai/compare/claude-fable-5-2-vs-gemini-4-neon): 5 templates built by both from the same prompt
+- [Gemini 4 Neon vs GPT-6 Astra](https://vibefather.ai/compare/gemini-4-neon-vs-gpt-6-astra): 5 templates built by both from the same prompt
+- [GPT-6 Astra vs Kimi K3.1 Pro](https://vibefather.ai/compare/gpt-6-astra-vs-kimi-k3-1-pro): 5 templates built by both from the same prompt
+- [Claude Opus 5.5 vs GPT-6 Astra](https://vibefather.ai/compare/claude-opus-5-5-vs-gpt-6-astra): 5 templates built by both from the same prompt
+- [GLM-5.3 vs GPT-6.2 Sol](https://vibefather.ai/compare/glm-5-3-vs-gpt-6-2-sol): 4 templates built by both from the same prompt
+- [Claude Sonnet 5.5 vs GPT-6 Astra](https://vibefather.ai/compare/claude-sonnet-5-5-vs-gpt-6-astra): 4 templates built by both from the same prompt
+- [GLM-5.4 vs GPT-6.2 Astra](https://vibefather.ai/compare/glm-5-4-vs-gpt-6-2-astra): 3 templates built by both from the same prompt
+- [Gemini 4 Carbon vs GPT-6.2 Sol](https://vibefather.ai/compare/gemini-4-carbon-vs-gpt-6-2-sol): 3 templates built by both from the same prompt
+- [Claude Sonnet 5.5 vs GPT-6.2 Sol](https://vibefather.ai/compare/claude-sonnet-5-5-vs-gpt-6-2-sol): 3 templates built by both from the same prompt
+- [Claude Fable 5.2 vs GPT-6.2 Sol](https://vibefather.ai/compare/claude-fable-5-2-vs-gpt-6-2-sol): 3 templates built by both from the same prompt
+- [GPT-6.2 Astra vs Kimi K3.1 Pro](https://vibefather.ai/compare/gpt-6-2-astra-vs-kimi-k3-1-pro): 3 templates built by both from the same prompt
+- [Gemini 4 Neon vs GPT-6.1 Sol](https://vibefather.ai/compare/gemini-4-neon-vs-gpt-6-1-sol): 3 templates built by both from the same prompt
+- [GPT-6.1 Sol vs Kimi K3.1 Pro](https://vibefather.ai/compare/gpt-6-1-sol-vs-kimi-k3-1-pro): 3 templates built by both from the same prompt
+- [Claude Fable 5.2 vs GLM-5.4](https://vibefather.ai/compare/claude-fable-5-2-vs-glm-5-4): 2 templates built by both from the same prompt
+- [GLM-5.4 vs Grok 4.7](https://vibefather.ai/compare/glm-5-4-vs-grok-4-7): 2 templates built by both from the same prompt
+- [GPT-6.2 Astra vs GPT-6.2 Sol](https://vibefather.ai/compare/gpt-6-2-astra-vs-gpt-6-2-sol): 2 templates built by both from the same prompt
+- [GPT-6.2 Sol vs Grok 4.7](https://vibefather.ai/compare/gpt-6-2-sol-vs-grok-4-7): 2 templates built by both from the same prompt
+- [Claude Opus 5.5 vs GPT-6.2 Astra](https://vibefather.ai/compare/claude-opus-5-5-vs-gpt-6-2-astra): 2 templates built by both from the same prompt
+- [GPT-6.2 Astra vs Grok 4.7](https://vibefather.ai/compare/gpt-6-2-astra-vs-grok-4-7): 2 templates built by both from the same prompt
+- [Gemini 4 Carbon vs GPT-6.2 Astra](https://vibefather.ai/compare/gemini-4-carbon-vs-gpt-6-2-astra): 2 templates built by both from the same prompt
+- [Claude Fable 5.2 vs GPT-6.2 Astra](https://vibefather.ai/compare/claude-fable-5-2-vs-gpt-6-2-astra): 2 templates built by both from the same prompt
+- [DeepSeek V4.1 Flash vs GPT-6.2 Astra](https://vibefather.ai/compare/deepseek-v4-1-flash-vs-gpt-6-2-astra): 2 templates built by both from the same prompt
+- [Gemini 4 Carbon vs Gemini 4 Neon](https://vibefather.ai/compare/gemini-4-carbon-vs-gemini-4-neon): 2 templates built by both from the same prompt
+- [Claude Fable 5.2 vs Gemini 4 Carbon](https://vibefather.ai/compare/claude-fable-5-2-vs-gemini-4-carbon): 2 templates built by both from the same prompt
+- [Gemini 4 Carbon vs Grok 4.7](https://vibefather.ai/compare/gemini-4-carbon-vs-grok-4-7): 2 templates built by both from the same prompt
+- [DeepSeek V4.1 Flash vs Gemini 4 Carbon](https://vibefather.ai/compare/deepseek-v4-1-flash-vs-gemini-4-carbon): 2 templates built by both from the same prompt
+- [Claude Fable 5.2 vs DeepSeek V4.1 Flash](https://vibefather.ai/compare/claude-fable-5-2-vs-deepseek-v4-1-flash): 2 templates built by both from the same prompt
+- [Claude Fable 5.2 vs Kimi K3.1 Pro](https://vibefather.ai/compare/claude-fable-5-2-vs-kimi-k3-1-pro): 2 templates built by both from the same prompt
+- [Claude Fable 5.2 vs Grok 4.7](https://vibefather.ai/compare/claude-fable-5-2-vs-grok-4-7): 2 templates built by both from the same prompt
+- [Gemini 4 Neon vs Grok 4.7](https://vibefather.ai/compare/gemini-4-neon-vs-grok-4-7): 2 templates built by both from the same prompt
+- [Grok 4.7 vs Kimi K3.1 Pro](https://vibefather.ai/compare/grok-4-7-vs-kimi-k3-1-pro): 2 templates built by both from the same prompt
+- [Claude Opus 5.5 vs Grok 4.7](https://vibefather.ai/compare/claude-opus-5-5-vs-grok-4-7): 2 templates built by both from the same prompt
+- [DeepSeek V4.1 Flash vs Grok 4.7](https://vibefather.ai/compare/deepseek-v4-1-flash-vs-grok-4-7): 2 templates built by both from the same prompt
+- [GPT-6.2 Astra vs MiniMax M4](https://vibefather.ai/compare/gpt-6-2-astra-vs-minimax-m4): 1 templates built by both from the same prompt
+- [GLM-5.4 vs GPT-6.1 Sol](https://vibefather.ai/compare/glm-5-4-vs-gpt-6-1-sol): 1 templates built by both from the same prompt
+- [GPT-6.2 Sol vs GPT-6 Astra](https://vibefather.ai/compare/gpt-6-2-sol-vs-gpt-6-astra): 1 templates built by both from the same prompt
+
+## AI tools (38 guides)
+- [Claude Code](https://vibefather.ai/ai/claude-code)
+- [Codex](https://vibefather.ai/ai/codex)
+- [Cursor](https://vibefather.ai/ai/cursor)
+- [GitHub Copilot](https://vibefather.ai/ai/github-copilot)
+- [Windsurf](https://vibefather.ai/ai/windsurf)
+- [Gemini CLI](https://vibefather.ai/ai/gemini-cli)
+- [OpenCode](https://vibefather.ai/ai/opencode)
+- [T3 Code](https://vibefather.ai/ai/t3-code)
+- [Aider](https://vibefather.ai/ai/aider)
+- [Grok Build](https://vibefather.ai/ai/grok-build)
+- [Pi](https://vibefather.ai/ai/pi)
+- [Amp](https://vibefather.ai/ai/amp)
+- [goose](https://vibefather.ai/ai/goose)
+- [Kiro](https://vibefather.ai/ai/kiro-cli)
+- [Qwen Code](https://vibefather.ai/ai/qwen-code)
+- [Kimi Code](https://vibefather.ai/ai/kimi-code)
+- [DeepSeek Harness](https://vibefather.ai/ai/deepseek-harness)
+- [Factory Droid](https://vibefather.ai/ai/droid)
+- [OpenHands](https://vibefather.ai/ai/openhands)
+- [Warp](https://vibefather.ai/ai/warp)
+- [Devin](https://vibefather.ai/ai/devin)
+- [Zed](https://vibefather.ai/ai/zed)
+- [Trae](https://vibefather.ai/ai/trae)
+- [Qoder](https://vibefather.ai/ai/qoder)
+- [ZCode](https://vibefather.ai/ai/zcode)
+- [Kilo Code](https://vibefather.ai/ai/kilo-code)
+- [Cline](https://vibefather.ai/ai/cline)
+- [Roo Code](https://vibefather.ai/ai/roo-code)
+- [Antigravity](https://vibefather.ai/ai/antigravity)
+- [Junie](https://vibefather.ai/ai/junie)
+- [Augment Code](https://vibefather.ai/ai/augment)
+- [CodeBuddy](https://vibefather.ai/ai/codebuddy)
+- [Tongyi Lingma](https://vibefather.ai/ai/lingma)
+- [Baidu Comate](https://vibefather.ai/ai/comate)
+- [Lovable](https://vibefather.ai/ai/lovable)
+- [Bolt](https://vibefather.ai/ai/bolt)
+- [v0](https://vibefather.ai/ai/v0)
+- [Replit](https://vibefather.ai/ai/replit)
+
+## Chinese edition (简体中文)
+- [VibeFather 中文首页](https://vibefather.ai/zh): 带在线演示、完整提示词与 DESIGN.md 的 Vibe Coding 网站模板库
+- [全部网站模板](https://vibefather.ai/zh/templates) · [按标签浏览](https://vibefather.ai/zh/tags) · [单个模板纯文本 Markdown](https://vibefather.ai/zh/templates/<slug>.md)
+- [AI 模型建站作品](https://vibefather.ai/zh/models) · [AI 模型横向对比](https://vibefather.ai/zh/compare) · [经典 SVG 视觉测试](https://vibefather.ai/zh/benchmarks)
+- [AI 模型和工具投票排行榜](https://vibefather.ai/zh/picks) · [全网 AI 免费额度与官方重置监控](https://vibefather.ai/zh/free-ai)（[纯文本 Markdown](https://vibefather.ai/zh/free-ai.md)） · [AI 编程工具接入指南（Skill / MCP / CLI）](https://vibefather.ai/zh/ai) · [Pro 定价](https://vibefather.ai/zh/pricing)
+
+## Tags (254 indexable categories)
+### Type
+- [Landing Page](https://vibefather.ai/tags/landing-page) (191)
+- [E-commerce](https://vibefather.ai/tags/ecommerce) (70)
+- [Slide Deck](https://vibefather.ai/tags/slides) (63)
+- [Portfolio](https://vibefather.ai/tags/portfolio) (53)
+- [SaaS](https://vibefather.ai/tags/saas) (49)
+- [Mobile App](https://vibefather.ai/tags/mobile-app) (41)
+- [Dashboard](https://vibefather.ai/tags/dashboard) (35)
+- [Interactive Explainer](https://vibefather.ai/tags/explainer) (33)
+- [Interactive Toy](https://vibefather.ai/tags/toy) (29)
+- [Personal Site](https://vibefather.ai/tags/personal) (26)
+- [Browser Game](https://vibefather.ai/tags/game) (25)
+- [Visual Generator](https://vibefather.ai/tags/visual-asset) (22)
+- [Resume & CV](https://vibefather.ai/tags/resume) (21)
+- [Product](https://vibefather.ai/tags/product) (19)
+- [Ppt](https://vibefather.ai/tags/ppt) (18)
+- [Tactile Ui](https://vibefather.ai/tags/tactile-ui) (18)
+- [Webapp Saas](https://vibefather.ai/tags/webapp-saas) (16)
+- [Agency](https://vibefather.ai/tags/agency) (15)
+- [Web App](https://vibefather.ai/tags/web-app) (14)
+- [Tool](https://vibefather.ai/tags/tool) (13)
+- [Blog](https://vibefather.ai/tags/blog) (12)
+- [Restaurant](https://vibefather.ai/tags/restaurant) (12)
+- [App](https://vibefather.ai/tags/app) (11)
+- [App Landing](https://vibefather.ai/tags/app-landing) (11)
+- [Docs](https://vibefather.ai/tags/docs) (11)
+- [Event](https://vibefather.ai/tags/event) (10)
+- [Industry](https://vibefather.ai/tags/industry) (10)
+- [Real Estate](https://vibefather.ai/tags/real-estate) (10)
+- [Webapp](https://vibefather.ai/tags/webapp) (6)
+- [Business](https://vibefather.ai/tags/business) (3)
+- [Directory](https://vibefather.ai/tags/directory) (3)
+- [Hotel](https://vibefather.ai/tags/hotel) (3)
+- [Interactive](https://vibefather.ai/tags/interactive) (3)
+- [3d Experience](https://vibefather.ai/tags/3d-experience) (2)
+- [Company Site](https://vibefather.ai/tags/company-site) (2)
+- [Generator](https://vibefather.ai/tags/generator) (2)
+
+### Use case
+- [Lead Generation](https://vibefather.ai/tags/lead-generation) (132)
+- [Showcasing Work](https://vibefather.ai/tags/showcase-work) (118)
+- [Bookings & Reservations](https://vibefather.ai/tags/bookings) (104)
+- [Product Launches](https://vibefather.ai/tags/product-launch) (78)
+- [Selling Online](https://vibefather.ai/tags/sell-online) (67)
+- [Fun & Play](https://vibefather.ai/tags/for-fun) (64)
+- [Teaching & Explaining](https://vibefather.ai/tags/teach) (56)
+- [Data & Metrics](https://vibefather.ai/tags/data-metrics) (48)
+- [Personal Branding](https://vibefather.ai/tags/personal-brand) (47)
+- [Pitch Deck](https://vibefather.ai/tags/pitch-deck) (45)
+- [Investor](https://vibefather.ai/tags/investor) (27)
+- [Fundraising & Pitches](https://vibefather.ai/tags/fundraising) (21)
+- [Productivity](https://vibefather.ai/tags/productivity) (21)
+- [Devtools](https://vibefather.ai/tags/devtools) (15)
+- [Interactive Demo](https://vibefather.ai/tags/interactive-demo) (14)
+- [Waitlists & Signups](https://vibefather.ai/tags/waitlist) (14)
+- [Showcase](https://vibefather.ai/tags/showcase) (10)
+- [Sell Products](https://vibefather.ai/tags/sell-products) (9)
+- [Job Search](https://vibefather.ai/tags/job-search) (8)
+- [Developer Tool](https://vibefather.ai/tags/developer-tool) (7)
+- [Luxury Craft](https://vibefather.ai/tags/luxury-craft) (7)
+- [Music Tool](https://vibefather.ai/tags/music-tool) (6)
+- [Publish Content](https://vibefather.ai/tags/publish-content) (6)
+- [Creative Tool](https://vibefather.ai/tags/creative-tool) (5)
+- [Dev Tool](https://vibefather.ai/tags/dev-tool) (5)
+- [Enterprise](https://vibefather.ai/tags/enterprise) (5)
+- [Entertainment](https://vibefather.ai/tags/entertainment) (5)
+- [Job Hunt](https://vibefather.ai/tags/job-hunt) (5)
+- [Promote Brand](https://vibefather.ai/tags/promote-brand) (5)
+- [Utility](https://vibefather.ai/tags/utility) (5)
+- [Analytics](https://vibefather.ai/tags/analytics) (4)
+- [Book Appointments](https://vibefather.ai/tags/book-appointments) (4)
+- [Design Tool](https://vibefather.ai/tags/design-tool) (4)
+- [Habit Tracker](https://vibefather.ai/tags/habit-tracker) (4)
+- [Interactive Lab](https://vibefather.ai/tags/interactive-lab) (4)
+- [Internal Tools](https://vibefather.ai/tags/internal-tools) (4)
+- [Launch](https://vibefather.ai/tags/launch) (4)
+- [Play Game](https://vibefather.ai/tags/play-game) (4)
+- [Climate Tech](https://vibefather.ai/tags/climate-tech) (3)
+- [Commission](https://vibefather.ai/tags/commission) (3)
+- [Craft Atelier](https://vibefather.ai/tags/craft-atelier) (3)
+- [Deep Tech](https://vibefather.ai/tags/deep-tech) (3)
+- [Events](https://vibefather.ai/tags/events) (3)
+- [Social Media](https://vibefather.ai/tags/social-media) (3)
+- [Academic Cv](https://vibefather.ai/tags/academic-cv) (2)
+- [Automation](https://vibefather.ai/tags/automation) (2)
+- [Brand Showcase](https://vibefather.ai/tags/brand-showcase) (2)
+- [Convert Leads](https://vibefather.ai/tags/convert-leads) (2)
+- [Creator Tools](https://vibefather.ai/tags/creator-tools) (2)
+- [Dev Tools](https://vibefather.ai/tags/dev-tools) (2)
+- [Finance Tool](https://vibefather.ai/tags/finance-tool) (2)
+- [Freelance](https://vibefather.ai/tags/freelance) (2)
+- [Generate Leads](https://vibefather.ai/tags/generate-leads) (2)
+- [Graphic Design](https://vibefather.ai/tags/graphic-design) (2)
+- [Marketing](https://vibefather.ai/tags/marketing) (2)
+- [Marketing Assets](https://vibefather.ai/tags/marketing-assets) (2)
+- [Monitoring](https://vibefather.ai/tags/monitoring) (2)
+- [Music Synth](https://vibefather.ai/tags/music-synth) (2)
+- [Online Store](https://vibefather.ai/tags/online-store) (2)
+- [Track Habits](https://vibefather.ai/tags/track-habits) (2)
+
+### Role
+- [Small Businesses](https://vibefather.ai/tags/small-business) (193)
+- [Startup Founders](https://vibefather.ai/tags/founders) (185)
+- [Designers](https://vibefather.ai/tags/designers) (146)
+- [Creators](https://vibefather.ai/tags/creators) (140)
+- [Developers](https://vibefather.ai/tags/developers) (123)
+- [Indie Hackers](https://vibefather.ai/tags/indie-hackers) (58)
+- [Educators](https://vibefather.ai/tags/educators) (45)
+- [Freelancers](https://vibefather.ai/tags/freelancers) (41)
+- [Marketers](https://vibefather.ai/tags/marketers) (38)
+- [Students](https://vibefather.ai/tags/students) (23)
+- [Consumers](https://vibefather.ai/tags/consumers) (9)
+- [Job Seekers](https://vibefather.ai/tags/job-seekers) (9)
+- [Architect](https://vibefather.ai/tags/architect) (8)
+- [Learner](https://vibefather.ai/tags/learner) (7)
+- [Musician](https://vibefather.ai/tags/musician) (7)
+- [Engineer](https://vibefather.ai/tags/engineer) (6)
+- [Executive](https://vibefather.ai/tags/executive) (6)
+- [Operators](https://vibefather.ai/tags/operators) (4)
+- [Artisan](https://vibefather.ai/tags/artisan) (3)
+- [Casual Player](https://vibefather.ai/tags/casual-player) (3)
+- [Consultants](https://vibefather.ai/tags/consultants) (3)
+- [Devops](https://vibefather.ai/tags/devops) (3)
+- [Product Designer](https://vibefather.ai/tags/product-designer) (3)
+- [Product Manager](https://vibefather.ai/tags/product-manager) (3)
+- [Business Owner](https://vibefather.ai/tags/business-owner) (2)
+- [Chef](https://vibefather.ai/tags/chef) (2)
+- [Creative Coder](https://vibefather.ai/tags/creative-coder) (2)
+- [Enthusiast](https://vibefather.ai/tags/enthusiast) (2)
+- [Event Organizer](https://vibefather.ai/tags/event-organizer) (2)
+- [Executives](https://vibefather.ai/tags/executives) (2)
+- [Makers](https://vibefather.ai/tags/makers) (2)
+- [Marketer](https://vibefather.ai/tags/marketer) (2)
+- [Mobile Developer](https://vibefather.ai/tags/mobile-developer) (2)
+- [Sre](https://vibefather.ai/tags/sre) (2)
+- [Teams](https://vibefather.ai/tags/teams) (2)
+- [Writer](https://vibefather.ai/tags/writer) (2)
+
+### Style
+- [Minimal](https://vibefather.ai/tags/minimal) (378)
+- [Editorial](https://vibefather.ai/tags/editorial) (313)
+- [Dark](https://vibefather.ai/tags/dark) (161)
+- [Playful](https://vibefather.ai/tags/playful) (98)
+- [Swiss](https://vibefather.ai/tags/swiss) (96)
+- [Luxury](https://vibefather.ai/tags/luxury) (93)
+- [Warm](https://vibefather.ai/tags/warm) (33)
+- [Light](https://vibefather.ai/tags/light) (28)
+- [Tactile](https://vibefather.ai/tags/tactile) (28)
+- [Clean](https://vibefather.ai/tags/clean) (24)
+- [Retro](https://vibefather.ai/tags/retro) (21)
+- [Bento Grid](https://vibefather.ai/tags/bento) (20)
+- [Brutalist](https://vibefather.ai/tags/brutalist) (17)
+- [Technical](https://vibefather.ai/tags/technical) (17)
+- [Bold](https://vibefather.ai/tags/bold) (16)
+- [Industrial](https://vibefather.ai/tags/industrial) (15)
+- [Glass](https://vibefather.ai/tags/glass) (14)
+- [Hand-drawn](https://vibefather.ai/tags/hand-drawn) (13)
+- [Terminal](https://vibefather.ai/tags/terminal) (13)
+- [Aurora](https://vibefather.ai/tags/aurora) (11)
+- [Dark Tech](https://vibefather.ai/tags/dark-tech) (10)
+- [Earthy](https://vibefather.ai/tags/earthy) (6)
+- [Colorful](https://vibefather.ai/tags/colorful) (5)
+- [Modern](https://vibefather.ai/tags/modern) (5)
+- [Pixel Art](https://vibefather.ai/tags/pixel) (4)
+- [Studio](https://vibefather.ai/tags/studio) (4)
+- [Daylight](https://vibefather.ai/tags/daylight) (3)
+- [Futuristic](https://vibefather.ai/tags/futuristic) (3)
+- [Cinematic](https://vibefather.ai/tags/cinematic) (2)
+- [Glassmorphism](https://vibefather.ai/tags/glassmorphism) (2)
+- [Japanese](https://vibefather.ai/tags/japanese) (2)
+- [Neon Dark](https://vibefather.ai/tags/neon-dark) (2)
+- [Vibrant](https://vibefather.ai/tags/vibrant) (2)
+
+### Effect
+- [Micro-interactions](https://vibefather.ai/tags/micro-interactions) (472)
+- [Scroll Animation](https://vibefather.ai/tags/scroll-animation) (233)
+- [Page Transitions](https://vibefather.ai/tags/page-transitions) (67)
+- [3D / WebGL](https://vibefather.ai/tags/3d) (54)
+- [Interactive Diagram](https://vibefather.ai/tags/interactive-diagram) (54)
+- [Drag & Physics](https://vibefather.ai/tags/drag) (43)
+- [Generative / Canvas](https://vibefather.ai/tags/generative) (35)
+- [Tactile Sound](https://vibefather.ai/tags/web-audio) (30)
+- [Data Viz](https://vibefather.ai/tags/data-viz) (29)
+- [Text Animation](https://vibefather.ai/tags/text-animation) (27)
+- [Local Storage](https://vibefather.ai/tags/local-storage) (25)
+- [Parallax](https://vibefather.ai/tags/parallax) (22)
+- [Keyboard Nav](https://vibefather.ai/tags/keyboard-nav) (19)
+- [Interactive Chart](https://vibefather.ai/tags/interactive-chart) (18)
+- [Marquee](https://vibefather.ai/tags/marquee) (18)
+- [Live Preview](https://vibefather.ai/tags/live-preview) (17)
+- [Custom Svg](https://vibefather.ai/tags/custom-svg) (13)
+- [Keyboard Navigation](https://vibefather.ai/tags/keyboard-navigation) (13)
+- [Canvas Animation](https://vibefather.ai/tags/canvas-animation) (10)
+- [Cursor Effects](https://vibefather.ai/tags/cursor) (10)
+- [Interactive Configurator](https://vibefather.ai/tags/interactive-configurator) (9)
+- [Svg Data Viz](https://vibefather.ai/tags/svg-data-viz) (9)
+- [Interactive Controls](https://vibefather.ai/tags/interactive-controls) (8)
+- [Export Png](https://vibefather.ai/tags/export-png) (7)
+- [Print Pdf](https://vibefather.ai/tags/print-pdf) (7)
+- [Dual Mode](https://vibefather.ai/tags/dual-mode) (6)
+- [Interactive Slides](https://vibefather.ai/tags/interactive-slides) (5)
+- [Print Ready](https://vibefather.ai/tags/print-ready) (5)
+- [Audio](https://vibefather.ai/tags/audio) (4)
+- [Calculator](https://vibefather.ai/tags/calculator) (4)
+- [Canvas Export](https://vibefather.ai/tags/canvas-export) (4)
+- [Live Calculator](https://vibefather.ai/tags/live-calculator) (4)
+- [Offline Pwa](https://vibefather.ai/tags/offline-pwa) (4)
+- [Png Export](https://vibefather.ai/tags/png-export) (4)
+- [Tabs](https://vibefather.ai/tags/tabs) (4)
+- [Countdown](https://vibefather.ai/tags/countdown) (3)
+- [Live Simulation](https://vibefather.ai/tags/live-simulation) (3)
+- [Mobile Pwa](https://vibefather.ai/tags/mobile-pwa) (3)
+- [Simulation](https://vibefather.ai/tags/simulation) (3)
+- [Canvas Physics](https://vibefather.ai/tags/canvas-physics) (2)
+- [Code Editor](https://vibefather.ai/tags/code-editor) (2)
+- [Interactive Canvas](https://vibefather.ai/tags/interactive-canvas) (2)
+- [Interactive Map](https://vibefather.ai/tags/interactive-map) (2)
+- [Keyboard](https://vibefather.ai/tags/keyboard) (2)
+- [Responsive Pwa](https://vibefather.ai/tags/responsive-pwa) (2)
+
+### Stack
+- [React](https://vibefather.ai/tags/react) (564)
+- [Tailwind CSS](https://vibefather.ai/tags/tailwind) (536)
+- [Motion](https://vibefather.ai/tags/motion) (191)
+- [Vite](https://vibefather.ai/tags/vite) (154)
+- [Three.js](https://vibefather.ai/tags/threejs) (50)
+- [Plain HTML](https://vibefather.ai/tags/html) (35)
+- [GSAP](https://vibefather.ai/tags/gsap) (18)
+- [Canvas](https://vibefather.ai/tags/canvas) (12)
+- [Typescript](https://vibefather.ai/tags/typescript) (6)
+- [Webgl](https://vibefather.ai/tags/webgl) (5)
+
+### Industry
+- [Creative](https://vibefather.ai/tags/creative) (135)
+- [Education](https://vibefather.ai/tags/education) (50)
+- [Developer Tools](https://vibefather.ai/tags/developer-tools) (35)
+- [Finance](https://vibefather.ai/tags/finance) (35)
+- [Health](https://vibefather.ai/tags/health) (25)
+- [AI](https://vibefather.ai/tags/ai) (19)
+- [Food Drink](https://vibefather.ai/tags/food-drink) (17)
+- [Hospitality](https://vibefather.ai/tags/hospitality) (17)
+- [Media](https://vibefather.ai/tags/media) (13)
+- [Hardware](https://vibefather.ai/tags/hardware) (12)
+- [Travel](https://vibefather.ai/tags/travel) (12)
+- [Climate](https://vibefather.ai/tags/climate) (9)
+- [Home Services](https://vibefather.ai/tags/home-services) (7)
+- [Music](https://vibefather.ai/tags/music) (7)
+- [Gaming](https://vibefather.ai/tags/gaming) (6)
+- [Science](https://vibefather.ai/tags/science) (6)
+- [Architecture](https://vibefather.ai/tags/architecture) (5)
+- [Design](https://vibefather.ai/tags/design) (5)
+- [Beauty](https://vibefather.ai/tags/beauty) (4)
+- [Energy](https://vibefather.ai/tags/energy) (4)
+- [Fintech](https://vibefather.ai/tags/fintech) (4)
+- [Health Wellness](https://vibefather.ai/tags/health-wellness) (4)
+- [Aerospace](https://vibefather.ai/tags/aerospace) (3)
+- [Lifestyle](https://vibefather.ai/tags/lifestyle) (3)
+- [Weddings](https://vibefather.ai/tags/weddings) (3)
+- [Automotive](https://vibefather.ai/tags/automotive) (2)
+- [Career](https://vibefather.ai/tags/career) (2)
+- [Fashion](https://vibefather.ai/tags/fashion) (2)
+- [Fitness](https://vibefather.ai/tags/fitness) (2)
+- [Mobility](https://vibefather.ai/tags/mobility) (2)
+- [Publishing](https://vibefather.ai/tags/publishing) (2)
+- [Semiconductors](https://vibefather.ai/tags/semiconductors) (2)
+- [Software](https://vibefather.ai/tags/software) (2)
+- [Sports](https://vibefather.ai/tags/sports) (2)
+
+## Templates (611 live demos & prompts)
+- [3D Flower Garden Toy](https://vibefather.ai/templates/3d-flower-garden-toy.md) (`3d-flower-garden-toy`): Plant a living 3D meadow, tune the wind, and save your garden as a snapshot.
+- [Aquarium Exhibits and Tickets Website](https://vibefather.ai/templates/aquarium-exhibits-and-tickets-website.md) (`aquarium-exhibits-and-tickets-website`): A deep-blue aquarium site with drifting caustic light, zone exhibits, a feeding schedule and timed tickets.
+- [Cinematic Scroll Product Story](https://vibefather.ai/templates/cinematic-scroll-product-story.md) (`cinematic-scroll-product-story`): A film-style scroll story for a hardware launch: pinned scenes, typed captions, counting specs and preorder.
+- [WebGL Gradient SaaS Landing Page](https://vibefather.ai/templates/webgl-gradient-saas-landing-page.md) (`webgl-gradient-saas-landing-page`): Bright SaaS landing page with a cursor-reactive WebGL gradient hero and floating code-drawn product panels.
+- [E-commerce Admin Dashboard](https://vibefather.ai/templates/e-commerce-admin-dashboard.md) (`e-commerce-admin-dashboard`): Clean store-admin app: KPI cards, a hand-rolled revenue chart, orders table with filters, product editor and inventory alerts.
+- [3D Photo Gallery](https://vibefather.ai/templates/3d-photo-gallery.md) (`3d-photo-gallery`): An endless 3D corridor of framed photographs you walk through, with rooms, a lightbox and full credits.
+- [Hot Air Balloon Rides Website](https://vibefather.ai/templates/hot-air-balloon-rides-website.md) (`hot-air-balloon-rides-website`): A dawn-soft balloon ride site with a flight timeline, packages, gift vouchers, and a saved booking request.
+- [Y2K Chrome Fashion Drop Page](https://vibefather.ai/templates/y2k-chrome-fashion-drop-page.md) (`y2k-chrome-fashion-drop-page`): A limited clothing drop page with a liquid-metal 3D wordmark, live countdown and sticker-slapped products.
+- [Home Energy Dashboard](https://vibefather.ai/templates/home-energy-dashboard.md) (`home-energy-dashboard`): A dark home-energy dashboard with hand-built SVG charts, a range switcher and live device toggles.
+- [Interactive 3D Globe Travel Journal](https://vibefather.ai/templates/interactive-3d-globe-travel-journal.md) (`interactive-3d-globe-travel-journal`): A travel writer's journal where routes arc across a dotted 3D globe as readers scroll from stop to stop.
+- [Black Hole Interactive Explainer](https://vibefather.ai/templates/black-hole-interactive-explainer.md) (`black-hole-interactive-explainer`): Orbit a real-time ray-marched black hole with gravitational lensing, then explore event horizons, time dilation clocks, and cosmic scales.
+- [Pelican Riding a Bicycle SVG](https://vibefather.ai/templates/pelican-riding-a-bicycle-svg.md) (`pelican-riding-a-bicycle-svg`): The classic one-line test for AI models: each one draws a pelican on a bike in SVG, shown exactly as it answered.
+- [Indie Game Launch Page](https://vibefather.ai/templates/indie-game-launch-page.md) (`indie-game-launch-page`): A painterly indie game launch page with parallax scenes, a world map teaser and a wishlist close.
+- [SaaS App Dashboard Starter](https://vibefather.ai/templates/saas-app-dashboard-starter.md) (`saas-app-dashboard-starter`): A working analytics app with onboarding, account tables, team settings, keys, and local billing flows.
+- [Luxury Watch Brand Website](https://vibefather.ai/templates/luxury-watch-brand-website.md) (`luxury-watch-brand-website`): A quiet-luxury watch brand site with a craft scroll story and a dial-and-strap configurator.
+- [Snow Globe Toy](https://vibefather.ai/templates/snow-globe-toy.md) (`snow-globe-toy`): Shake a miniature world, watch the snow settle, and leave a message on its brass base.
+- [Solar System 3D Explainer](https://vibefather.ai/templates/solar-system-3d-explainer.md) (`solar-system-3d-explainer`): Fly through a 3D solar system, flip to true scale and watch the planets vanish into the dark.
+- [Liquid Glass Product Page](https://vibefather.ai/templates/liquid-glass-product-page.md) (`liquid-glass-product-page`): A liquid-glass preorder page for premium hardware: refractive panels over product photos, specs and editions.
+- [Fashion Lookbook Website](https://vibefather.ai/templates/fashion-lookbook-website.md) (`fashion-lookbook-website`): A monochrome fashion lookbook with vertical-scroll horizontal chapters and spec-card look overlays.
+- [Harbor Town Delivery Game](https://vibefather.ai/templates/harbor-town-delivery-game.md) (`harbor-town-delivery-game`): Drive a tiny van, follow the tram lines, and finish six cozy harbor deliveries before time runs out.
+- [Industrial Manufacturing Company Website](https://vibefather.ai/templates/industrial-manufacturing-company-website.md) (`industrial-manufacturing-company-website`): A precision machine-shop site with spec-sheet capabilities, an equipment table and an RFQ flow that estimates lead time.
+- [Isometric 3D Room Portfolio](https://vibefather.ai/templates/isometric-3d-room-portfolio.md) (`isometric-3d-room-portfolio`): A developer portfolio set in a cozy 3D room where each object opens a section and a lamp turns on night.
+- [Browser Flight Simulator Game](https://vibefather.ai/templates/browser-flight-simulator-game.md) (`browser-flight-simulator-game`): An instant-play low-poly Three.js island flight game with ring courses, mail drops, scored landings, and ghost replay.
+- [Industrial Robotics Company Website](https://vibefather.ai/templates/industrial-robotics-company-website.md) (`industrial-robotics-company-website`): A steel-and-safety-orange robotics site with spec tables, industry proof and a live local ROI calculator.
+- [3D Cathedral Light Tour](https://vibefather.ai/templates/3d-cathedral-light-tour.md) (`3d-cathedral-light-tour`): Walk through a procedural Gothic nave and reshape its colored daylight, one architectural stop at a time.
+- [Boxing and Strength Gym Website](https://vibefather.ai/templates/boxing-and-strength-gym-website.md) (`boxing-and-strength-gym-website`): Gritty two-page gym site with a filterable class timetable, pricing toggle and free-trial booking form.
+- [3D Product Configurator Page](https://vibefather.ai/templates/3d-product-configurator-page.md) (`3d-product-configurator-page`): Drag a code-built 3D headphone, pick finish, cushions and engraving, then scroll to take it apart.
+- [Interactive Lesson Slides](https://vibefather.ai/templates/interactive-lesson-slides.md) (`interactive-lesson-slides`): A working lesson deck with instant quizzes, a live code slide, drawing tools and a link to every slide.
+- [Kinetic Typography Portfolio](https://vibefather.ai/templates/kinetic-typography-portfolio.md) (`kinetic-typography-portfolio`): A motion designer portfolio where giant variable type splits, stretches and re-forms as you scroll.
+- [Personal Blog Website](https://vibefather.ai/templates/personal-blog-website.md) (`personal-blog-website`): A typography-first Markdown personal blog with reading themes, auto TOC, footnotes, pull quotes, and 12 seeded essays.
+- [3D Colosseum History Explorer](https://vibefather.ai/templates/3d-colosseum-history-explorer.md) (`3d-colosseum-history-explorer`): Explore an ancient amphitheater through arches, cutaways and changing construction states.
+- [3D Wooden Fish Tapping Toy](https://vibefather.ai/templates/3d-wooden-fish-tapping-toy.md) (`3d-wooden-fish-tapping-toy`): Tap a sculpted wooden fish and settle into a small, resonant ritual.
+- [Animated Pelican Riding a Bicycle](https://vibefather.ai/templates/animated-pelican-riding-a-bicycle.md) (`animated-pelican-riding-a-bicycle`): The moving version of the pelican test: each AI model writes an animated SVG where the wheels spin and the pelican pedals, shown exactly as it answered.
+- [Travel Agency Tour Packages Website](https://vibefather.ai/templates/travel-agency-tour-packages-website.md) (`travel-agency-tour-packages-website`): Three-page tour operator site with filterable packages, day-by-day itineraries, drawn route maps and booking requests.
+- [First-Person Ski Run Game](https://vibefather.ai/templates/first-person-ski-run-game.md) (`first-person-ski-run-game`): Carve down a procedural 3D alpine mountain through slalom gates, moguls, pine trees, and freeride jumps with live snow spray and wind audio.
+- [Personal Budget Dashboard](https://vibefather.ai/templates/personal-budget-dashboard.md) (`personal-budget-dashboard`): Track spending, search transactions, and adjust goals in a warm budget workspace saved in your browser.
+- [Perfume Product Page](https://vibefather.ai/templates/perfume-product-page.md) (`perfume-product-page`): A blush-and-amber perfume page with an unfolding scent pyramid and mood photography.
+- [3D Animal Cell Explainer](https://vibefather.ai/templates/3d-animal-cell-explainer.md) (`3d-animal-cell-explainer`): Interactive risograph 3D animal cell cutaway in Three.js with organelle fly-ins, live animations, and protein pathway.
+- [Sushi Omakase Restaurant Website](https://vibefather.ai/templates/sushi-omakase-restaurant-website.md) (`sushi-omakase-restaurant-website`): A dark, quiet-luxury omakase counter site with scroll-served courses and a seat-picker diagram.
+- [Kanban Project Board App](https://vibefather.ai/templates/kanban-project-board-app.md) (`kanban-project-board-app`): Warm board app with hand-rolled drag-and-drop across four columns, labels, due chips, card detail modal, filters and local persistence.
+- [Boutique Hotel Website](https://vibefather.ai/templates/boutique-hotel-website.md) (`boutique-hotel-website`): A three-page boutique hotel site with real coastal photos, a rooms catalogue and a working booking widget.
+- [Music Festival Website](https://vibefather.ai/templates/music-festival-website.md) (`music-festival-website`): A three-page festival site with a sound-reactive hero, filterable line-up, illustrated map and ticket table.
+- [Corporate Company Website](https://vibefather.ai/templates/corporate-company-website.md) (`corporate-company-website`): An enterprise corporate site for a diversified industrial group with investor charts, global map, and newsroom.
+- [Bento Grid SaaS Landing Page](https://vibefather.ai/templates/bento-grid-saas-landing-page.md) (`bento-grid-saas-landing-page`): A warm cream bento SaaS homepage with live tiles, a working command palette and a yearly pricing switch.
+- [AI Chat App Interface](https://vibefather.ai/templates/ai-chat-app-interface.md) (`ai-chat-app-interface`): A warm AI workspace with streaming replies, useful history, editable profiles, and local attachments.
+- [Particle Morph 3D Landing Page](https://vibefather.ai/templates/particle-morph-3d-landing-page.md) (`particle-morph-3d-landing-page`): Spatial-audio headset product showcase where tens of thousands of GPU particles morph smoothly across five 3D silhouettes on scroll.
+- [AI Tools Directory Website](https://vibefather.ai/templates/ai-tools-directory-website.md) (`ai-tools-directory-website`): A lime-and-lilac directory with 64 fictional tools, live filters, saved picks and useful comparisons.
+- [3D Product Launch Page](https://vibefather.ai/templates/3d-product-launch-page.md) (`3d-product-launch-page`): A dark, cinematic launch page where a code-built 3D lamp tilts and changes color as you scroll.
+- [Developer Utilities Toolbox](https://vibefather.ai/templates/developer-utilities-toolbox.md) (`developer-utilities-toolbox`): 15 working browser-local developer utilities with Cmd+K jumper, favorites, history, and dark mode.
+- [Hand-Drawn Scroll Explainer](https://vibefather.ai/templates/hand-drawn-scroll-explainer.md) (`hand-drawn-scroll-explainer`): A six-scene scroll explainer where a hand-drawn stick figure sketches any process while you scroll.
+- [Template Library Landing Page](https://vibefather.ai/templates/template-library-landing-page.md) (`template-library-landing-page`): Near-black template-library landing with an auto-scrolling wall of browser demos and one acid-lime accent.
+- [Biotech Startup Website](https://vibefather.ai/templates/biotech-startup-website.md) (`biotech-startup-website`): Lab-clean biotech platform site with a rotating code-drawn molecule, pipeline table and calm science motion.
+- [Physics Playground Landing Page](https://vibefather.ai/templates/physics-playground-landing-page.md) (`physics-playground-landing-page`): A design tool landing page whose headline letters and UI chips fall, stack and fly when you grab them.
+- [Dusk Track Racing Game](https://vibefather.ai/templates/dusk-track-racing-game.md) (`dusk-track-racing-game`): Chase a banked dusk circuit, fill a drift boost, and beat the ghost of your best lap.
+- [Infinite Canvas Moodboard](https://vibefather.ai/templates/infinite-canvas-moodboard.md) (`infinite-canvas-moodboard`): A studio table you can pan, zoom and rearrange: boards, notes and swatches that move like real paper.
+- [Stock Trading Dashboard](https://vibefather.ai/templates/stock-trading-dashboard.md) (`stock-trading-dashboard`): Explore a fictional market, read its tape, and follow a paper order from ticket to fill.
+- [Mechanical Keyboard Configurator](https://vibefather.ai/templates/mechanical-keyboard-configurator.md) (`mechanical-keyboard-configurator`): Shape a working keyboard in 3D, hear its switches and compare two builds.
+- [Retro Desktop OS Portfolio](https://vibefather.ai/templates/retro-desktop-os-portfolio.md) (`retro-desktop-os-portfolio`): A fictional 90s-style desktop OS portfolio with draggable windows, a start menu and looping motion previews.
+- [Marketplace Shopping App](https://vibefather.ai/templates/marketplace-shopping-app.md) (`marketplace-shopping-app`): A lively multi-store marketplace with connected product, coupon, and cart interactions.
+- [Roofing Company Website](https://vibefather.ai/templates/roofing-company-website.md) (`roofing-company-website`): A confident charcoal-and-orange contractor site with a roof cost estimator homeowners can actually trust.
+- [Sales CRM Dashboard](https://vibefather.ai/templates/sales-crm-dashboard.md) (`sales-crm-dashboard`): Working CRM app screens: drag-and-drop pipeline kanban, contacts table, deal drawer and revenue charts — all in localStorage.
+- [Neo-Brutalist Blog and Portfolio](https://vibefather.ai/templates/neo-brutalist-blog-and-portfolio.md) (`neo-brutalist-blog-and-portfolio`): A neo-brutalist home and blog for a writer-illustrator: thick borders, hard shadows and one loud orange.
+- [Personal Resume Website](https://vibefather.ai/templates/personal-resume-website.md) (`personal-resume-website`): One-page resume site with a professional portrait, timeline, leveled skills and a print stylesheet for a designed A4 PDF.
+- [AI Image Generator Landing Page](https://vibefather.ai/templates/ai-image-generator-landing-page.md) (`ai-image-generator-landing-page`): A dark landing page for an AI image app, with a typing prompt hero that morphs the image beside it.
+- [Holographic Trading Card Showcase](https://vibefather.ai/templates/holographic-trading-card-showcase.md) (`holographic-trading-card-showcase`): An interactive 3D holographic foil card showcase with six optical finishes, pack opening, binder, and deck builder.
+- [Carbon Cycle Scroll Explainer](https://vibefather.ai/templates/carbon-cycle-scroll-explainer.md) (`carbon-cycle-scroll-explainer`): Illustrated scroll story of the carbon cycle with live particle flows and an emissions scenario slider.
+- [Music Streaming App with Lyrics](https://vibefather.ai/templates/music-streaming-app-with-lyrics.md) (`music-streaming-app-with-lyrics`): A complete listening room with original previews, synchronized lyrics, charts, comments, and a persistent queue.
+- [Interactive Apartment Floor Plan Tour](https://vibefather.ai/templates/interactive-apartment-floor-plan-tour.md) (`interactive-apartment-floor-plan-tour`): Move from a measured floor plan to a furnished apartment, one room at a time.
+- [Website Analytics Dashboard](https://vibefather.ai/templates/website-analytics-dashboard.md) (`website-analytics-dashboard`): Follow a publication’s traffic from the overview to the article, referral or campaign behind it.
+- [Weather Forecast App](https://vibefather.ai/templates/weather-forecast-app.md) (`weather-forecast-app`): Atmospheric weather app with live animated Canvas sky scenes, 10-day bars, AQI, wind compass, radar timeline, and 6 cities.
+- [Minimal Developer Portfolio](https://vibefather.ai/templates/minimal-developer-portfolio.md) (`minimal-developer-portfolio`): Minimal one-page developer portfolio with a portrait, a night-desk shot, projects, writing and open source — light and dark.
+- [Space Tech Startup Website](https://vibefather.ai/templates/space-tech-startup-website.md) (`space-tech-startup-website`): Deep-space startup site with an animated orbit diagram, ticking telemetry and a launch manifest rail.
+- [Focus Timer & Habit Companion App](https://vibefather.ai/templates/focus-timer-habit-companion-app.md) (`focus-timer-habit-companion-app`): Serene Pomodoro focus timer PWA with Web Audio ambient mixer, micro-habits, and reflection log.
+- [Generative Art Studio Website](https://vibefather.ai/templates/generative-art-studio-website.md) (`generative-art-studio-website`): A studio site where every background is seeded code, with a live gallery and a framed print shop.
+- [Daily Tarot Reading Page](https://vibefather.ai/templates/daily-tarot-reading-page.md) (`daily-tarot-reading-page`): Shuffle an original deck, reveal a daily reading, and save a shareable card.
+- [Kids Learning App Landing Page](https://vibefather.ai/templates/kids-learning-app-landing-page.md) (`kids-learning-app-landing-page`): A bright clay learning app page with playful lessons, age-aware paths, and a useful parent view.
+- [EV Charging Network Website](https://vibefather.ai/templates/ev-charging-network-website.md) (`ev-charging-network-website`): A dark technical EV charging site with a filterable station map, pricing and a host form.
+- [Techno Club Night Event Page](https://vibefather.ai/templates/techno-club-night-event-page.md) (`techno-club-night-event-page`): An acid club poster with real audio reaction, set times, a venue diagram, and local ticket planning.
+- [Interior Design Studio Website](https://vibefather.ai/templates/interior-design-studio-website.md) (`interior-design-studio-website`): Interior studio site with draggable before/after sliders, services, a five-step process, gallery of four rooms and a consultation form.
+- [Ceramics Shop Product Page](https://vibefather.ai/templates/ceramics-shop-product-page.md) (`ceramics-shop-product-page`): A calm single-product shop page where a glaze picker recolors a code-drawn ceramic set in real time.
+- [Drone Services Company Website](https://vibefather.ai/templates/drone-services-company-website.md) (`drone-services-company-website`): A crisp drone-services site with full-bleed aerial photography and a draggable before/after mapping slider.
+- [Interactive Science Explainer](https://vibefather.ai/templates/interactive-science-explainer.md) (`interactive-science-explainer`): A calm, science-magazine scrollytelling explainer with a live canvas wave, a phase slider and a quiz.
+- [AI Agent Startup Landing Page](https://vibefather.ai/templates/ai-agent-startup-landing-page.md) (`ai-agent-startup-landing-page`): A dark agent-platform landing page where task cards travel a live node graph and steps pin on scroll.
+- [Online Learning Platform](https://vibefather.ai/templates/online-learning-platform.md) (`online-learning-platform`): Course platform opening mid-course on a learner dashboard with animated visual lessons, captions, notes, quizzes, and certificates.
+- [Draw Battle Simulator Game](https://vibefather.ai/templates/draw-battle-simulator-game.md) (`draw-battle-simulator-game`): Sunny cartoon battle sandbox where you sketch rows of tiny soldiers on a meadow, paint terrain, and watch confetti clashes unfold.
+- [3D Exploded View Product Showcase](https://vibefather.ai/templates/3d-exploded-view-product-showcase.md) (`3d-exploded-view-product-showcase`): A scroll-driven mechanical assembly with labeled parts, cutaway controls, and reversible playback.
+- [Wedding Invitation and RSVP Website](https://vibefather.ai/templates/wedding-invitation-and-rsvp-website.md) (`wedding-invitation-and-rsvp-website`): Single-page wedding invite with a live countdown, story timeline, day schedule, guest logistics and a client-side RSVP.
+- [Team Chat App Interface](https://vibefather.ai/templates/team-chat-app-interface.md) (`team-chat-app-interface`): A polished team chat workspace with channels, threads, reactions, mentions, emoji, and dark and light themes.
+- [Product Documentation Website](https://vibefather.ai/templates/product-documentation-website.md) (`product-documentation-website`): A guides-first three-column SDK documentation site with synced code tabs, version switching, and live try-it requests.
+- [Skincare Brand Shop](https://vibefather.ai/templates/skincare-brand-shop.md) (`skincare-brand-shop`): Apothecary-clean skincare shop with a routine-builder quiz, ingredient-first product pages, bundles and a cart.
+- [Video Production Company Website](https://vibefather.ai/templates/video-production-company-website.md) (`video-production-company-website`): A cinematic studio site with a still-frame reel, filterable work, and a practical project brief.
+- [Coffee Shop Website](https://vibefather.ai/templates/coffee-shop-website.md) (`coffee-shop-website`): Warm three-page cafe site with a filterable menu, illustrated map and client-side order-ahead pickup.
+- [Crypto Wallet Landing Page](https://vibefather.ai/templates/crypto-wallet-landing-page.md) (`crypto-wallet-landing-page`): A precise self-custody wallet page with interactive device mockups and original network icons.
+- [Voxel Sandbox Building Game](https://vibefather.ai/templates/voxel-sandbox-building-game.md) (`voxel-sandbox-building-game`): An original pastel-candy Three.js voxel sandbox opening on a sunset lakeside village with 12 materials and region copy-paste.
+- [Flower Anatomy 3D Explainer](https://vibefather.ai/templates/flower-anatomy-3d-explainer.md) (`flower-anatomy-3d-explainer`): Explore a living 3D flower, reveal each part, follow pollen, and test what you learned.
+- [Swiss Design Agency Portfolio](https://vibefather.ai/templates/swiss-design-agency-portfolio.md) (`swiss-design-agency-portfolio`): Swiss-style agency portfolio on a strict 12-column grid, with morphing case-study page transitions.
+- [Animated UI Components Gallery](https://vibefather.ai/templates/animated-ui-components-gallery.md) (`animated-ui-components-gallery`): 30 original animated React & Tailwind UI components with live props sliders, Light/Dark previews, code snippets, Copy as Prompt, and ⌘K.
+- [Fashion Online Store](https://vibefather.ai/templates/fashion-online-store.md) (`fashion-online-store`): Four-page fashion storefront with filterable collections, variant product pages, a cart drawer and a mock checkout.
+- [Author Website](https://vibefather.ai/templates/author-website.md) (`author-website`): A warm literary home for novels, excerpts, events and reader letters.
+- [Car Wash and Detailing Website](https://vibefather.ai/templates/car-wash-and-detailing-website.md) (`car-wash-and-detailing-website`): A glossy dark-mode car wash site with a live membership picker, size-aware pricing and a paint-correction slider.
+- [How a Mechanical Watch Works](https://vibefather.ai/templates/how-a-mechanical-watch-works.md) (`how-a-mechanical-watch-works`): Interactive editorial explainer with 8 procedural Three.js 3D horology figures you can orbit, scrub, explode, section-cut, and wind.
+- [Custom Cake Bakery Website](https://vibefather.ai/templates/custom-cake-bakery-website.md) (`custom-cake-bakery-website`): Design a celebration cake, see the price, and prepare a pickup request in one warm, interactive bakery site.
+- [Consumer Electronics Store](https://vibefather.ai/templates/consumer-electronics-store.md) (`consumer-electronics-store`): Multi-category electronics store with mega menu, spec filters, 3-device compare, protection-plan cart, mock checkout, and tracking.
+- [Habit Tracker App Landing Page](https://vibefather.ai/templates/habit-tracker-app-landing-page.md) (`habit-tracker-app-landing-page`): A pastel app landing page with a CSS phone that changes screens as you scroll and a tappable streak demo.
+- [Online Code Playground](https://vibefather.ai/templates/online-code-playground.md) (`online-code-playground`): Dark-mode HTML, CSS, and JS sandbox with bundled Three.js, live console, URL sharing, ZIP export, and 12 seeded pens.
+- [Landscape Photographer Portfolio](https://vibefather.ai/templates/landscape-photographer-portfolio.md) (`landscape-photographer-portfolio`): Landscape photographer portfolio with full-bleed series, capture details, a print shop, workshops and a journal.
+- [Food Delivery App](https://vibefather.ai/templates/food-delivery-app.md) (`food-delivery-app`): Browse local kitchens, build a minimum-order basket, and follow a simulated courier to your door.
+- [Meal Planner & Grocery List App](https://vibefather.ai/templates/meal-planner-grocery-list-app.md) (`meal-planner-grocery-list-app`): Fresh linen responsive weekly meal planner PWA with dynamic servings scaler and aisle grocery list.
+- [Fluid Simulation Agency Website](https://vibefather.ai/templates/fluid-simulation-agency-website.md) (`fluid-simulation-agency-website`): Interactive creative studio homepage with a live WebGL fluid hero, cutout wordmark mask, and scroll-reactive electric palettes.
+- [Constellation Story Map](https://vibefather.ai/templates/constellation-story-map.md) (`constellation-story-map`): Drag through an illustrated night, trace old myths, and connect a constellation of your own.
+- [Spend a Billion Dollars Game](https://vibefather.ai/templates/spend-a-billion-dollars-game.md) (`spend-a-billion-dollars-game`): Inherit $100B from a fictional eccentric aunt, shop 60 sticker items, print a shareable receipt, and feel the scale of $1M vs $1B vs $1T.
+- [Cybersecurity SaaS Landing Page](https://vibefather.ai/templates/cybersecurity-saas-landing-page.md) (`cybersecurity-saas-landing-page`): A dark security landing page with an animated threat map, product tabs, trust controls, and a demo form.
+- [Social Media Content Calendar](https://vibefather.ai/templates/social-media-content-calendar.md) (`social-media-content-calendar`): Plan four weeks of posts, try four formats, and move a draft from its first idea to the calendar.
+- [Virtual Pet Companion](https://vibefather.ai/templates/virtual-pet-companion.md) (`virtual-pet-companion`): Care for an original pixel pet, earn coins in mini-games, and unlock outfits saved on this device.
+- [Conference Talk Slide Deck](https://vibefather.ai/templates/conference-talk-slide-deck.md) (`conference-talk-slide-deck`): Stage-black slide website with keyboard navigation, code slides with hand-rolled highlighting, an overview grid and a print handout.
+- [Startup Pitch Deck Website](https://vibefather.ai/templates/startup-pitch-deck-website.md) (`startup-pitch-deck-website`): A 12-slide investor deck as a website: keyboard and swipe slides, live charts, presenter notes, PDF print.
+- [Academic Researcher Website](https://vibefather.ai/templates/academic-researcher-website.md) (`academic-researcher-website`): Professor's homepage with filterable publications, copy-BibTeX, teaching, talks, a printable CV and the lab.
+- [Service Status Page](https://vibefather.ai/templates/service-status-page.md) (`service-status-page`): A calm service status page with 90-day uptime bars, incident timelines, and local update subscriptions.
+- [Music Audio Visualizer](https://vibefather.ai/templates/music-audio-visualizer.md) (`music-audio-visualizer`): Reactive Three.js 3D audio visualizer with built-in Web Audio synth track, mic input, 5 beat-reactive scenes, band mixer, and PNG capture.
+- [How the Internet Works Explainer](https://vibefather.ai/templates/how-the-internet-works-explainer.md) (`how-the-internet-works-explainer`): Follow one web request from laptop to server and back in seven scroll scenes, each with a hands-on control.
+- [Used Car Dealership Website](https://vibefather.ai/templates/used-car-dealership-website.md) (`used-car-dealership-website`): A modern graphite-and-yellow dealership site with real inventory filters, a payment calculator and three-car compare.
+- [Landscaping and Lawn Care Website](https://vibefather.ai/templates/landscaping-and-lawn-care-website.md) (`landscaping-and-lawn-care-website`): A lush garden-company site with a lawn plan builder that prices a real year of care.
+- [Arcade Game Studio Landing Page](https://vibefather.ai/templates/arcade-game-studio-landing-page.md) (`arcade-game-studio-landing-page`): Pixel-art arcade landing page for a game studio, with a playable runner in the hero and a local high-score board.
+- [Wedding Photographer Portfolio](https://vibefather.ai/templates/wedding-photographer-portfolio.md) (`wedding-photographer-portfolio`): Cinematic four-page photographer portfolio with story galleries, a couple-in-silhouette frame, a lightbox, packages and inquiry.
+- [Email Inbox App Interface](https://vibefather.ai/templates/email-inbox-app-interface.md) (`email-inbox-app-interface`): Three-pane email client for a fictional mail service, with a seeded mailbox, split inbox, composer and shortcuts.
+- [Illustrator Portfolio Website](https://vibefather.ai/templates/illustrator-portfolio-website.md) (`illustrator-portfolio-website`): Illustrator portfolio with a filterable gouache gallery, process pages, a print shop and a commission form.
+- [Code Hosting Platform App](https://vibefather.ai/templates/code-hosting-platform-app.md) (`code-hosting-platform-app`): A complete developer code-hosting workspace with file browser, split diffs, issues, releases, and insights.
+- [Q&A Community Website](https://vibefather.ai/templates/q-a-community-website.md) (`q-a-community-website`): A readable knowledge community with thoughtful answers, useful voting, topic following, and a working editor.
+- [Koi Pond Web Toy](https://vibefather.ai/templates/koi-pond-web-toy.md) (`koi-pond-web-toy`): A code-drawn koi pond with four seasons, night mode, touch ripples and a 25-minute focus timer.
+- [Open Source Project Homepage](https://vibefather.ai/templates/open-source-project-homepage.md) (`open-source-project-homepage`): Homepage for an open-source library: copyable install command, tabbed code example, feature grid, contributors and sponsor tiers.
+- [Roguelike Deckbuilder Card Game](https://vibefather.ai/templates/roguelike-deckbuilder-card-game.md) (`roguelike-deckbuilder-card-game`): Nautical roguelike deckbuilder where a lighthouse keeper climbs storm-wrecked floating islands with 60 cards and 20 relics.
+- [Single Property Listing Page](https://vibefather.ai/templates/single-property-listing-page.md) (`single-property-listing-page`): A photo-led listing with room hotspots, a mortgage estimator, and open-house RSVP.
+- [Jelly Squish Physics Toy](https://vibefather.ai/templates/jelly-squish-physics-toy.md) (`jelly-squish-physics-toy`): Poke, pull, and drop a glossy jelly with springy physics and a soft little squelch.
+- [Fireworks Show Maker](https://vibefather.ai/templates/fireworks-show-maker.md) (`fireworks-show-maker`): Compose, preview, and share a luminous fireworks show above an original city skyline.
+- [Spinning Hexagon Physics Toy](https://vibefather.ai/templates/spinning-hexagon-physics-toy.md) (`spinning-hexagon-physics-toy`): A neon-pop physics playground with twenty candy-colored balls, moving walls and hands-on controls.
+- [City Tourism Guide Website](https://vibefather.ai/templates/city-tourism-guide-website.md) (`city-tourism-guide-website`): A sun-bright city guide with color-block categories, day itineraries, and a browser-saved trip shortlist.
+- [Ink Wash Mountain Adventure](https://vibefather.ai/templates/ink-wash-mountain-adventure.md) (`ink-wash-mountain-adventure`): Run a painted mountain pass, outwit three guardians, and master a precise dodge-and-combo trial.
+- [Property Management Company Website](https://vibefather.ai/templates/property-management-company-website.md) (`property-management-company-website`): A two-path property management site: owners get a transparent fee table and income estimator, tenants get listings and a maintenance list.
+- [Movie Promo Website](https://vibefather.ai/templates/movie-promo-website.md) (`movie-promo-website`): Cinematic promo site for a near-future night-train mystery with animated trailer hero, lightbox gallery, Web Audio score, and press kit.
+- [Help Center Knowledge Base](https://vibefather.ai/templates/help-center-knowledge-base.md) (`help-center-knowledge-base`): Calm help center with instant search, six category cards, article pages with TOC rails, helpfulness voting and a contact form.
+- [Trending Topics Microblog](https://vibefather.ai/templates/trending-topics-microblog.md) (`trending-topics-microblog`): A warm, interactive microblog with live trend rankings, rich post cards, and a working local composer.
+- [Webinar Registration Page](https://vibefather.ai/templates/webinar-registration-page.md) (`webinar-registration-page`): Broadcast-navy webinar page with a live countdown, speaker cards, rundown agenda, timezone-aware registration and calendar files.
+- [Sorting Algorithms Visualizer](https://vibefather.ai/templates/sorting-algorithms-visualizer.md) (`sorting-algorithms-visualizer`): Step through five sorting algorithms on a live bar stage, then race any two on the same array.
+- [Yacht Charter Website](https://vibefather.ai/templates/yacht-charter-website.md) (`yacht-charter-website`): A crisp navy-and-brass yacht charter site with fleet filters, SVG deck plans and route maps.
+- [Home Services Quote Landing Page](https://vibefather.ai/templates/home-services-quote-landing-page.md) (`home-services-quote-landing-page`): Single-page plumbing and heating lead site with a live quote estimator, ZIP checker and trust guarantees.
+- [Interactive Product Tour Page](https://vibefather.ai/templates/interactive-product-tour-page.md) (`interactive-product-tour-page`): A guided SaaS tour with chapter tabs, interactive hotspots, autoplay, and a polished code-drawn app.
+- [Management Consulting Firm Website](https://vibefather.ai/templates/management-consulting-firm-website.md) (`management-consulting-firm-website`): Single-page consulting firm site with practice areas, an insights grid, anonymized sample cases, partner portraits and contact.
+- [Spreadsheet Web App](https://vibefather.ai/templates/spreadsheet-web-app.md) (`spreadsheet-web-app`): Edit bakery sales, trace ingredient costs and chart a selected range in a working three-sheet workbook.
+- [Music Theory Interactive Lesson](https://vibefather.ai/templates/music-theory-interactive-lesson.md) (`music-theory-interactive-lesson`): Press a key, hear the interval, watch the theory light up: a playable lesson on one long page.
+- [Dark Developer Tool Launch Page](https://vibefather.ai/templates/dark-developer-tool-launch-page.md) (`dark-developer-tool-launch-page`): Dark CLI launch page with a typing terminal, streaming diff comments, a bar race and a ? shortcut overlay.
+- [Personal Expense Tracker App](https://vibefather.ai/templates/personal-expense-tracker-app.md) (`personal-expense-tracker-app`): A true responsive mobile-first personal expense tracker PWA with keypad bottom sheet, SVG spending charts, budgets, and CSV export.
+- [Esports Team Website](https://vibefather.ai/templates/esports-team-website.md) (`esports-team-website`): A dark esports team site with player stats, match tracking, merch, sponsors, and news.
+- [Short Video Feed App](https://vibefather.ai/templates/short-video-feed-app.md) (`short-video-feed-app`): A cinematic vertical feed with snap navigation, motion stories and tactile social controls.
+- [Tea Shop Website](https://vibefather.ai/templates/tea-shop-website.md) (`tea-shop-website`): Calm tea shop with flavor notes, brewing guides, a working steep timer and sampler sets.
+- [Telehealth App Landing Page](https://vibefather.ai/templates/telehealth-app-landing-page.md) (`telehealth-app-landing-page`): A calm telehealth page with interactive booking, video visits, clear pricing, and privacy-first details.
+- [Podcast Episode Companion Page](https://vibefather.ai/templates/podcast-episode-companion-page.md) (`podcast-episode-companion-page`): An illustrated, chapter-by-chapter companion for a long podcast episode, with charts and pulled-out lessons.
+- [Summer Camp Website](https://vibefather.ai/templates/summer-camp-website.md) (`summer-camp-website`): Paper-cut lake-camp charm: age-group programs, a week-at-camp schedule, and sign-ups saved in the browser.
+- [Team Wiki Workspace App](https://vibefather.ai/templates/team-wiki-workspace-app.md) (`team-wiki-workspace-app`): A block-based team wiki with slash commands, nested pages, table/board/calendar database views, and Markdown export.
+- [3D Neon Breakout Arcade](https://vibefather.ai/templates/3d-neon-breakout-arcade.md) (`3d-neon-breakout-arcade`): Five neon rounds on a glass court, with shatter, sparks, and three pickups.
+- [Furniture Store Catalog](https://vibefather.ai/templates/furniture-store-catalog.md) (`furniture-store-catalog`): Warm showroom furniture catalogue with room navigation, materials filter, SVG dimension diagrams and a bag drawer.
+- [Campground and RV Park Website](https://vibefather.ai/templates/campground-and-rv-park-website.md) (`campground-and-rv-park-website`): A campground site with an interactive map, date availability, trails, and reservation requests.
+- [Visual AI Agent Workflow Builder](https://vibefather.ai/templates/visual-ai-agent-workflow-builder.md) (`visual-ai-agent-workflow-builder`): Draggable node-graph AI workflow canvas with curved SVG connectors, live node inspector, animated execution trace and JSON export.
+- [Open World City Driving Game](https://vibefather.ai/templates/open-world-city-driving-game.md) (`open-world-city-driving-game`): Walk a dusk grid, take a pool car, and finish a porch run or a lap as night falls.
+- [Pathfinding Algorithms Visualizer](https://vibefather.ai/templates/pathfinding-algorithms-visualizer.md) (`pathfinding-algorithms-visualizer`): Interactive grid, hex, maze, and city-road pathfinding lab comparing BFS, Dijkstra, Greedy Best-First, and A* with live pseudocode.
+- [Musician Website](https://vibefather.ai/templates/musician-website.md) (`musician-website`): Musician site with a custom audio player, tour dates, merch, press kit and mailing list — dark, stage-lit, fully client-side.
+- [New Home Development Website](https://vibefather.ai/templates/new-home-development-website.md) (`new-home-development-website`): 48-townhome community sales site with interactive lot plan, 2D floor plans, and a walkable Three.js 3D model home with live upgrade pricing.
+- [Racing Driver Personal Website](https://vibefather.ai/templates/racing-driver-personal-website.md) (`racing-driver-personal-website`): Interactive racing driver site with a draggable 3D helmet morphing across 3 season liveries, globe calendar, and live lap telemetry.
+- [API Reference Docs Site](https://vibefather.ai/templates/api-reference-docs-site.md) (`api-reference-docs-site`): Three-column API reference with instant search, parameter tables, tabbed code samples with copy buttons and response examples.
+- [UX Designer Case Study Portfolio](https://vibefather.ai/templates/ux-designer-case-study-portfolio.md) (`ux-designer-case-study-portfolio`): A process-led UX portfolio with long-form case studies, code-drawn artifacts, and clear project outcomes.
+- [Hospital Website](https://vibefather.ai/templates/hospital-website.md) (`hospital-website`): Calm, high-contrast regional hospital portal with sample ER wait times, doctor directory, appointments, and patient portal preview.
+- [How the Human Heart Works](https://vibefather.ai/templates/how-the-human-heart-works.md) (`how-the-human-heart-works`): A beating SVG heart with a BPM slider, scroll steps along the blood path and a live ECG trace.
+- [Golf Club Website](https://vibefather.ai/templates/golf-club-website.md) (`golf-club-website`): An elegant deep-green golf club site with SVG hole cards, a tee-time grid and membership tiers.
+- [Theater Show Ticketing Website](https://vibefather.ai/templates/theater-show-ticketing-website.md) (`theater-show-ticketing-website`): Take a seat at an original musical, from the first glimpse of the stage to a scannable ticket.
+- [Solar Installer Website](https://vibefather.ai/templates/solar-installer-website.md) (`solar-installer-website`): Solar installer site with a live savings calculator, financing options, project gallery and a free assessment form.
+- [Risograph Indie Magazine Website](https://vibefather.ai/templates/risograph-indie-magazine-website.md) (`risograph-indie-magazine-website`): A fluorescent print magazine with overprinted cover art, full stories, and a local print subscription demo.
+- [Apartment Leasing Website](https://vibefather.ai/templates/apartment-leasing-website.md) (`apartment-leasing-website`): A warm leasing site with live floor-plan filters, clear availability, and simple tour scheduling.
+- [Annual Report Data Story](https://vibefather.ai/templates/annual-report-data-story.md) (`annual-report-data-story`): A scrolling annual report with count-up numbers, charts that draw themselves and a dot-grid office map.
+- [Quirky Gadget Product Launch Page](https://vibefather.ai/templates/quirky-gadget-product-launch-page.md) (`quirky-gadget-product-launch-page`): A bold Memphis product launch with a draggable 3D gadget, tactile demos, and a local preorder.
+- [Ski Resort Website](https://vibefather.ai/templates/ski-resort-website.md) (`ski-resort-website`): Ski resort site with sample conditions, an interactive trail map, lift tickets, lessons and lodging.
+- [Car Rental Booking Website](https://vibefather.ai/templates/car-rental-booking-website.md) (`car-rental-booking-website`): A polished rental flow with live vehicle filtering, flexible protection options, and transparent pricing.
+- [Cozy Isometric Farm Game](https://vibefather.ai/templates/cozy-isometric-farm-game.md) (`cozy-isometric-farm-game`): Grow a tiny garden through gentle days, with every crop and coin saved in your browser.
+- [Meditation App Landing Page](https://vibefather.ai/templates/meditation-app-landing-page.md) (`meditation-app-landing-page`): A serene meditation app page with drifting gradient skies and a try-it 4-7-8 breathing circle.
+- [Coastal Real Estate Agency Website](https://vibefather.ai/templates/coastal-real-estate-agency-website.md) (`coastal-real-estate-agency-website`): A coastal estate agency site with filterable listings, SVG floor plans and a live mortgage calculator.
+- [Typing Speed Race Game](https://vibefather.ai/templates/typing-speed-race-game.md) (`typing-speed-race-game`): Race a ghost car with every keystroke, track live WPM, and beat your personal best.
+- [Live Shopping Stream Page](https://vibefather.ai/templates/live-shopping-stream-page.md) (`live-shopping-stream-page`): A cinematic live-shopping simulation with timed products, audience chat, coupons and a working cart.
+- [Cinematographer Portfolio Website](https://vibefather.ai/templates/cinematographer-portfolio-website.md) (`cinematographer-portfolio-website`): Director of photography portfolio with graded stills, a credits list, lighting breakdowns and a reel.
+- [Interactive Synth Web Toy](https://vibefather.ai/templates/interactive-synth-web-toy.md) (`interactive-synth-web-toy`): A playable neon browser synth with a 16-step sequencer, live scope and patterns that share as a link.
+- [Quarterly Business Review Deck](https://vibefather.ai/templates/quarterly-business-review-deck.md) (`quarterly-business-review-deck`): A 12-slide executive SaaS QBR presentation deck with SVG revenue waterfall, filterable OKRs, and print CSS.
+- [Animal Shelter Adoption Website](https://vibefather.ai/templates/animal-shelter-adoption-website.md) (`animal-shelter-adoption-website`): Two-page shelter site with a filterable adoptable-pets grid, pet stories, an adoption application and donate/volunteer sections.
+- [Resume Builder Web App](https://vibefather.ai/templates/resume-builder-web-app.md) (`resume-builder-web-app`): Edit your experience beside the printed page, check its reading order, and save a copy to take with you.
+- [Digital Download Shop](https://vibefather.ai/templates/digital-download-shop.md) (`digital-download-shop`): Original digital goods with clear licenses, tactile previews, and an instant-download experience.
+- [Family Medical Clinic Website](https://vibefather.ai/templates/family-medical-clinic-website.md) (`family-medical-clinic-website`): A warm, calm family clinic site with a filterable provider directory and same-day appointment requests.
+- [Jet Engine Interactive Explainer](https://vibefather.ai/templates/jet-engine-interactive-explainer.md) (`jet-engine-interactive-explainer`): A scroll-driven 3D turbofan with cutaways, relative rotor speeds, live airflow, and a working throttle.
+- [Fintech App Landing Page](https://vibefather.ai/templates/fintech-app-landing-page.md) (`fintech-app-landing-page`): Midnight-mint fintech landing page with a CSS phone mockup running an animated screen loop, SVG cards and savings rings.
+- [Flashcard Language Learning App](https://vibefather.ai/templates/flashcard-language-learning-app.md) (`flashcard-language-learning-app`): Spaced-repetition flashcard PWA with 3D flip cards, pronunciation, quiz mode, and streak stats.
+- [Coming Soon Page](https://vibefather.ai/templates/coming-soon-page.md) (`coming-soon-page`): Single-screen coming-soon page with a drifting CSS aurora, live countdown, honest email capture and a three-feature teaser.
+- [Creator Media Kit Page](https://vibefather.ai/templates/creator-media-kit-page.md) (`creator-media-kit-page`): An editorial media kit with animated audience stats, partnership cases, rates, and a sponsor inquiry flow.
+- [Travel Itinerary & Packing App](https://vibefather.ai/templates/travel-itinerary-packing-app.md) (`travel-itinerary-packing-app`): Sunlit 5-day coastal trip companion PWA with timeline stops, FX budget converter, and packing list.
+- [Language School Website](https://vibefather.ai/templates/language-school-website.md) (`language-school-website`): A warm school website with course filters, a placement quiz, clear tuition, and easy enrollment.
+- [Digital Marketing Agency Website](https://vibefather.ai/templates/digital-marketing-agency-website.md) (`digital-marketing-agency-website`): Bold single-page marketing agency with studio photography, sample-data case studies, services, process, team and a proposal form.
+- [How Large Language Models Work](https://vibefather.ai/templates/how-large-language-models-work.md) (`how-large-language-models-work`): A scrolling explainer that shows, step by step, how a language model chooses the next word.
+- [Link in Bio Page](https://vibefather.ai/templates/link-in-bio-page.md) (`link-in-bio-page`): Mobile-first link-in-bio page with the creator's portrait, big tap targets, a video card, product minis and a local email capture.
+- [Restaurant QR Menu Page](https://vibefather.ai/templates/restaurant-qr-menu-page.md) (`restaurant-qr-menu-page`): A warm mobile-first QR menu with allergen filters, a server tally and call-waiter.
+- [Crowdfunding Campaign Page](https://vibefather.ai/templates/crowdfunding-campaign-page.md) (`crowdfunding-campaign-page`): A warm board-game crowdfunding page with sample progress, tiers, stretch-goal unlocks and FAQ.
+- [Island Postal Route Game](https://vibefather.ai/templates/island-postal-route-game.md) (`island-postal-route-game`): Walk a tiny autumn island, earn three elemental stamps, and open the hilltop temple gate.
+- [Financial Advisor Website](https://vibefather.ai/templates/financial-advisor-website.md) (`financial-advisor-website`): Independent advisor site with a sample retirement calculator, plain-words fee table, credentials and intro-call booking.
+- [Product Launch Keynote Slides](https://vibefather.ai/templates/product-launch-keynote-slides.md) (`product-launch-keynote-slides`): A 14-slide launch keynote on true black, where the product and key numbers glide from slide to slide.
+- [Auto Repair Shop Website](https://vibefather.ai/templates/auto-repair-shop-website.md) (`auto-repair-shop-website`): Two-page auto repair site with price-ranged services, a booking form that captures the vehicle, warranties and a what's-that-noise FAQ.
+- [Architecture Firm Portfolio](https://vibefather.ai/templates/architecture-firm-portfolio.md) (`architecture-firm-portfolio`): Architecture practice site with studio photographs, a filterable project index, project pages with drawn SVG plans, awards and contact.
+- [University Admissions Website](https://vibefather.ai/templates/university-admissions-website.md) (`university-admissions-website`): A confident admissions site with a program finder, cost estimator, and visit-day sign-up.
+- [Hackathon Event Page](https://vibefather.ai/templates/hackathon-event-page.md) (`hackathon-event-page`): Overnight-energy hackathon page with a live countdown, prize tracks, a 36-hour schedule, judges, sponsor tiles and registration.
+- [Sea Salt Brand Website](https://vibefather.ai/templates/sea-salt-brand-website.md) (`sea-salt-brand-website`): A tidal water surface opens a tactile salt shop, harvest story and marsh visit.
+- [Web Design Studio Website](https://vibefather.ai/templates/web-design-studio-website.md) (`web-design-studio-website`): Studio site with a fanning browser-window hero, before / after case studies, fixed-price packages and a project calculator.
+- [Paper Lantern Festival Page](https://vibefather.ai/templates/paper-lantern-festival-page.md) (`paper-lantern-festival-page`): Write a private wish, fold a glowing paper lantern, and release it above an illustrated midnight river.
+- [Escape Room Website](https://vibefather.ai/templates/escape-room-website.md) (`escape-room-website`): Cinematic escape room site with room cards, slot booking and team packages — all client-side.
+- [Ocean Depth Scroll Explainer](https://vibefather.ai/templates/ocean-depth-scroll-explainer.md) (`ocean-depth-scroll-explainer`): A scroll-driven dive from the sunlit surface to the abyss, with a live depth gauge and glowing creatures.
+- [Tattoo Studio Website](https://vibefather.ai/templates/tattoo-studio-website.md) (`tattoo-studio-website`): A dark editorial studio site with artist portfolios, SVG flash, consultations, and aftercare.
+- [Smart Home Product Landing Page](https://vibefather.ai/templates/smart-home-product-landing-page.md) (`smart-home-product-landing-page`): A warm, code-drawn smart home landing page with a clickable cutaway house showing devices and automations.
+- [Light Beam Lens Puzzle Game](https://vibefather.ai/templates/light-beam-lens-puzzle-game.md) (`light-beam-lens-puzzle-game`): A calm 3D optics puzzle with twelve handcrafted levels, glowing crystals, and thoughtful controls.
+- [Eyewear Store Website](https://vibefather.ai/templates/eyewear-store-website.md) (`eyewear-store-website`): Clean eyewear shop with live filters, a frame-finder quiz, swatches and local exam booking.
+- [Daily Word Puzzle Game](https://vibefather.ai/templates/daily-word-puzzle-game.md) (`daily-word-puzzle-game`): Warm-arcade five-letter word game with tile flips, a mirroring on-screen keyboard, streak stats and a copyable results row.
+- [Rocket Launch Countdown Page](https://vibefather.ai/templates/rocket-launch-countdown-page.md) (`rocket-launch-countdown-page`): Night-pad countdown with a drag-to-orbit rocket and a replayable ascent.
+- [Movie Rating Community](https://vibefather.ai/templates/movie-rating-community.md) (`movie-rating-community`): Rate original films, trade thoughtful reviews, and turn your watch history into a taste profile.
+- [Smart Home Control App](https://vibefather.ai/templates/smart-home-control-app.md) (`smart-home-control-app`): Dark frosted connected-home PWA with live lighting sliders, circular thermostat dial, and scenes.
+- [Construction Company Website](https://vibefather.ai/templates/construction-company-website.md) (`construction-company-website`): Single-page construction site with a categorized project gallery, safety credentials, a five-step process and a quote form.
+- [AI Music Generator Landing Page](https://vibefather.ai/templates/ai-music-generator-landing-page.md) (`ai-music-generator-landing-page`): Holographic music software with original bundled audio, a real spectrum, and an honest local demo workflow.
+- [Jewelry Online Store](https://vibefather.ai/templates/jewelry-online-store.md) (`jewelry-online-store`): An editorial jewelry shop with filters, personalization, gift wrapping and a complete client-side checkout.
+- [Family Winery and Vineyard Website](https://vibefather.ai/templates/family-winery-and-vineyard-website.md) (`family-winery-and-vineyard-website`): Three-page winery site with vineyard photos, a client-side wine shop, tasting bookings and an SVG estate map.
+- [Motion Designer Portfolio](https://vibefather.ai/templates/motion-designer-portfolio.md) (`motion-designer-portfolio`): Motion design portfolio with a code-drawn showreel, looping project thumbnails and frame-by-frame case pages.
+- [Event Venue Website](https://vibefather.ai/templates/event-venue-website.md) (`event-venue-website`): Single-page venue site with capacity tables, an interactive seating floor plan, gallery, packages and an availability enquiry.
+- [Geometric Art School Website](https://vibefather.ai/templates/geometric-art-school-website.md) (`geometric-art-school-website`): A primary-color art school with original art, course filters, open-day planning, and local applications.
+- [News Magazine Homepage](https://vibefather.ai/templates/news-magazine-homepage.md) (`news-magazine-homepage`): Broadsheet front page with a serif masthead, dense story grid, section fronts, readable article pages and a newsletter box.
+- [Lifestyle Notes Community](https://vibefather.ai/templates/lifestyle-notes-community.md) (`lifestyle-notes-community`): A warm, image-led community with masonry notes, tactile carousels, and local social interactions.
+- [Danmaku Video Platform](https://vibefather.ai/templates/danmaku-video-platform.md) (`danmaku-video-platform`): A dark, interactive video community with timed comments, a live density map, and a code-drawn player.
+- [Food Delivery Mobile App](https://vibefather.ai/templates/food-delivery-mobile-app.md) (`food-delivery-mobile-app`): A responsive mobile-first food delivery PWA with dish photos, customization sheet, promo cart, and live map tracker.
+- [Cleaning Service Booking Page](https://vibefather.ai/templates/cleaning-service-booking-page.md) (`cleaning-service-booking-page`): Home cleaning booking page with a live price calculator (rooms, frequency, add-ons), checklist, date picker and client-side booking.
+- [Compound Interest Interactive Explainer](https://vibefather.ai/templates/compound-interest-interactive-explainer.md) (`compound-interest-interactive-explainer`): A calm, scroll-driven explainer where three sliders redraw a live chart of deposits versus compound interest.
+- [Personality Quiz Funnel Page](https://vibefather.ai/templates/personality-quiz-funnel-page.md) (`personality-quiz-funnel-page`): An editorial eight-question quiz with personal results and an email-gated report finale.
+- [Local Secondhand Marketplace App](https://vibefather.ai/templates/local-secondhand-marketplace-app.md) (`local-secondhand-marketplace-app`): Mobile-first neighborhood secondhand goods PWA with clean item photography, offer chat, listing flow, and saved favorites.
+- [Pet Food Subscription Page](https://vibefather.ai/templates/pet-food-subscription-page.md) (`pet-food-subscription-page`): Friendly pet food page with a plan-building quiz, live portions and prices, all client-side.
+- [Anime Character Run Cycle Showcase](https://vibefather.ai/templates/anime-character-run-cycle-showcase.md) (`anime-character-run-cycle-showcase`): A toon-shaded runner loops one stride on a stage you can pause, scrub and orbit.
+- [Product Roadmap Presentation Deck](https://vibefather.ai/templates/product-roadmap-presentation-deck.md) (`product-roadmap-presentation-deck`): A dark 12-slide product strategy and multi-quarter roadmap presentation with filterable Now/Next/Later board and live UI mockups.
+- [Pest Control Service Website](https://vibefather.ai/templates/pest-control-service-website.md) (`pest-control-service-website`): A calm, reassuring pest control site with an identifier quiz that tells you what you're dealing with.
+- [Music Lessons School Website](https://vibefather.ai/templates/music-lessons-school-website.md) (`music-lessons-school-website`): A warm plum-and-brass music school site with a lesson finder that matches teachers, and a practice tracker that sticks.
+- [AI Meal Calorie Scanner App](https://vibefather.ai/templates/ai-meal-calorie-scanner-app.md) (`ai-meal-calorie-scanner-app`): Mobile-first AI meal scanner & macro tracking PWA with animated ingredient callouts, macro rings, water counter and 7-day trends.
+- [Neon Hovercar City Runner](https://vibefather.ai/templates/neon-hovercar-city-runner.md) (`neon-hovercar-city-runner`): Pilot a hovercar up a wet neon canyon, thread surge arches, and reach the berth.
+- [Painter Portfolio and Print Shop](https://vibefather.ai/templates/painter-portfolio-and-print-shop.md) (`painter-portfolio-and-print-shop`): A tactile artist portfolio with series galleries, artwork pages, and an interactive archival print shop.
+- [Running Shoe Product Launch Page](https://vibefather.ai/templates/running-shoe-product-launch-page.md) (`running-shoe-product-launch-page`): An electric blue and volt shoe launch with original 3D rotation, product photography, and honest demo tools.
+- [Bridal Boutique Website](https://vibefather.ai/templates/bridal-boutique-website.md) (`bridal-boutique-website`): An editorial blush-and-wine bridal boutique with a style quiz, filterable gown collection and party-size appointments.
+- [Editorial Law Firm Website](https://vibefather.ai/templates/editorial-law-firm-website.md) (`editorial-law-firm-website`): Editorial two-page law firm site: big serif type, case results in figures and a multi-step intake form.
+- [Falling Sand Physics Toy](https://vibefather.ai/templates/falling-sand-physics-toy.md) (`falling-sand-physics-toy`): Paint with 16 interacting elements at 60fps: lava, water, fire, plants, acid, ice, cloners, thermal heatmap view, and shareable scenes.
+- [Online Grocery Delivery Store](https://vibefather.ai/templates/online-grocery-delivery-store.md) (`online-grocery-delivery-store`): Grocery delivery shop with quantity steppers, delivery slots, recipes that fill the basket and reordering.
+- [Safari Lodge Website](https://vibefather.ai/templates/safari-lodge-website.md) (`safari-lodge-website`): A golden-hour safari lodge site with suites gallery, day timeline and seasonal rates.
+- [Community Bank Website](https://vibefather.ai/templates/community-bank-website.md) (`community-bank-website`): A quiet-authority community bank site with a loan calculator and a CD ladder builder that does the math on screen.
+- [Parametric Lamp Designer](https://vibefather.ai/templates/parametric-lamp-designer.md) (`parametric-lamp-designer`): Shape a glowing lattice lamp with live 3D controls, curated presets, and a downloadable spec sheet.
+- [Sticker Shop Website](https://vibefather.ai/templates/sticker-shop-website.md) (`sticker-shop-website`): A cherry-and-lemon sticker shop with original art, product photos, a six-slot pack builder, and local cart.
+- [Logistics and Freight Website](https://vibefather.ai/templates/logistics-and-freight-website.md) (`logistics-and-freight-website`): Bold navy-and-sand freight site with an animated route map, local tracking widget and instant quote form.
+- [Night Market Food Festival](https://vibefather.ai/templates/night-market-food-festival.md) (`night-market-food-festival`): Neon night-market page with a filterable vendor map, two-stage schedule, and token ticket tiers.
+- [Industrial Designer Portfolio](https://vibefather.ai/templates/industrial-designer-portfolio.md) (`industrial-designer-portfolio`): Industrial design portfolio with process pages, CMF boards, a code-built 3D turntable and a downloadable CV.
+- [Online Course Sales Page](https://vibefather.ai/templates/online-course-sales-page.md) (`online-course-sales-page`): Long-form course sales page with the instructor's portrait, curriculum accordion, sample results, payment plans and a plain guarantee.
+- [Birthday Party Invitation Page](https://vibefather.ai/templates/birthday-party-invitation-page.md) (`birthday-party-invitation-page`): A joyful birthday invitation with confetti, a live countdown, gift ideas, and a browser-only RSVP.
+- [Editorial Restaurant Website](https://vibefather.ai/templates/editorial-restaurant-website.md) (`editorial-restaurant-website`): Editorial three-page restaurant site with big serif type, parallax strips, a priced menu and a drawn map.
+- [Pet Grooming and Boarding Website](https://vibefather.ai/templates/pet-grooming-and-boarding-website.md) (`pet-grooming-and-boarding-website`): A cheerful grooming and boarding site with a size-and-coat price picker and a stay calculator that does the math.
+- [Workout & Gym Logger App](https://vibefather.ai/templates/workout-gym-logger-app.md) (`workout-gym-logger-app`): A dark responsive mobile-first gym workout logger PWA with set tracking, rest countdown timer, PR toasts, and SVG form guides.
+- [Interactive 3D Stream Diorama](https://vibefather.ai/templates/interactive-3d-stream-diorama.md) (`interactive-3d-stream-diorama`): Orbit a living stream, shape its ripples, and shift the light from day to night.
+- [Spa and Massage Website](https://vibefather.ai/templates/spa-and-massage-website.md) (`spa-and-massage-website`): A serene two-page spa site with treatments, therapist profiles, gift cards and four-step booking.
+- [Pizza Ordering Website](https://vibefather.ai/templates/pizza-ordering-website.md) (`pizza-ordering-website`): A warm pizzeria menu with a live pizza builder, cart, time slots, and a complete demo order flow.
+- [Neon Snake 3D Game](https://vibefather.ai/templates/neon-snake-3d-game.md) (`neon-snake-3d-game`): Steer a glowing snake on a dark grid, and take beads that pulse with a short beat.
+- [Design System Guidelines Deck](https://vibefather.ai/templates/design-system-guidelines-deck.md) (`design-system-guidelines-deck`): Swiss 12-slide design system deck with click-to-copy color tokens, live type scale, and motion curves.
+- [Terminal-Style Docs Site](https://vibefather.ai/templates/terminal-style-docs-site.md) (`terminal-style-docs-site`): A dark, monospace docs site for a command-line tool, with an amber accent, copyable commands and / search.
+- [Team Onboarding Handbook Deck](https://vibefather.ai/templates/team-onboarding-handbook-deck.md) (`team-onboarding-handbook-deck`): Warm 11-slide remote onboarding deck with org directory, 30/60/90 roadmap, and persistent checklist.
+- [Company Careers Page](https://vibefather.ai/templates/company-careers-page.md) (`company-careers-page`): Careers site with mission and culture, team stories, filterable open roles and a structured application form.
+- [Nonprofit Donation Page](https://vibefather.ai/templates/nonprofit-donation-page.md) (`nonprofit-donation-page`): An editorial fundraising page with a live donation meter, an impact slider and a validated volunteer form.
+- [Browser Extension Landing Page](https://vibefather.ai/templates/browser-extension-landing-page.md) (`browser-extension-landing-page`): Workshop-dark extension page with an animated code-drawn browser mockup, feature trio, privacy manifesto and drawn install buttons.
+- [Private K-12 School Website](https://vibefather.ai/templates/private-k-12-school-website.md) (`private-k-12-school-website`): A bright red-and-navy school site with day-in-the-life timelines per division and a tuition-and-aid estimator that shows its math.
+- [Brand Guidelines Website](https://vibefather.ai/templates/brand-guidelines-website.md) (`brand-guidelines-website`): Living brand book with copyable colours, live type specimens, playable easing and real downloads.
+- [Surf School Website](https://vibefather.ai/templates/surf-school-website.md) (`surf-school-website`): A sun-bleached surf school site with a drawn forecast strip, lesson levels, camps and coaches.
+- [Customer Onboarding Checklist Portal](https://vibefather.ai/templates/customer-onboarding-checklist-portal.md) (`customer-onboarding-checklist-portal`): B2B customer onboarding & mutual action portal with phased checklist, CSM mode, and resource vault.
+- [Accounting Firm Website](https://vibefather.ai/templates/accounting-firm-website.md) (`accounting-firm-website`): Two-page accounting firm site with team portraits, a tax-deadline ledger, a fee estimator and consultation booking.
+- [Podcast & Audio Player App](https://vibefather.ai/templates/podcast-audio-player-app.md) (`podcast-audio-player-app`): Midnight plum responsive podcast PWA with Web Audio playback, chapters, and drag queue.
+- [Dance Studio Website](https://vibefather.ai/templates/dance-studio-website.md) (`dance-studio-website`): Dance studio site with class filters, instructor profiles, a recital countdown and free-trial booking.
+- [Hair Salon and Barbershop Website](https://vibefather.ai/templates/hair-salon-and-barbershop-website.md) (`hair-salon-and-barbershop-website`): Two-page salon site with stylist portraits, services with prices, a four-step booking flow stored in the browser.
+- [Flash Sale Landing Page](https://vibefather.ai/templates/flash-sale-landing-page.md) (`flash-sale-landing-page`): Evergreen homeware sale page with a countdown, tiered discounts, deal cards, a bundle builder and a gift guide.
+- [Lo-fi Room Ambience Mixer](https://vibefather.ai/templates/lo-fi-room-ambience-mixer.md) (`lo-fi-room-ambience-mixer`): Mix rain, fire, café murmur, vinyl, and birds in a cozy room that responds to every slider.
+- [Sci-Fi Arena Wave Survival Game](https://vibefather.ai/templates/sci-fi-arena-wave-survival-game.md) (`sci-fi-arena-wave-survival-game`): A first-person yard shooter with one carbine, pickup cells, and waves of drones.
+- [Private Tutor Website](https://vibefather.ai/templates/private-tutor-website.md) (`private-tutor-website`): A personal tutoring site with subject guidance, sample progress, clear packages, and intro-call scheduling.
+- [Job Board Website](https://vibefather.ai/templates/job-board-website.md) (`job-board-website`): Broadsheet job board with live salary and remote filters, job detail pages, company pages, saved jobs and a post-a-job form.
+- [Mars Colony Builder Game](https://vibefather.ai/templates/mars-colony-builder-game.md) (`mars-colony-builder-game`): Place four structures, ride the dust storms, and house 50 colonists.
+- [Theme Park Website](https://vibefather.ai/templates/theme-park-website.md) (`theme-park-website`): A candy-colored theme park site with a filterable illustrated map and a plan-your-day checklist.
+- [Software AI Engineer Dual Mode Resume](https://vibefather.ai/templates/software-ai-engineer-dual-mode-resume.md) (`software-ai-engineer-dual-mode-resume`): Interactive developer resume with skill filter, contribution heatmap, architecture cases and clean A4 ATS PDF print.
+- [Gelato Shop Website](https://vibefather.ai/templates/gelato-shop-website.md) (`gelato-shop-website`): A pastel gelato shop site with a flavor wall, dietary filters and a build-a-cup SVG configurator.
+- [Commercial Print Shop Website](https://vibefather.ai/templates/commercial-print-shop-website.md) (`commercial-print-shop-website`): A process-color print shop site with an instant quote calculator that shows its per-unit math on screen.
+- [Farm Shop and CSA Website](https://vibefather.ai/templates/farm-shop-and-csa-website.md) (`farm-shop-and-csa-website`): A warm farm website with seasonal produce, flexible CSA shares, a local shop, and visitor events.
+- [Property Search Map Portal](https://vibefather.ai/templates/property-search-map-portal.md) (`property-search-map-portal`): Home search portal with a code-drawn price map, URL-synced filters, listing pages with a mortgage estimate.
+- [Coding Bootcamp Website](https://vibefather.ai/templates/coding-bootcamp-website.md) (`coding-bootcamp-website`): Campus-bright bootcamp site with a curriculum timeline, cohort table, sample outcomes, tuition cards and a validated application form.
+- [Ecommerce Brand Strategy Deck](https://vibefather.ai/templates/ecommerce-brand-strategy-deck.md) (`ecommerce-brand-strategy-deck`): Interactive 11-slide 16:9 DTC coffee hardware strategy deck with studio photography, channel-mix revenue simulator, and print PDF.
+- [Youth Sports Club Website](https://vibefather.ai/templates/youth-sports-club-website.md) (`youth-sports-club-website`): Youth soccer site with fixtures, sortable standings, coaches, fees, registration, and parent information.
+- [SaaS Pricing Page](https://vibefather.ai/templates/saas-pricing-page.md) (`saas-pricing-page`): Standalone SaaS pricing page with a monthly/annual toggle, a live seat calculator and a sticky-header comparison table.
+- [Creative Agency Pitch Deck](https://vibefather.ai/templates/creative-agency-pitch-deck.md) (`creative-agency-pitch-deck`): An editorial 12-slide creative studio credentials and hospitality rebrand pitch deck with before/after art direction.
+- [Recipe Blog Website](https://vibefather.ai/templates/recipe-blog-website.md) (`recipe-blog-website`): Kitchen-editorial recipe blog with course and diet filters, a live servings scaler, ingredient checklist, step timers and a print view.
+- [Product Changelog Page](https://vibefather.ai/templates/product-changelog-page.md) (`product-changelog-page`): Release-notes page with a version timeline, type filters with live counts, copyable version anchors and a drawn feed chip.
+- [Indie Record Label Website](https://vibefather.ai/templates/indie-record-label-website.md) (`indie-record-label-website`): Riso-poster record label site with generative sleeves, a tour feed, and a local vinyl variant shop.
+- [Product Review Blog](https://vibefather.ai/templates/product-review-blog.md) (`product-review-blog`): Trusted-review template with a sortable comparison table, score badges, and verdict-driven review pages.
+- [Market Research Insights Deck](https://vibefather.ai/templates/market-research-insights-deck.md) (`market-research-insights-deck`): A magazine-grade 12-slide climate-tech and clean-mobility market research deck with interactive SVG multi-series charts.
+- [Space Dogfight Arcade Game](https://vibefather.ai/templates/space-dogfight-arcade-game.md) (`space-dogfight-arcade-game`): Steer a low-poly fighter, lock drones, and last as long as the shield holds.
+- [Mortgage Broker Website](https://vibefather.ai/templates/mortgage-broker-website.md) (`mortgage-broker-website`): A warm broker site with live mortgage math, sample rates and a client-side application starter.
+- [Vacation Rental Booking Page](https://vibefather.ai/templates/vacation-rental-booking-page.md) (`vacation-rental-booking-page`): Single-property cabin rental page with a price calendar, live price breakdown, area guide and a booking request form.
+- [Cocktail Bar Website](https://vibefather.ai/templates/cocktail-bar-website.md) (`cocktail-bar-website`): Moody two-page cocktail bar site with a spirit-grouped drinks menu, events, private hire enquiry and table booking.
+- [Driving School Website](https://vibefather.ai/templates/driving-school-website.md) (`driving-school-website`): Clear, friendly driving school site with lesson packages, coach profiles, and a practice quiz.
+- [Design Conference Website](https://vibefather.ai/templates/design-conference-website.md) (`design-conference-website`): Poster-type conference site with a cursor-reactive variable headline and a filterable two-day schedule.
+- [Personal Chef Service Website](https://vibefather.ai/templates/personal-chef-service-website.md) (`personal-chef-service-website`): Moody personal-chef site with tasting-menu cards and a per-guest pricing calculator built in.
+- [Craft Brewery Taproom Website](https://vibefather.ai/templates/craft-brewery-taproom-website.md) (`craft-brewery-taproom-website`): A screen-print label-art brewery site with a filterable tap list and a flight builder that pours in code.
+- [Museum Exhibition Website](https://vibefather.ai/templates/museum-exhibition-website.md) (`museum-exhibition-website`): A gallery-white exhibition site with an oversized serif, zoomable object photography and timed tickets.
+- [Yoga Studio Website](https://vibefather.ai/templates/yoga-studio-website.md) (`yoga-studio-website`): Calm two-page yoga site with teacher portraits, a filterable weekly schedule, membership tiers and a booking modal.
+- [Ebook Sales Landing Page](https://vibefather.ai/templates/ebook-sales-landing-page.md) (`ebook-sales-landing-page`): Warm paper ebook landing page with a pointer-tilted 3D cover, chapter list, sample-chapter capture, author bio and pricing tiers.
+- [Dental Clinic Website](https://vibefather.ai/templates/dental-clinic-website.md) (`dental-clinic-website`): A calm two-page clinic site with up-front price ranges, monogram team cards and a client-side booking form.
+- [Retro Roller Rink Website](https://vibefather.ai/templates/retro-roller-rink-website.md) (`retro-roller-rink-website`): A groovy roller rink with warm photography, session filters, rental sizes, and a working party planner.
+- [Nutritionist Website with Plate Builder](https://vibefather.ai/templates/nutritionist-website-with-plate-builder.md) (`nutritionist-website-with-plate-builder`): Fresh, practical nutrition coaching with a build-a-plate tool that turns good intentions into dinner.
+- [Insurance Agency Quote Website](https://vibefather.ai/templates/insurance-agency-quote-website.md) (`insurance-agency-quote-website`): A warm independent agency site with guided home, auto, and life quote paths and practical claims support.
+- [Discussion Forum Website](https://vibefather.ai/templates/discussion-forum-website.md) (`discussion-forum-website`): Community forum for an amateur astronomy club, with 40 seeded threads, polls, profiles, notifications and moderation.
+- [City Transit & Route Planner App](https://vibefather.ai/templates/city-transit-route-planner-app.md) (`city-transit-route-planner-app`): Swiss-style responsive coastal metro & bus route planner PWA with interactive SVG map.
+- [Plant Shop Website](https://vibefather.ai/templates/plant-shop-website.md) (`plant-shop-website`): Sunlit plant shop with light and pet-safe filters, care cards, pot pairing and a finder quiz.
+- [Newsletter Landing Page](https://vibefather.ai/templates/newsletter-landing-page.md) (`newsletter-landing-page`): Sign-up page for a writer's newsletter with the author's portrait, issue previews, reader quotes, an archive and a sticky subscribe form.
+- [Meal Kit Subscription Landing Page](https://vibefather.ai/templates/meal-kit-subscription-landing-page.md) (`meal-kit-subscription-landing-page`): Kitchen-fresh meal kit page with a live people × meals plan selector, weekly menu and client-side sign-up.
+- [Freelancer Marketplace Homepage](https://vibefather.ai/templates/freelancer-marketplace-homepage.md) (`freelancer-marketplace-homepage`): A warm, people-first marketplace with talent search, category filters, and a guided project brief.
+- [Senior Living Community Website](https://vibefather.ai/templates/senior-living-community-website.md) (`senior-living-community-website`): A warm, accessible senior living site with care comparisons, floor plans, dining, and tour booking.
+- [Self Storage Facility Website](https://vibefather.ai/templates/self-storage-facility-website.md) (`self-storage-facility-website`): A bright, friendly storage site with a drawn-to-scale size guide and a no-payment reservation flow.
+- [HVAC Heating and Cooling Website](https://vibefather.ai/templates/hvac-heating-and-cooling-website.md) (`hvac-heating-and-cooling-website`): A hot-and-cold duotone HVAC site with a sizing helper that recommends a system in plain language.
+- [Food Truck Website](https://vibefather.ai/templates/food-truck-website.md) (`food-truck-website`): A sunlit food truck site with a weekly location map, today's menu, and a simple catering request.
+- [Copywriter Portfolio Website](https://vibefather.ai/templates/copywriter-portfolio-website.md) (`copywriter-portfolio-website`): Copywriter portfolio built from type: before and after samples, a tone-of-voice playground, packages and contact.
+- [Florist Shop Website](https://vibefather.ai/templates/florist-shop-website.md) (`florist-shop-website`): Florist shop with a bouquet catalogue, size and vase options, delivery date picker, gift message and a client-side cart.
+- [Independent Bookstore Website](https://vibefather.ai/templates/independent-bookstore-website.md) (`independent-bookstore-website`): Bookstore site with staff picks, events, a book club and an order-for-pickup form — warm, papery and local.
+- [Startup Waitlist Landing Page](https://vibefather.ai/templates/startup-waitlist-landing-page.md) (`startup-waitlist-landing-page`): Minimal waitlist page with an email capture, a queue-position counter, a referral mock and a short FAQ.
+- [Movie Theater Showtimes Website](https://vibefather.ai/templates/movie-theater-showtimes-website.md) (`movie-theater-showtimes-website`): A velvet-red cinema site with a bulb-lit marquee, code-drawn posters, showtimes by day and a seat picker.
+- [Coworking Space Website](https://vibefather.ai/templates/coworking-space-website.md) (`coworking-space-website`): Coworking site with membership plans, an interactive floor map of desk and room availability, amenities, events and a tour booking form.
+- [Martial Arts Dojo Website](https://vibefather.ai/templates/martial-arts-dojo-website.md) (`martial-arts-dojo-website`): A disciplined black-and-crimson dojo site with an animating belt path, day-filterable schedule and family pricing.
+- [Church Community Website](https://vibefather.ai/templates/church-community-website.md) (`church-community-website`): Single-page church site with service times, events, a filterable sermon archive, groups, giving and plan-your-visit.
+- [Climbing Gym Website](https://vibefather.ai/templates/climbing-gym-website.md) (`climbing-gym-website`): A chalk-white climbing gym site with a grade-filterable wall map and busy-times chart.
+- [Invoice Generator Tool](https://vibefather.ai/templates/invoice-generator-tool.md) (`invoice-generator-tool`): Build, preview, and print polished invoices with reusable client details saved in your browser.
+- [Therapist Private Practice Website](https://vibefather.ai/templates/therapist-private-practice-website.md) (`therapist-private-practice-website`): Calm single-page therapist practice site with approach, specialties, fees, what to expect in a first session, and a contact form.
+- [Funeral Home Website](https://vibefather.ai/templates/funeral-home-website.md) (`funeral-home-website`): A gentle, dignified funeral home site with transparent pricing, a pre-planning checklist and a local guestbook.
+- [Physical Therapy Clinic Website](https://vibefather.ai/templates/physical-therapy-clinic-website.md) (`physical-therapy-clinic-website`): Two-page PT clinic site with conditions, approach, therapist portraits, insurance answers and a new-patient form.
+- [Veterinary Clinic Website](https://vibefather.ai/templates/veterinary-clinic-website.md) (`veterinary-clinic-website`): Friendly two-page vet clinic site with the vets' working portraits, services, emergency info, care tips and a client-side new-patient form.
+- [Podcast Show Website](https://vibefather.ai/templates/podcast-show-website.md) (`podcast-show-website`): A warm podcast site with custom audio, searchable episodes, chaptered notes, guests, and subscribe tools.
+- [Tactile SaaS Landing Page](https://vibefather.ai/templates/tactile-saas-landing-page.md) (`tactile-saas-landing-page`): Physics-driven SaaS landing page with morphing island nav, draggable cards and synthesized Web Audio clicks.
+- [Meeting Scheduler Booking Page](https://vibefather.ai/templates/meeting-scheduler-booking-page.md) (`meeting-scheduler-booking-page`): A polished personal booking flow with time zone-aware slots, visitor details, and calendar downloads.
+- [B2B Sales Proposal Slide Deck](https://vibefather.ai/templates/b2b-sales-proposal-slide-deck.md) (`b2b-sales-proposal-slide-deck`): A 12-slide interactive B2B sales proposal deck with clickable architecture, live ROI calculator, and PDF print.
+- [Marketing Campaign Strategy Deck](https://vibefather.ai/templates/marketing-campaign-strategy-deck.md) (`marketing-campaign-strategy-deck`): An 11-slide Go-To-Market campaign strategy deck with clickable personas, budget scenario allocator, and Gantt timeline.
+- [Company All-Hands Presentation Deck](https://vibefather.ai/templates/company-all-hands-presentation-deck.md) (`company-all-hands-presentation-deck`): Lively 11-slide all-hands deck with KPI sparklines, shipped spotlights, and live Q&A upvote board.
+- [Preschool Website](https://vibefather.ai/templates/preschool-website.md) (`preschool-website`): Single-page preschool site with programs by age, a day-in-the-life timeline, teacher portraits, tuition and tour booking.
+- [3D Packaging Mockup Studio](https://vibefather.ai/templates/3d-packaging-mockup-studio.md) (`3d-packaging-mockup-studio`): Parametric Three.js 3D packaging modeling, hinged fold animation, PBR foil customizer, and scaled 2D SVG dieline studio.
+- [Company Profile Partnership Deck](https://vibefather.ai/templates/company-profile-partnership-deck.md) (`company-profile-partnership-deck`): 12-slide corporate credentials & partnership deck with architectural photography, interactive global footprint map and PDF print.
+- [Independent Pharmacy Website](https://vibefather.ai/templates/independent-pharmacy-website.md) (`independent-pharmacy-website`): A fresh green-and-tangerine pharmacy site with a seconds-long refill request, transfer steps and a delivery checker.
+- [Mobile Digital Wallet Banking App](https://vibefather.ai/templates/mobile-digital-wallet-banking-app.md) (`mobile-digital-wallet-banking-app`): Mobile-first digital wallet & neobank PWA with 3D-tilting virtual cards, quick peer transfer, multi-currency pockets and insights.
+- [Engineering Tech Talk Slide Deck](https://vibefather.ai/templates/engineering-tech-talk-slide-deck.md) (`engineering-tech-talk-slide-deck`): A dark 12-slide conference engineering talk deck with interactive architecture, code diffs, and live benchmarks.
+- [Physics Gesture Task Workspace](https://vibefather.ai/templates/physics-gesture-task-workspace.md) (`physics-gesture-task-workspace`): Tactile physics-driven task & focus workspace with spring drag-reorder, slingshot complete, Web Audio chimes and ⌘K bar.
+- [Moving Company Quote Page](https://vibefather.ai/templates/moving-company-quote-page.md) (`moving-company-quote-page`): A warm moving quote page with live inventory, crew estimates, and a booking request.
+- [Tactile Bento Personal Card](https://vibefather.ai/templates/tactile-bento-personal-card.md) (`tactile-bento-personal-card`): Interactive Bento-grid personal card & mini-resume with live clock, draggable skill chips, vCard (.vcf) download and print bio.
+- [Modular Timber Prefab Cabin Studio](https://vibefather.ai/templates/modular-timber-prefab-cabin-studio.md) (`modular-timber-prefab-cabin-studio`): Nordic charred-cedar prefab cabin studio with real photography, SVG floorplans, and off-grid configurator.
+- [3D Portal Worlds Journey](https://vibefather.ai/templates/3d-portal-worlds-journey.md) (`3d-portal-worlds-journey`): A hands-off drift through eight code-drawn 3D worlds linked by portals, with generated ambient sound.
+- [Humanoid Robotics AI Lab Website](https://vibefather.ai/templates/humanoid-robotics-ai-lab-website.md) (`humanoid-robotics-ai-lab-website`): Embodied-AI humanoid robotics flagship with studio hardware photography, interactive actuator explorer, and BibTeX research hub.
+- [Thesis Defense Academic Slide Deck](https://vibefather.ai/templates/thesis-defense-academic-slide-deck.md) (`thesis-defense-academic-slide-deck`): 12-slide scholarly defense deck with live treatment/control data charts, G overview grid, N speaker timer and A4/16:9 PDF print.
+- [Architectural Hand-Blown Glass Studio](https://vibefather.ai/templates/architectural-hand-blown-glass-studio.md) (`architectural-hand-blown-glass-studio`): Venetian-Nordic hand-blown architectural glass gallery with optical refraction photography and SVG fixture configurator.
+- [Product Manager Case Study Resume](https://vibefather.ai/templates/product-manager-case-study-resume.md) (`product-manager-case-study-resume`): Dual-mode Staff PM resume with interactive before/after wireframe case studies, executive KPI telemetry and monochrome A4 ATS PDF print.
+- [AI Prompt Playground Eval Studio](https://vibefather.ai/templates/ai-prompt-playground-eval-studio.md) (`ai-prompt-playground-eval-studio`): IDE-style prompt workbench with {{variable}} chips, 3-model streaming eval comparison, version diff and report export.
+- [Collectible Lighting Gallery](https://vibefather.ai/templates/collectible-lighting-gallery.md) (`collectible-lighting-gallery`): Contemporary architectural lighting & sculpture gallery with exhibition photos, interactive daylight-to-dusk dimmer, and catalog.
+- [Autonomous Drone Delivery Website](https://vibefather.ai/templates/autonomous-drone-delivery-website.md) (`autonomous-drone-delivery-website`): Autonomous medical drone logistics flagship with industrial aviation photography, interactive flight-corridor simulator, and pilot inquiry.
+- [Interactive Mascot World Landing Page](https://vibefather.ai/templates/interactive-mascot-world-landing-page.md) (`interactive-mascot-world-landing-page`): A product landing page you walk through: a living island where each building opens a section.
+- [Event Ticket Digital Invite Studio](https://vibefather.ai/templates/event-ticket-digital-invite-studio.md) (`event-ticket-digital-invite-studio`): 3D-tilting VIP conference pass & digital invite studio with 5 art styles, live SVG QR code and 2x PNG/PDF export.
+- [Form Survey Builder Web App](https://vibefather.ai/templates/form-survey-builder-web-app.md) (`form-survey-builder-web-app`): Modern interactive form & survey builder with 12 field types, conditional jump logic, conversational preview and CSV export.
+- [Motion Graphics Explainer Landing Page](https://vibefather.ai/templates/motion-graphics-explainer-landing-page.md) (`motion-graphics-explainer-landing-page`): An app landing page whose hero is a 60-second explainer film drawn live in code, with a real player.
+- [Architectural Thermal Spa Retreat](https://vibefather.ai/templates/architectural-thermal-spa-retreat.md) (`architectural-thermal-spa-retreat`): Nordic-Japanese architectural thermal bathhouse with moody basalt & cedar photography, interactive circuit planner, and booking.
+- [AI Language Speaking Coach App](https://vibefather.ai/templates/ai-language-speaking-coach-app.md) (`ai-language-speaking-coach-app`): Mobile-first AI speaking & roleplay practice PWA with Web Speech playback, grammar tips, streak ring, and phrasebook.
+- [Papercraft 3D Landing Page](https://vibefather.ai/templates/papercraft-3d-landing-page.md) (`papercraft-3d-landing-page`): A folded-paper 3D world where a paper plane carries a letter through five scroll stops.
+- [Mechanical Watchmaker Atelier](https://vibefather.ai/templates/mechanical-watchmaker-atelier.md) (`mechanical-watchmaker-atelier`): Independent Swiss horology flagship with macro movement photography, interactive SVG caliber explorer, and dial configurator.
+- [Hand-Built Wooden Skiff Atelier](https://vibefather.ai/templates/hand-built-wooden-skiff-atelier.md) (`hand-built-wooden-skiff-atelier`): Scandinavian clinker-built spruce and mahogany rowing skiff boatyard with craft plates and live SVG hull lines studio.
+- [Editorial Magazine Pitch Deck](https://vibefather.ai/templates/editorial-magazine-pitch-deck.md) (`editorial-magazine-pitch-deck`): 12-slide print-magazine creative campaign deck with full-bleed editorial spreads, live Concept A/B comparator and PDF print.
+- [Euclidean Polymeter Groove Sequencer](https://vibefather.ai/templates/euclidean-polymeter-groove-sequencer.md) (`euclidean-polymeter-groove-sequencer`): Tactile 6-track Euclidean polymeter drum & acid bass synth with Web Audio engine, concentric SVG polygons, and MIDI export.
+- [AI Voice Notes Meeting Summary App](https://vibefather.ai/templates/ai-voice-notes-meeting-summary-app.md) (`ai-voice-notes-meeting-summary-app`): Mobile-first AI voice recorder & meeting summary PWA with waveform canvas, speaker transcript, actions and Markdown export.
+- [Lever Espresso Machine Atelier](https://vibefather.ai/templates/lever-espresso-machine-atelier.md) (`lever-espresso-machine-atelier`): Milanese small-batch mechanical lever espresso machine house with industrial photography, live 9-bar SVG curve simulator, and trim studio.
+- [Cast-Bronze Hardware Foundry](https://vibefather.ai/templates/cast-bronze-hardware-foundry.md) (`cast-bronze-hardware-foundry`): Sand-cast silicon-bronze architectural hardware foundry with patina photography and interactive 25-year living patina visualizer.
+- [Tactile Audio Hardware Launch Page](https://vibefather.ai/templates/tactile-audio-hardware-launch-page.md) (`tactile-audio-hardware-launch-page`): Industrial pocket synth & field recorder launch page with playable Web Audio hardware deck, draggable detent knobs and LCD waveform.
+- [Management Consulting Strategy Deck](https://vibefather.ai/templates/management-consulting-strategy-deck.md) (`management-consulting-strategy-deck`): 12-slide boardroom strategy deck with interactive EBITDA waterfall bridge, MECE issue tree and 16:9 PDF print.
+- [Mobile Comic Webtoon Reader App](https://vibefather.ai/templates/mobile-comic-webtoon-reader-app.md) (`mobile-comic-webtoon-reader-app`): Zero-bezel vertical comic and webtoon reader PWA with original SVG panels, themes, and bookmarks.
+- [Boutique Stay Booking Mobile App](https://vibefather.ai/templates/boutique-stay-booking-mobile-app.md) (`boutique-stay-booking-mobile-app`): Responsive boutique stay & cabin booking PWA with sunlit architectural photography, interactive coastal map, pricing, and pass.
+- [Bespoke Steel Bicycle Framebuilder](https://vibefather.ai/templates/bespoke-steel-bicycle-framebuilder.md) (`bespoke-steel-bicycle-framebuilder`): Custom fillet-brazed steel gravel framebuilder with alpine craft photography, live SVG geometry blueprint, and enamel studio.
+- [Pet Care Vaccine Tracker Mobile App](https://vibefather.ai/templates/pet-care-vaccine-tracker-mobile-app.md) (`pet-care-vaccine-tracker-mobile-app`): Mobile-first pet health & vaccine tracker PWA with studio pet portraits, multi-pet switcher, reminders, weight chart, and vet card.
+- [Botanical Incense & Apothecary Studio](https://vibefather.ai/templates/botanical-incense-apothecary-studio.md) (`botanical-incense-apothecary-studio`): Architectural botanical incense and copper-alembic apothecary with moody smoke photography, SVG scent-accord composer, and discovery bag.
+- [Cloud Hosting Edge Platform Website](https://vibefather.ai/templates/cloud-hosting-edge-platform-website.md) (`cloud-hosting-edge-platform-website`): Developer edge-compute platform with live CLI deploy preview, interactive global latency map, pricing calculator, and docs quickstart.
+- [Artisan Mineral Oil Paint Mill](https://vibefather.ai/templates/artisan-mineral-oil-paint-mill.md) (`artisan-mineral-oil-paint-mill`): Stone-mulled natural mineral pigment and cold-pressed oil paint mill with craft plates and live SVG glaze studio.
+- [Outdoor Urban Furniture Manufacturer](https://vibefather.ai/templates/outdoor-urban-furniture-manufacturer.md) (`outdoor-urban-furniture-manufacturer`): Architectural street-furniture B2B showcase with plaza photography, interactive SVG Park Planner, carbon calculator, and spec sheets.
+- [Student Grad School Academic CV](https://vibefather.ai/templates/student-grad-school-academic-cv.md) (`student-grad-school-academic-cv`): Dual-mode grad school CV & 1-page industry resume with live mode toggle, copy-BibTeX papers, projects, and A4/Letter PDF.
+- [Visual Discovery Community Mobile App](https://vibefather.ai/templates/visual-discovery-community-mobile-app.md) (`visual-discovery-community-mobile-app`): Responsive visual discovery PWA with masonry photo feed, detail sheets, boards and local post composer.
+- [Executive Finance ATS Resume](https://vibefather.ai/templates/executive-finance-ats-resume.md) (`executive-finance-ats-resume`): Dual-mode Swiss-grid executive finance resume with P&L impact ledger, collapsible deal history, and strict ATS A4/Letter PDF.
+- [Houseplant Care Watering App](https://vibefather.ai/templates/houseplant-care-watering-app.md) (`houseplant-care-watering-app`): Botanical houseplant care PWA with sunlit indoor plant photography, swipe-to-water daily schedule, light/humidity guides, and journal.
+- [Audiobook Chapter Player Mobile App](https://vibefather.ai/templates/audiobook-chapter-player-mobile-app.md) (`audiobook-chapter-player-mobile-app`): Mobile-first audiobook library & chapter player PWA with Web Audio previews, speed/sleep controls, clip bookmarks, and shelves.
+- [Data Scientist ML Engineer Resume](https://vibefather.ai/templates/data-scientist-ml-engineer-resume.md) (`data-scientist-ml-engineer-resume`): Dual-mode ATS-printable and interactive ML Engineer resume with model benchmarks and skill filter.
+- [Freelance Fullstack Consultant CV](https://vibefather.ai/templates/freelance-fullstack-consultant-cv.md) (`freelance-fullstack-consultant-cv`): Dual-mode full-stack engineering consultant CV & booking brief with sprint availability, day-rate packages, and ATS PDF.
+- [Tactile Ambient Soundscape Field Mixer](https://vibefather.ai/templates/tactile-ambient-soundscape-field-mixer.md) (`tactile-ambient-soundscape-field-mixer`): Machined field-recorder Web Audio ambient soundscape mixer with 6 procedural channels, analog VU needles, and sleep timer.
+- [Flight Search Booking Website](https://vibefather.ai/templates/flight-search-booking-website.md) (`flight-search-booking-website`): Boutique airline flight search and booking flagship with editorial photography, flexible fare matrix, SVG seat map, and boarding pass.
+- [Luxury Alpine Rail Expedition Deck](https://vibefather.ai/templates/luxury-alpine-rail-expedition-deck.md) (`luxury-alpine-rail-expedition-deck`): 16:9 heritage-modern alpine rail pitch deck with real photography, elevation explorer, and PDF export.
+- [Artisanal Coastal Vineyard Estate Deck](https://vibefather.ai/templates/artisanal-coastal-vineyard-estate-deck.md) (`artisanal-coastal-vineyard-estate-deck`): 16:9 Mediterranean coastal vineyard prospectus deck with real photography, terroir map, and PDF print.
+- [Dermatology Aesthetic Clinic Website](https://vibefather.ai/templates/dermatology-aesthetic-clinic-website.md) (`dermatology-aesthetic-clinic-website`): Serene modern dermatology clinic with architectural photography, filterable treatment menu, skin consultation quiz, and booking.
+- [Bespoke Acoustic Luthier Atelier](https://vibefather.ai/templates/bespoke-acoustic-luthier-atelier.md) (`bespoke-acoustic-luthier-atelier`): Master violin and classical guitar luthier flagship with macro workshop photography, live SVG tonewood harmonics, and commission queue.
+- [Hand-Raised Silver Hollowware Atelier](https://vibefather.ai/templates/hand-raised-silver-hollowware-atelier.md) (`hand-raised-silver-hollowware-atelier`): Architectural 958 Britannia and 925 sterling silver hollowware atelier with craft plates and live SVG vessel gauge studio.
+- [Artisan Handwoven Textile Gallery](https://vibefather.ai/templates/artisan-handwoven-textile-gallery.md) (`artisan-handwoven-textile-gallery`): Architectural hand-knotted wool and raw silk rug gallery with sunlit photography, SVG room-scale planner, and bespoke swatch kit.
+- [Bean-to-Bar Chocolate Atelier](https://vibefather.ai/templates/bean-to-bar-chocolate-atelier.md) (`bean-to-bar-chocolate-atelier`): Single-origin craft chocolate storefront with macro cacao photography, interactive SVG flavor radar, and tasting-flight builder.
+- [Magnetic Design Studio Case Index](https://vibefather.ai/templates/magnetic-design-studio-case-index.md) (`magnetic-design-studio-case-index`): Editorial design studio portfolio with magnetic hover-reveal case index, bespoke photography, tactile filters, and scope estimator.
+- [Hand-Knotted Architectural Rug Atelier](https://vibefather.ai/templates/hand-knotted-architectural-rug-atelier.md) (`hand-knotted-architectural-rug-atelier`): Tibetan highland wool and raw silk architectural rug atelier with craft plates and live SVG acoustic pile studio.
+- [Creative Director Interactive Resume](https://vibefather.ai/templates/creative-director-interactive-resume.md) (`creative-director-interactive-resume`): Swiss editorial Creative Director dual-mode resume with slide-over campaign drawers, code-drawn specimens and A4 PDF print.
+- [Real Estate Investment Offering Deck](https://vibefather.ai/templates/real-estate-investment-offering-deck.md) (`real-estate-investment-offering-deck`): Institutional 12-slide 16:9 architectural real estate pitch deck with twilight photography, interactive IRR model, and print PDF mode.
+- [B2B Wholesale Catalog Website](https://vibefather.ai/templates/b2b-wholesale-catalog-website.md) (`b2b-wholesale-catalog-website`): Artisanal stoneware ceramics wholesale catalog with studio photography, MOQ tier pricing, SKU quick-order, and Net-30 quote basket.
+- [Cafe Boba Mobile Ordering App](https://vibefather.ai/templates/cafe-boba-mobile-ordering-app.md) (`cafe-boba-mobile-ordering-app`): Mobile-first specialty coffee & boba pickup PWA with drink customizer, loyalty stamp card and live pickup queue ticket.
+- [Architectural Specialty Coffee Roastery](https://vibefather.ai/templates/architectural-specialty-coffee-roastery.md) (`architectural-specialty-coffee-roastery`): Editorial micro-lot coffee roastery & tasting-bar flagship with 5 Nano Banana photos, brew calculator, and subscription builder.
+- [Database Schema ER Diagram Whiteboard](https://vibefather.ai/templates/database-schema-er-diagram-whiteboard.md) (`database-schema-er-diagram-whiteboard`): Interactive SQL ER diagram whiteboard with draggable table nodes, dynamic SVG Crow's-Foot links, live PostgreSQL DDL, and export.
+- [Help Desk Ticketing App](https://vibefather.ai/templates/help-desk-ticketing-app.md) (`help-desk-ticketing-app`): B2B support inbox & SLA ticketing workspace with public/internal replies, canned macros, KB snippets, and CSAT analytics.
+- [Daily Journal Mood Tracker App](https://vibefather.ai/templates/daily-journal-mood-tracker-app.md) (`daily-journal-mood-tracker-app`): Zero-bezel mobile daily reflection journal with 5-mood check-in, 12-week SVG heatmap, and insights.
+- [Cloud Drive File Manager](https://vibefather.ai/templates/cloud-drive-file-manager.md) (`cloud-drive-file-manager`): Full-featured cloud drive & file manager with nested folders, grid/list view, local drag-drop upload, preview, and sharing.
+- [Event Ticket Conference Badge Studio](https://vibefather.ai/templates/event-ticket-conference-badge-studio.md) (`event-ticket-conference-badge-studio`): Offline physical conference badge & event pass studio with 5 designer foil/grid themes, QR/barcode, and 2x Canvas PNG export.
+- [Artisan Woodblock Printmaking Atelier](https://vibefather.ai/templates/artisan-woodblock-printmaking-atelier.md) (`artisan-woodblock-printmaking-atelier`): Hand-carved cherry woodblock and kozo washi printmaking atelier with craft plates and live SVG multi-block studio.
+- [Series A Investor Pitch Deck](https://vibefather.ai/templates/series-a-investor-pitch-deck.md) (`series-a-investor-pitch-deck`): 12-slide dark-gold Series A pitch deck with interactive ARR & runway slider, cohort curve and 16:9 PDF print.
+- [Venture Capital Angel Fund Website](https://vibefather.ai/templates/venture-capital-angel-fund-website.md) (`venture-capital-angel-fund-website`): Editorial early-stage VC flagship with portfolio directory, partner studio portraits, founder essays, and structured pitch intake.
+- [Hand-Forged Culinary Knife Atelier](https://vibefather.ai/templates/hand-forged-culinary-knife-atelier.md) (`hand-forged-culinary-knife-atelier`): Damascus folded-steel chef knife atelier with macro forge photography, interactive SVG blade bevel inspector, and handle customizer.
+- [Social Carousel Cover Image Studio](https://vibefather.ai/templates/social-carousel-cover-image-studio.md) (`social-carousel-cover-image-studio`): Browser carousel and cover generator with 6 art-directed themes, live multi-slide editor and 2x PNG Canvas export.
+- [Staff Compiler Engineer ATS Resume](https://vibefather.ai/templates/staff-compiler-engineer-ats-resume.md) (`staff-compiler-engineer-ats-resume`): Dual-mode interactive compiler and MLIR/JIT systems engineer dossier with IR pass speedup visualizer and print-clean ATS resume.
+- [Brass Mechanical Planetary Orrery Lab](https://vibefather.ai/templates/brass-mechanical-planetary-orrery-lab.md) (`brass-mechanical-planetary-orrery-lab`): Interactive brass planetary gear orrery with Keplerian orbits, Venus epicycle rose tracer, alignment detector, and clockwork ticks.
+- [Precision Agrivoltaic Solar Farm Deck](https://vibefather.ai/templates/precision-agrivoltaic-solar-farm-deck.md) (`precision-agrivoltaic-solar-farm-deck`): Interactive 16:9 elevated bifacial solar and specialty crop agrivoltaics pitch deck with SVG canopy microclimate lab and yield modeler.
+- [Applied Cryptographer Research CV](https://vibefather.ai/templates/applied-cryptographer-research-cv.md) (`applied-cryptographer-research-cv`): Dual-mode interactive zero-knowledge and applied cryptography researcher dossier with proof benchmarks, BibTeX index, and print ATS CV.
+- [Vinyl Record Collection Catalog App](https://vibefather.ai/templates/vinyl-record-collection-catalog-app.md) (`vinyl-record-collection-catalog-app`): Zero-bezel archival vinyl record catalog PWA with modernist SVG sleeves, RPM and grading filters, stylus wear gauge, and crate log.
+- [Thermal Battery Industrial Heat Deck](https://vibefather.ai/templates/thermal-battery-industrial-heat-deck.md) (`thermal-battery-industrial-heat-deck`): Interactive 16:9 refractory brick thermal energy storage pitch deck with SVG kiln cutaway, LCOH $/MMBtu calculator, and speaker notes.
+- [Aerospace Propulsion Engineer Resume](https://vibefather.ai/templates/aerospace-propulsion-engineer-resume.md) (`aerospace-propulsion-engineer-resume`): Dual-mode interactive rocket propulsion engineer dossier with hot-fire campaign matrix, chamber curve, and print-clean ATS resume.
+- [Gongfu Tea Brewing Timer App](https://vibefather.ai/templates/gongfu-tea-brewing-timer-app.md) (`gongfu-tea-brewing-timer-app`): Zero-bezel ceramic and washi mobile PWA for gongfu tea steeping with leaf-ratio calculator, multi-infusion timer, and bowl chime.
+- [Kubernetes Pod Scheduling Simulator](https://vibefather.ai/templates/kubernetes-pod-scheduling-simulator.md) (`kubernetes-pod-scheduling-simulator`): Daylight Swiss cluster scheduling workbench visualizing live pod bin-packing, node taints, anti-affinity, drain cascades, and YAML export.
+- [Mechanical Split Flap Departure Board](https://vibefather.ai/templates/mechanical-split-flap-departure-board.md) (`mechanical-split-flap-departure-board`): Tactile vintage 3D split-flap departure board with cascading hinged letter flips, procedural Web Audio clatter, and custom board composer.
+- [Silicon Photonics Optical Pitch Deck](https://vibefather.ai/templates/silicon-photonics-optical-pitch-deck.md) (`silicon-photonics-optical-pitch-deck`): Interactive 16:9 co-packaged silicon photonics pitch deck with SVG waveguide die schematic, pJ-per-bit cluster calculator, and notes.
+- [Principal Game Engine Engineer Resume](https://vibefather.ai/templates/principal-game-engine-engineer-resume.md) (`principal-game-engine-engineer-resume`): Dual-mode interactive C++ and Vulkan rendering engineer dossier with GPU frame-budget inspector and print-clean single-column ATS resume.
+- [Coastal Tide Swell Planner App](https://vibefather.ai/templates/coastal-tide-swell-planner-app.md) (`coastal-tide-swell-planner-app`): Zero-bezel nautical daylight coastal tide and swell PWA with scrubbable harmonic tide curve, moon-phase dial, and offline break log.
+- [DNS Propagation Record Inspector](https://vibefather.ai/templates/dns-propagation-record-inspector.md) (`dns-propagation-record-inspector`): Daylight Swiss interactive DNS resolver tracer and zone-file workbench with recursive hop waterfall, SPF/DMARC lint, and PoP matrix.
+- [Modular Patch Cable Synth Lab](https://vibefather.ai/templates/modular-patch-cable-synth-lab.md) (`modular-patch-cable-synth-lab`): Interactive Web Audio Eurorack modular synth where you drag drooping patch cables between VCO, VCF, LFO, sequencer, and oscilloscope.
+- [Autonomous Cargo Airship Pitch Deck](https://vibefather.ai/templates/autonomous-cargo-airship-pitch-deck.md) (`autonomous-cargo-airship-pitch-deck`): Interactive 16:9 zero-emission heavy-lift cargo airship pitch deck with SVG hull cutaway, payload-range calculator, and speaker notes.
+- [Biotech Clinical Director ATS Resume](https://vibefather.ai/templates/biotech-clinical-director-ats-resume.md) (`biotech-clinical-director-ats-resume`): Dual-mode interactive clinical development executive dossier and print-clean ATS resume with Phase I–III trial ledger and plain-text export.
+- [Analog Film Exposure Meter App](https://vibefather.ai/templates/analog-film-exposure-meter-app.md) (`analog-film-exposure-meter-app`): Zero-bezel mechanical film light meter PWA with coupled ISO, aperture, and shutter dials, reciprocity timer, and 36-frame roll log.
+- [Rate Limit Algorithm Sandbox](https://vibefather.ai/templates/rate-limit-algorithm-sandbox.md) (`rate-limit-algorithm-sandbox`): Daylight Swiss API gateway rate-limiting simulator pitting Token Bucket, Leaky Bucket, Fixed Window, and Sliding Log against burst traffic.
+- [Optical Prism Ray Optics Lab](https://vibefather.ai/templates/optical-prism-ray-optics-lab.md) (`optical-prism-ray-optics-lab`): Interactive darkroom optical bench with real Snell law refraction, Cauchy rainbow dispersion, draggable prisms, and spectrometer.
+- [Subsea Fiber Cable Network Deck](https://vibefather.ai/templates/subsea-fiber-cable-network-deck.md) (`subsea-fiber-cable-network-deck`): Interactive 16:9 subsea dark-fiber consortium pitch deck with SVG bathymetric trench maps, live hop latency calculator, and speaker notes.
+- [Circadian Fasting Window Tracker](https://vibefather.ai/templates/circadian-fasting-window-tracker.md) (`circadian-fasting-window-tracker`): Zero-bezel warm limestone mobile PWA guiding 16:8, 18:6, and 13h circadian fasting windows with metabolic phase ring and electrolyte log.
+- [Chladni Acoustic Plate Cymatics Lab](https://vibefather.ai/templates/chladni-acoustic-plate-cymatics-lab.md) (`chladni-acoustic-plate-cymatics-lab`): Hypnotic 60fps Canvas physics and Web Audio cymatics lab settling 4,500 quartz sand grains into mathematical Chladni nodal figures.
+- [Urban E-Cargo Fleet Pitch Deck](https://vibefather.ai/templates/urban-e-cargo-fleet-pitch-deck.md) (`urban-e-cargo-fleet-pitch-deck`): Swiss 16:9 swappable-battery e-cargo logistics pitch deck with diesel-van vs micro-hub parcel density SVG and unit-cost modeler.
+- [Green Hydrogen Steel Pitch Deck](https://vibefather.ai/templates/green-hydrogen-steel-pitch-deck.md) (`green-hydrogen-steel-pitch-deck`): Foundry-editorial 16:9 green-hydrogen direct-reduction steelmaking pitch deck with interactive CO2 waterfall SVG and CBAM tariff modeler.
+- [AI Token Cache FinOps Studio](https://vibefather.ai/templates/ai-token-cache-finops-studio.md) (`ai-token-cache-finops-studio`): Daylight Swiss AI FinOps console modeling multi-turn prompt cache savings, batch 50% pricing, token ratios, and self-hosted GPU breakeven.
+- [FM Synthesizer Lissajous Scope Lab](https://vibefather.ai/templates/fm-synthesizer-lissajous-scope-lab.md) (`fm-synthesizer-lissajous-scope-lab`): Tactile polyphonic Web Audio 2-operator FM synthesizer with Carrier/Modulator ratio dials, playable keyboard, and live X-Y Lissajous CRT.
+- [Adaptive-Reuse Museum Masterplan Deck](https://vibefather.ai/templates/adaptive-reuse-museum-masterplan-deck.md) (`adaptive-reuse-museum-masterplan-deck`): Monolithic travertine 16:9 adaptive-reuse industrial museum competition deck with interactive clerestory lux conservation louver SVG.
+- [Precision Fermentation Bio-Foundry](https://vibefather.ai/templates/precision-fermentation-bio-foundry.md) (`precision-fermentation-bio-foundry`): Warm scientific 16:9 precision fermentation bio-foundry pitch deck with interactive bioreactor scale cost-parity SVG and offtake modeler.
+- [Pendulum Wave Polyrhythm Audio Lab](https://vibefather.ai/templates/pendulum-wave-polyrhythm-audio-lab.md) (`pendulum-wave-polyrhythm-audio-lab`): Hypnotic 60fps Canvas 15-pendulum physics wave instrument triggering live Web Audio marimba and kalimba plucks across 5 musical scales.
+- [Hydrogen Electric Seaplane Deck](https://vibefather.ai/templates/hydrogen-electric-seaplane-deck.md) (`hydrogen-electric-seaplane-deck`): Bauhaus-aviation 16:9 hydrogen-electric regional seaplane pitch deck with island-hopping route range SVG and per-seat-mile cost modeler.
+- [Dexterous Tactile Robot Hand Deck](https://vibefather.ai/templates/dexterous-tactile-robot-hand-deck.md) (`dexterous-tactile-robot-hand-deck`): Anodized hardware-monograph 16:9 20-DOF tactile robot hand pitch deck with fingertip pressure heatmap SVG and factory payback modeler.
+- [Cron Schedule & DST Collision Lab](https://vibefather.ai/templates/cron-schedule-dst-collision-lab.md) (`cron-schedule-dst-collision-lab`): Daylight Swiss cron expression debugger parsing 5-field schedules across timezones, detecting DST skip/duplicate hazards, and YAML export.
+- [Box Breathing & Calm Pacer PWA](https://vibefather.ai/templates/box-breathing-calm-pacer-pwa.md) (`box-breathing-calm-pacer-pwa`): Zero-bezel daylight eucalyptus mobile breathwork PWA guiding Box, Physiological Sigh, and 4-7-8 cycles with Web Audio singing-bowl cues.
+- [OKLCH Perceptual Color Ramp Studio](https://vibefather.ai/templates/oklch-perceptual-color-ramp-studio.md) (`oklch-perceptual-color-ramp-studio`): Tactile OKLCH color-space palette studio with live 2D sRGB/P3 gamut Canvas, 11-shade WCAG contrast badges, and Tailwind v4 @theme export.
+- [Architecture Book Publisher Deck](https://vibefather.ai/templates/architecture-book-publisher-deck.md) (`architecture-book-publisher-deck`): Museum-linen 16:9 architecture monograph publisher catalog deck with interactive Swiss binding & paper GSM spec SVG and print-run model.
+- [Offshore Kelp Blue-Carbon Deck](https://vibefather.ai/templates/offshore-kelp-blue-carbon-deck.md) (`offshore-kelp-blue-carbon-deck`): Nautical-chart 16:9 offshore kelp carbon-sink farm pitch deck with bathymetric upwelling depth SVG and blue-carbon credit IRR modeler.
+- [RAG Chunking & Retrieval Sandbox](https://vibefather.ai/templates/rag-chunking-retrieval-sandbox.md) (`rag-chunking-retrieval-sandbox`): Daylight Swiss AI engineering workbench debugging document chunk windows, overlap bands, live cosine Top-K ranking, and 2D cluster scatter.
+- [Changelog Release Card PNG Studio](https://vibefather.ai/templates/changelog-release-card-png-studio.md) (`changelog-release-card-png-studio`): Offline 2x PNG and vector SVG studio for SaaS founders crafting crisp release announcement cards with NEW/IMPROVED/FIXED tags and themes.
+- [3D Binaural Spatial Audio HRTF Stage](https://vibefather.ai/templates/3d-binaural-spatial-audio-hrtf-stage.md) (`3d-binaural-spatial-audio-hrtf-stage`): Tactile 360-degree Web Audio HRTF binaural soundstage where dragging 4 synthesized acoustic stems around a listener renders live 3D sound.
+- [Urban Cooling Superblock Pitch Deck](https://vibefather.ai/templates/urban-cooling-superblock-pitch-deck.md) (`urban-cooling-superblock-pitch-deck`): Scandinavian daylight 16:9 pedestrian superblock masterplan deck with interactive canopy heat-island SVG slider and CAPEX payback model.
+- [Orbital Microgravity Foundry Deck](https://vibefather.ai/templates/orbital-microgravity-foundry-deck.md) (`orbital-microgravity-foundry-deck`): Aerospace-monograph 16:9 orbital manufacturing pitch deck with ZBLAN crystal purity lab, capsule cutaway SVG, and rideshare yield modeler.
+- [Quantum Error-Correction Pitch Deck](https://vibefather.ai/templates/quantum-error-correction-pitch-deck.md) (`quantum-error-correction-pitch-deck`): Scientific-monograph 16:9 fault-tolerant quantum processor deck with live Surface-Code Canvas error-threshold lab and cryostat schematic.
+- [Webhook Backoff & DLQ Replay Console](https://vibefather.ai/templates/webhook-backoff-dlq-replay-console.md) (`webhook-backoff-dlq-replay-console`): Daylight Swiss reliability console simulating exponential backoff jitter, Web Crypto HMAC-SHA256 signing, and DLQ batch replay.
+- [Caffeine Half-Life & Sleep Tracker](https://vibefather.ai/templates/caffeine-half-life-sleep-tracker.md) (`caffeine-half-life-sleep-tracker`): Zero-bezel warm espresso-paper mobile PWA logging daily coffee & matcha doses with live half-life decay curve and sleep cutoff timer.
+- [App Icon & Squircle PNG Studio](https://vibefather.ai/templates/app-icon-squircle-png-studio.md) (`app-icon-squircle-png-studio`): Offline 1024px 2x PNG and vector SVG app icon studio with ceramic/glass/metal lighting, glyph builder, and live Dock & Homescreen view.
+- [Parametric Audio EQ & FFT Spectrum](https://vibefather.ai/templates/parametric-audio-eq-fft-spectrum.md) (`parametric-audio-eq-fft-spectrum`): Interactive Web Audio 5-band parametric BiquadFilter EQ with draggable bell/shelf nodes, live 60fps FFT spectrum, and synthesized stems.
+- [Postgres Migration Lock Analyzer](https://vibefather.ai/templates/postgres-migration-lock-analyzer.md) (`postgres-migration-lock-analyzer`): Daylight Swiss Postgres DDL safety console analyzing ACCESS EXCLUSIVE lock queues, QPS contention timelines, and safe SQL rewrites.
+- [Spring Physics & Bezier Motion Lab](https://vibefather.ai/templates/spring-physics-bezier-motion-lab.md) (`spring-physics-bezier-motion-lab`): Interactive cubic-bezier handle editor and RK4 damped spring physics studio with live Canvas velocity graph and CSS/SwiftUI export.
+- [Nordic Wooden Clinker Boatyard Deck](https://vibefather.ai/templates/nordic-wooden-clinker-boatyard-deck.md) (`nordic-wooden-clinker-boatyard-deck`): Real-photo 16:9 Nordic clinker oak boatyard heritage deck with interactive lapstrake hull curves and custom commission budgeter.
+- [Reading Log & Book Highlights App](https://vibefather.ai/templates/reading-log-book-highlights-app.md) (`reading-log-book-highlights-app`): Zero-bezel warm-paper mobile PWA for logging daily pages, capturing tactile highlight quotes, tracking reading streaks, and bookshelf tags.
+- [Startup Cap Table & SAFE Modeler](https://vibefather.ai/templates/startup-cap-table-safe-modeler.md) (`startup-cap-table-safe-modeler`): Daylight Swiss startup equity console modeling post-money SAFE stacking, option-pool shuffle, Series A dilution, and exit waterfall.
+- [Guitar Chord Voicing & CAGED Lab](https://vibefather.ai/templates/guitar-chord-voicing-caged-lab.md) (`guitar-chord-voicing-caged-lab`): Tactile interactive rosewood fretboard with Web Audio Karplus-Strong nylon/steel guitar strum playback, CAGED zones, and voicing library.
+- [Stone-Milled Soba Noodle Atelier](https://vibefather.ai/templates/stone-milled-soba-noodle-atelier.md) (`stone-milled-soba-noodle-atelier`): Real-photo artisanal juwari buckwheat soba workshop with interactive mill-ratio hydration lab, seasonal tasting counter, and reservations.
+- [Patagonian Dark-Sky Observatory Deck](https://vibefather.ai/templates/patagonian-dark-sky-observatory-deck.md) (`patagonian-dark-sky-observatory-deck`): Real-photo 16:9 Bortle-1 Andean astrotourism lodge pitch deck with live star-clarity sky dome simulator and seasonal yield model.
+- [Hand-Wired Vacuum Tube Amplifier Atelier](https://vibefather.ai/templates/hand-wired-vacuum-tube-amplifier-atelier.md) (`hand-wired-vacuum-tube-amplifier-atelier`): Real-photo bespoke turret-board tube guitar amp workshop with interactive topology configurator and Web Audio crunch audition.
+- [API Rate-Limit Policy & Burst Simulator](https://vibefather.ai/templates/api-rate-limit-policy-burst-simulator.md) (`api-rate-limit-policy-burst-simulator`): Daylight Swiss developer console comparing Token Bucket, Sliding Window, and Leaky Bucket rate limits with live burst charts.
+- [Terminal CLI Command Card PNG Studio](https://vibefather.ai/templates/terminal-cli-command-card-png-studio.md) (`terminal-cli-command-card-png-studio`): Offline 2x PNG/SVG aesthetic terminal window & CLI output demo card studio with 6 color themes and instant Retina download.
+- [Architectural Cedar Outdoor Sauna Studio](https://vibefather.ai/templates/architectural-cedar-outdoor-sauna-studio.md) (`architectural-cedar-outdoor-sauna-studio`): Real-photo bespoke hinoki cedar outdoor sauna studio with interactive cabin footprint configurator and contrast-bath timer.
+- [WebSocket Event Stream Debugger](https://vibefather.ai/templates/websocket-event-stream-debugger.md) (`websocket-event-stream-debugger`): Daylight Swiss WebSocket & SSE stream debugger with live JSON frame filtering, payload diffs, p99 jitter SVG, and NDJSON export.
+- [Sourdough Hydration & Bulk Ferment Timer](https://vibefather.ai/templates/sourdough-hydration-bulk-ferment-timer.md) (`sourdough-hydration-bulk-ferment-timer`): Zero-bezel offline artisan sourdough baker PWA with baker's percentage math, thermal fermentation curve, and Web Audio fold alarms.
+- [Fluid Typography Scale & Grid Lab](https://vibefather.ai/templates/fluid-typography-scale-grid-lab.md) (`fluid-typography-scale-grid-lab`): Swiss editorial typography workbench calculating modular ratios, CSS clamp() tokens, line-measure grades, and WCAG contrast.
+- [Low-Earth Optical Satellite Mesh Deck](https://vibefather.ai/templates/low-earth-optical-satellite-mesh-deck.md) (`low-earth-optical-satellite-mesh-deck`): 16:9 aerospace Series B pitch deck for laser inter-satellite optical comms with live orbital latency SVG and terminal ARR model.
+- [Coastal Oyster Farm Pavilion Brand Deck](https://vibefather.ai/templates/coastal-oyster-farm-pavilion-brand-deck.md) (`coastal-oyster-farm-pavilion-brand-deck`): Real-photo 16:9 coastal oyster farm & tasting pavilion deck with interactive tidal salinity merroir map and pavilion economics.
+- [SaaS Cohort Retention NDR Analytics Lab](https://vibefather.ai/templates/saas-cohort-retention-ndr-analytics-lab.md) (`saas-cohort-retention-ndr-analytics-lab`): Daylight Swiss SaaS CFO console with 12-month triangular NDR cohort heatmap, ARR bridge waterfall, and LTV:CAC simulator.
+- [Product Feature Comparison Card Studio](https://vibefather.ai/templates/product-feature-comparison-card-studio.md) (`product-feature-comparison-card-studio`): Offline 2x PNG/SVG side-by-side product feature comparison graphic studio with 5 skins, custom rows, and instant export.
+- [Electric Hydrofoil Commuter Ferry Deck](https://vibefather.ai/templates/electric-hydrofoil-commuter-ferry-deck.md) (`electric-hydrofoil-commuter-ferry-deck`): 16:9 Scandinavian coastal maritime pitch deck for zero-wake electric hydrofoil ferries with route savings and fleet TCO model.
+- [Staff AI Systems Engineer Resume](https://vibefather.ai/templates/staff-ai-systems-engineer-resume.md) (`staff-ai-systems-engineer-resume`): Dual-mode interactive web dossier and 1-page ATS print PDF resume for Staff ML/LLM infrastructure engineers with role filter.
+- [Multi-Cloud AI GPU FinOps Spend Console](https://vibefather.ai/templates/multi-cloud-ai-gpu-finops-spend-console.md) (`multi-cloud-ai-gpu-finops-spend-console`): Daylight Swiss AI GPU FinOps workbench tracking cluster utilization, idle node waste, and live reserved vs spot savings.
+- [Camera Lens Optical Depth-of-Field Lab](https://vibefather.ai/templates/camera-lens-optical-depth-of-field-lab.md) (`camera-lens-optical-depth-of-field-lab`): Tactile machined-aluminum optical lens lab with live 9-blade SVG aperture iris, focal raytrace cone, and Canvas bokeh preview.
+- [Custom Titanium Gravel Bike Framebuilder](https://vibefather.ai/templates/custom-titanium-gravel-bike-framebuilder.md) (`custom-titanium-gravel-bike-framebuilder`): Real-photo bespoke TIG-welded titanium gravel framebuilder with live Stack/Reach geometry CAD SVG and build configurator.
+- [Autonomous Wind-Assist Cargo Ship Deck](https://vibefather.ai/templates/autonomous-wind-assist-cargo-ship-deck.md) (`autonomous-wind-assist-cargo-ship-deck`): 16:9 maritime climate pitch deck for wind-assisted electric cargo vessels with interactive ocean wind-route and charter IRR model.
+- [Artisanal Bean-to-Bar Cacao Roastery](https://vibefather.ai/templates/artisanal-bean-to-bar-cacao-roastery.md) (`artisanal-bean-to-bar-cacao-roastery`): Real-photo single-origin bean-to-bar craft cacao roastery with interactive terroir flavor map, conching lab, and tasting box builder.
+- [Alpine Single-Malt Whisky House Deck](https://vibefather.ai/templates/alpine-single-malt-whisky-house-deck.md) (`alpine-single-malt-whisky-house-deck`): Real-photo 16:9 alpine single-malt whisky distillery pitch deck with interactive 4-cask flavor radar and cask maturation yield model.
+- [Geothermal Baseload Power Plant Deck](https://vibefather.ai/templates/geothermal-baseload-power-plant-deck.md) (`geothermal-baseload-power-plant-deck`): 16:9 enhanced geothermal energy pitch deck with interactive well-depth thermal explorer and data-center PPA LCOE simulator.
+- [Hand-Stitched Bridle Leather Atelier](https://vibefather.ai/templates/hand-stitched-bridle-leather-atelier.md) (`hand-stitched-bridle-leather-atelier`): Real-photo bespoke bridle leather saddlery studio with interactive hide configurator, brass hardware lab, and patina age simulator.
+- [Desert Thermal Bathhouse Retreat Deck](https://vibefather.ai/templates/desert-thermal-bathhouse-retreat-deck.md) (`desert-thermal-bathhouse-retreat-deck`): Real-photo 16:9 rammed-earth desert thermal bathhouse pitch deck with interactive hydro-circuit map and sanctuary RevPAR model.
+- [Vinyl Record Sleeve Label Studio](https://vibefather.ai/templates/vinyl-record-sleeve-label-studio.md) (`vinyl-record-sleeve-label-studio`): 12-inch vinyl LP sleeve, Japanese obi-strip & center label studio with 6 cover archetypes, spinning disc peek, and 2x PNG export.
+- [Photonic AI Interconnect Chip Deck](https://vibefather.ai/templates/photonic-ai-interconnect-chip-deck.md) (`photonic-ai-interconnect-chip-deck`): 16:9 silicon-photonics AI interconnect Series B deck with cluster power simulator, waveguide die SVG, and foundry yield tracker.
+- [Handcrafted Classical Guitar Luthier](https://vibefather.ai/templates/handcrafted-classical-guitar-luthier.md) (`handcrafted-classical-guitar-luthier`): Real-photo bespoke classical guitar luthier atelier with tonewood bracing configurator and playable Web Audio nylon strings.
+- [Architectural Matcha Tea House Deck](https://vibefather.ai/templates/architectural-matcha-tea-house-deck.md) (`architectural-matcha-tea-house-deck`): Real-photo 16:9 Kyoto-inspired architectural matcha tea house brand deck with cultivar origin map and cafe unit-economics model.
+- [Olive Grove Estate Press Deck](https://vibefather.ai/templates/olive-grove-estate-press-deck.md) (`olive-grove-estate-press-deck`): Real-photo 16:9 Mediterranean olive grove & cold-press estate investment deck with interactive terroir parcel map and yield model.
+- [Principal Product Designer Resume](https://vibefather.ai/templates/principal-product-designer-resume.md) (`principal-product-designer-resume`): Dual-mode interactive editorial designer resume and clean 1-page ATS print CV with case-study metrics drawer and token inspector.
+- [Multi-Currency Treasury Cashflow Console](https://vibefather.ai/templates/multi-currency-treasury-cashflow-console.md) (`multi-currency-treasury-cashflow-console`): Editorial daylight CFO treasury console with 5-currency accounts, 13-week cashflow waterfall, FX shock slider, and CSV export.
+- [Mass-Timber Urban Housing Deck](https://vibefather.ai/templates/mass-timber-urban-housing-deck.md) (`mass-timber-urban-housing-deck`): 16:9 warm architectural mass-timber housing pitch deck with live CLT vs concrete carbon simulator and mixed-use floorplan SVG.
+- [Swiss Kinetic Typography Poster Studio](https://vibefather.ai/templates/swiss-kinetic-typography-poster-studio.md) (`swiss-kinetic-typography-poster-studio`): International Typographic Style kinetic poster studio with 6 Swiss grids, motion scrubber, 2x PNG Canvas & SVG export.
+- [Offline Flight Boarding Pass Trip Wallet](https://vibefather.ai/templates/offline-flight-boarding-pass-trip-wallet.md) (`offline-flight-boarding-pass-trip-wallet`): Zero-bezel offline mobile boarding pass wallet PWA with perforated passes, interactive cabin seat map, and layover timeline.
+- [Tactile Polyrhythm Metronome Trainer Lab](https://vibefather.ai/templates/tactile-polyrhythm-metronome-trainer-lab.md) (`tactile-polyrhythm-metronome-trainer-lab`): Horological Web Audio API polyrhythm trainer with rotating beat rings, rotary aluminum BPM dial, Tap Tempo, and speed ramp.
+- [Bento Milestone Metric Card Studio](https://vibefather.ai/templates/bento-milestone-metric-card-studio.md) (`bento-milestone-metric-card-studio`): Modular founder milestone & MRR bento card designer with 6 editorial themes, aspect ratios, and offline 2x PNG Canvas export.
+- [Family Office Private Wealth Deck](https://vibefather.ai/templates/family-office-private-wealth-deck.md) (`family-office-private-wealth-deck`): 16:9 multi-generational family office mandate deck with 20-year endowment simulator, correlation heatmap, and print PDF.
+- [App Store Screenshot Mockup Studio](https://vibefather.ai/templates/app-store-screenshot-mockup-studio.md) (`app-store-screenshot-mockup-studio`): Panoramic 5-slide mobile store screenshot studio with cross-slide mesh backdrops, custom screenshot upload, and 2x PNG export.
+- [Tactile Film Color Grading LUT Lab](https://vibefather.ai/templates/tactile-film-color-grading-lut-lab.md) (`tactile-film-color-grading-lut-lab`): Darkroom cinema color-grading desk with live Canvas RGB scopes, 3-way color wheels, Before/After wipe, and .cube 3D LUT export.
+- [Spatial Computing OS Keynote Deck](https://vibefather.ai/templates/spatial-computing-os-keynote-deck.md) (`spatial-computing-os-keynote-deck`): 16:9 interactive spatial-OS hardware & operating system keynote with optical depth demo, PPD slider, and BOM teardown SVG.
+- [Custom Wooden Surfboard Shaper Studio](https://vibefather.ai/templates/custom-wooden-surfboard-shaper-studio.md) (`custom-wooden-surfboard-shaper-studio`): Sun-drenched coastal craft website for a hollow cedar surfboard shaper with 4 real photos, SVG board outline & volume calculator.
+- [Artisanal Sourdough Bakery Mill House](https://vibefather.ai/templates/artisanal-sourdough-bakery-mill-house.md) (`artisanal-sourdough-bakery-mill-house`): Daylight editorial website for a stone-milled grain sourdough bakery with 4 real photos, live oven schedule, and loaf pre-order.
+- [Specialty Fragrance Maison Launch Deck](https://vibefather.ai/templates/specialty-fragrance-maison-launch-deck.md) (`specialty-fragrance-maison-launch-deck`): Real-photo 16:9 haute parfumerie brand launch deck with an interactive olfactory pyramid explorer and omnichannel margin simulator.
+- [Handcrafted Kitchen Knife Forge](https://vibefather.ai/templates/handcrafted-kitchen-knife-forge.md) (`handcrafted-kitchen-knife-forge`): Dark-forge editorial craft website for a culinary knife blacksmith with 4 real photos, blade configurator, and waterstone guide.
+- [Nordic Eco Resort Development Deck](https://vibefather.ai/templates/nordic-eco-resort-development-deck.md) (`nordic-eco-resort-development-deck`): Real-photo 16:9 Nordic architectural eco-resort investment deck with an interactive site masterplan SVG and RevPAR financial model.
+- [Distributed Job Queue Cron Scheduler UI](https://vibefather.ai/templates/distributed-job-queue-cron-scheduler-ui.md) (`distributed-job-queue-cron-scheduler-ui`): Backend job queue & cron scheduler console with a live 5-field visual Cron builder, next-10 schedule parser, and dead-letter retry desk.
+- [Open Source Repo Social Preview Studio](https://vibefather.ai/templates/open-source-repo-social-preview-studio.md) (`open-source-repo-social-preview-studio`): Offline 1280x640 Open Graph repository banner studio with 6 dev themes, SVG emblems, live unfurl mockup, and 2x Canvas PNG export.
+- [Tactile Lo-Fi Tape Loop Audio Deck](https://vibefather.ai/templates/tactile-lo-fi-tape-loop-audio-deck.md) (`tactile-lo-fi-tape-loop-audio-deck`): Warm vintage 4-track lo-fi cassette loop machine with spinning SVG reels, Web Audio 4-stem synth, tape speed & flutter knobs, and VU meter.
+- [Enterprise Data Lakehouse Pitch Deck](https://vibefather.ai/templates/enterprise-data-lakehouse-pitch-deck.md) (`enterprise-data-lakehouse-pitch-deck`): Interactive 16:9 dark-steel data lakehouse investor deck with a 500TB query latency simulator, decoupled architecture, and TCO model.
+- [Cloud FinOps Kubernetes Cost Dashboard](https://vibefather.ai/templates/cloud-finops-kubernetes-cost-dashboard.md) (`cloud-finops-kubernetes-cost-dashboard`): B2B Kubernetes FinOps console with interactive namespace cost-vs-waste treemap, right-sizing & spot sliders, and live savings queue.
+- [Annual Recap Story Card Studio](https://vibefather.ai/templates/annual-recap-story-card-studio.md) (`annual-recap-story-card-studio`): Offline 9:16 & 1:1 annual recap card studio with 6 holographic/editorial themes, 5 story cards, and crisp 2x HTML Canvas PNG export.
+- [API Webhook Inspector Replay Console](https://vibefather.ai/templates/api-webhook-inspector-replay-console.md) (`api-webhook-inspector-replay-console`): Developer webhook debugging console with live Web Crypto HMAC SHA-256 verification, JSON payload tree, and event replay simulator.
+- [Mechanical Keyboard Switch Sound Lab](https://vibefather.ai/templates/mechanical-keyboard-switch-sound-lab.md) (`mechanical-keyboard-switch-sound-lab`): Interactive 65% mechanical keyboard studio with 5 Web Audio switch acoustic profiles, live WPM sprint, heatmap, and 4 keycap themes.
+- [Clean Energy Microgrid Dashboard](https://vibefather.ai/templates/clean-energy-microgrid-dashboard.md) (`clean-energy-microgrid-dashboard`): Industrial SCADA solar, battery & EV microgrid operations console with live animated SVG power flow, island mode, and breaker controls.
+- [Voice AI Contact Center Pitch Deck](https://vibefather.ai/templates/voice-ai-contact-center-pitch-deck.md) (`voice-ai-contact-center-pitch-deck`): Interactive 16:9 dark sonic-studio Voice AI investor deck with a live 310ms latency waterfall simulator and call-deflection ROI model.
+- [Spatial Audio Synth Patch Bay Lab](https://vibefather.ai/templates/spatial-audio-synth-patch-bay-lab.md) (`spatial-audio-synth-patch-bay-lab`): Web Audio modular Eurorack synthesizer with draggable rotary knobs, clickable SVG patch cables, 3D XY panner, and oscilloscope.
+- [Fintech Cross Border Payments Deck](https://vibefather.ai/templates/fintech-cross-border-payments-deck.md) (`fintech-cross-border-payments-deck`): Interactive 16:9 Swiss treasury fintech pitch deck with a live FX corridor spread simulator, liquidity schematic, and GMV ROI model.
+- [Social Media Carousel Slide Designer](https://vibefather.ai/templates/social-media-carousel-slide-designer.md) (`social-media-carousel-slide-designer`): Offline 4:5 & 1:1 social carousel studio with 6 designer themes, live multi-slide editor, and crisp 2x HTML Canvas PNG export.
+- [Tactile Pomodoro Focus Timer Desk](https://vibefather.ai/templates/tactile-pomodoro-focus-timer-desk.md) (`tactile-pomodoro-focus-timer-desk`): Industrial tactile deep-work timer with draggable rotary dial, Web Audio clicks & ambient soundscape mixer, and task queue.
+- [Autonomous Warehouse Robotics Deck](https://vibefather.ai/templates/autonomous-warehouse-robotics-deck.md) (`autonomous-warehouse-robotics-deck`): Interactive 16:9 robotics investor deck with a live SVG warehouse fleet simulator, sensor safety stack, and RaaS ROI calculator.
+- [Reading List Book Tracker Mobile App](https://vibefather.ai/templates/reading-list-book-tracker-mobile-app.md) (`reading-list-book-tracker-mobile-app`): Zero-bezel mobile-first book tracker PWA with tactile SVG covers, live page logger, goal ring, quote drawer, and localStorage sync.
+- [Music Festival Companion Mobile App](https://vibefather.ai/templates/music-festival-companion-mobile-app.md) (`music-festival-companion-mobile-app`): Zero-bezel mobile-first festival PWA with multi-stage timetable, clash detector, My Lineup builder, SVG grounds map, and offline save.
+- [Career Switcher Skills First Resume](https://vibefather.ai/templates/career-switcher-skills-first-resume.md) (`career-switcher-skills-first-resume`): Dual-mode interactive skills-first resume and ATS-printable PDF CV for career pivoters, with a Skill Bridge Mapper and Capstone Proofs.
+- [Sales Growth Leader Resume](https://vibefather.ai/templates/sales-growth-leader-resume.md) (`sales-growth-leader-resume`): Dual-mode ATS-printable and interactive VP Sales & Growth Leader CV with ARR and quota charts.
+- [Certification Exam Mock Test App](https://vibefather.ai/templates/certification-exam-mock-test-app.md) (`certification-exam-mock-test-app`): Zero-bezel mobile certification exam simulator with timed/study modes, flag grid, and domain analytics.
+- [Quantum Computing Hardware Roadmap Deck](https://vibefather.ai/templates/quantum-computing-hardware-roadmap-deck.md) (`quantum-computing-hardware-roadmap-deck`): 16:9 dark quantum processor roadmap deck with interactive qubit lattice, cryostat inspector, and PDF.
+- [Climate Grid Battery Storage Pitch Deck](https://vibefather.ai/templates/climate-grid-battery-storage-pitch-deck.md) (`climate-grid-battery-storage-pitch-deck`): 16:9 clean-energy grid battery storage deck with interactive 24h dispatch simulator, IRR model, and PDF.
+- [Cybersecurity Incident Postmortem Deck](https://vibefather.ai/templates/cybersecurity-incident-postmortem-deck.md) (`cybersecurity-incident-postmortem-deck`): 16:9 dark security & SRE postmortem deck with interactive blast-radius graph, MTTR simulator, and PDF.
+- [Group Expense Split Bill App](https://vibefather.ai/templates/group-expense-split-bill-app.md) (`group-expense-split-bill-app`): Zero-bezel mobile group bill-split PWA with exact debt simplification, split modes, and settle up.
+- [Developer Ecosystem Report Deck](https://vibefather.ai/templates/developer-ecosystem-report-deck.md) (`developer-ecosystem-report-deck`): 16:9 Swiss data-journalism developer ecosystem report deck with interactive SVG charts and PDF print.
+- [Certificate Award Diploma Generator](https://vibefather.ai/templates/certificate-award-diploma-generator.md) (`certificate-award-diploma-generator`): Offline course certificate and diploma studio with 4 editorial themes, gold seal, batch names, and 2x PNG.
+- [Tactile Desk Clock Ambient Dashboard](https://vibefather.ai/templates/tactile-desk-clock-ambient-dashboard.md) (`tactile-desk-clock-ambient-dashboard`): Mechanical split-flap & analog desk clock with Pomodoro timer, Web Audio chime, and world zones.
+- [Restaurant POS Interface](https://vibefather.ai/templates/restaurant-pos-interface.md) (`restaurant-pos-interface`): Touch-first restaurant POS terminal with live floor map, course firing, split check, and KDS queue.
+- [Semiconductor Chip Company Website](https://vibefather.ai/templates/semiconductor-chip-company-website.md) (`semiconductor-chip-company-website`): AI silicon & semiconductor architecture site with interactive SVG die floorplan and benchmark lab.
+- [Bespoke Handwoven Wool Rug Atelier](https://vibefather.ai/templates/bespoke-handwoven-wool-rug-atelier.md) (`bespoke-handwoven-wool-rug-atelier`): Botanical-dyed handwoven wool rug atelier with real photography, SVG room-scale configurator, and swatches.
+- [Digital Business Card Vcard Designer](https://vibefather.ai/templates/digital-business-card-vcard-designer.md) (`digital-business-card-vcard-designer`): Offline digital business card studio with live QR code, 3D card flip, .vcf contact download, and 2x PNG.
+- [Interactive Color Palette Contrast Lab](https://vibefather.ai/templates/interactive-color-palette-contrast-lab.md) (`interactive-color-palette-contrast-lab`): OKLCH design-system palette builder with live WCAG AA/AAA matrix, CVD simulator, and CSS export.
+- [Bespoke Mechanical Fountain Pen Atelier](https://vibefather.ai/templates/bespoke-mechanical-fountain-pen-atelier.md) (`bespoke-mechanical-fountain-pen-atelier`): Urushi & brass fountain pen atelier with real photography, live Canvas nib simulator, and configurator.
+- [Artisanal Matcha Tea Tasting Room](https://vibefather.ai/templates/artisanal-matcha-tea-tasting-room.md) (`artisanal-matcha-tea-tasting-room`): Kyoto ceremonial matcha tasting room with real photography, cultivar explorer, and whisk timer.
+- [Feature Release Announcement Card Studio](https://vibefather.ai/templates/feature-release-announcement-card-studio.md) (`feature-release-announcement-card-studio`): Create and export 2x PNG SaaS changelog and launch cards with live code-drawn mockups.
+- [Tactile Beat Pad Drum Sequencer](https://vibefather.ai/templates/tactile-beat-pad-drum-sequencer.md) (`tactile-beat-pad-drum-sequencer`): Hardware-inspired Web Audio 16-step beat pad groovebox with synth engine, oscilloscope, and URL sharing.
+- [Bespoke Architectural Lighting Atelier](https://vibefather.ai/templates/bespoke-architectural-lighting-atelier.md) (`bespoke-architectural-lighting-atelier`): Sculptural alabaster & brass lighting foundry with 4 Nano Banana photos, live 2200K-4000K Kelvin dimmer, and trade sheets.
+- [EV Charging Route Companion App](https://vibefather.ai/templates/ev-charging-route-companion-app.md) (`ev-charging-route-companion-app`): Mobile-first EV fast-charger map & road-trip range planner PWA with live SoC charging curve gauge and battery settings.
+- [Running Cycling Route Tracker App](https://vibefather.ai/templates/running-cycling-route-tracker-app.md) (`running-cycling-route-tracker-app`): Mobile-first running & cycling PWA with simulated live GPS map recorder, elevation profile, PR badges, and gear tracker.
+- [Independent Film Director Pitch Deck](https://vibefather.ai/templates/independent-film-director-pitch-deck.md) (`independent-film-director-pitch-deck`): 16:9 35mm cinema director's treatment & financing lookbook in charcoal & tungsten amber with 4 Nano Banana film stills.
+- [Botanical Skincare Brand Launch Deck](https://vibefather.ai/templates/botanical-skincare-brand-launch-deck.md) (`botanical-skincare-brand-launch-deck`): 16:9 clean-beauty investor & buyer pitch deck in alabaster, sage & amber glass with 4 Nano Banana photos and margin lab.
+- [Nordic Timber Sauna Bathhouse](https://vibefather.ai/templates/nordic-timber-sauna-bathhouse.md) (`nordic-timber-sauna-bathhouse`): Architectural cedar & fjord-stone bathhouse flagship with 4 Nano Banana photos, thermal contrast planner, and booking.
+- [Electric Commuter Bicycle Launch Deck](https://vibefather.ai/templates/electric-commuter-bicycle-launch-deck.md) (`electric-commuter-bicycle-launch-deck`): 16:9 Scandinavian urban e-bike launch & Series A mobility keynote with 4 Nano Banana photos and live city-range simulator.
+- [Custom Mechanical Keyboard Atelier](https://vibefather.ai/templates/custom-mechanical-keyboard-atelier.md) (`custom-mechanical-keyboard-atelier`): CNC aluminum 65% keyboard atelier with 4 Nano Banana photos, Web Audio acoustic switch lab, finish configurator, and cart.
+- [Print Cafe Menu Poster Designer](https://vibefather.ai/templates/print-cafe-menu-poster-designer.md) (`print-cafe-menu-poster-designer`): Printable cafe, bakery & bar menu studio with 5 editorial themes, live dietary tags, A4 PDF print, and PNG export.
+- [Freelance Time Invoice Mobile App](https://vibefather.ai/templates/freelance-time-invoice-mobile-app.md) (`freelance-time-invoice-mobile-app`): Mobile-first billable timer & instant invoice PWA with stopwatch, hourly rates, one-tap PDF invoice, and revenue charts.
+- [Pre Seed Startup Teaser Deck](https://vibefather.ai/templates/pre-seed-startup-teaser-deck.md) (`pre-seed-startup-teaser-deck`): Punchy 10-slide 16:9 angel-investor teaser deck with clickable product preview, live market sizing math, and PDF export.
+- [Contemporary Art Exhibition Deck](https://vibefather.ai/templates/contemporary-art-exhibition-deck.md) (`contemporary-art-exhibition-deck`): 16:9 white-cube gallery curatorial & sponsorship deck with Swiss ultramarine grid, Nano Banana museum photos, and floorplan lab.
+- [Fine Dining Culinary Concept Deck](https://vibefather.ai/templates/fine-dining-culinary-concept-deck.md) (`fine-dining-culinary-concept-deck`): 16:9 Michelin-tier restaurant investor pitch in espresso, parchment & brass with Nano Banana culinary photos and unit economics.
+- [Industrial Hardware Launch Keynote Deck](https://vibefather.ai/templates/industrial-hardware-launch-keynote-deck.md) (`industrial-hardware-launch-keynote-deck`): 16:9 precision hardware launch keynote in obsidian & signal orange with Nano Banana studio photos and live acoustic telemetry.
+- [Minimalist Swiss Typography CV](https://vibefather.ai/templates/minimalist-swiss-typography-cv.md) (`minimalist-swiss-typography-cv`): International Typographic Style CV on a 12-column Swiss grid with 1/2-page density toggle, accents, and ATS A4 print CSS.
+- [Spring Physics Time Blocker Calendar](https://vibefather.ai/templates/spring-physics-time-blocker-calendar.md) (`spring-physics-time-blocker-calendar`): Tactile time-blocking calendar with drag-to-create, 15m snap, inbox drag, spring reflow, and Web Audio detent ticks.
+- [Liquid Glass Spatial App Showcase](https://vibefather.ai/templates/liquid-glass-spatial-app-showcase.md) (`liquid-glass-spatial-app-showcase`): Spatial showcase with cursor-reactive refractive glass panels, magnifying dock, live tint & blur lab, and Web Audio detents.
+- [Bespoke Acetate Eyewear Atelier](https://vibefather.ai/templates/bespoke-acetate-eyewear-atelier.md) (`bespoke-acetate-eyewear-atelier`): Hand-carved cellulose-acetate optical and mineral sun-lens atelier with live SVG bridge-fit and tint studio.
+- [Boutique Hotel Concept Proposal Deck](https://vibefather.ai/templates/boutique-hotel-concept-proposal-deck.md) (`boutique-hotel-concept-proposal-deck`): Sun-warmed Mediterranean limestone 12-slide boutique hotel concept and investor deck with interactive RevPAR modeler.
+- [Frontend Design Engineer Resume](https://vibefather.ai/templates/frontend-design-engineer-resume.md) (`frontend-design-engineer-resume`): Dual-mode interactive Design Engineer resume with live embedded UI craft proofs and strict ATS printable A4 PDF.
+- [Comparison Infographic Chart Studio](https://vibefather.ai/templates/comparison-infographic-chart-studio.md) (`comparison-infographic-chart-studio`): Publication-grade social infographic and benchmark chart card studio with 4 layouts and offline 2x PNG/SVG export.
+- [Interactive Type Foundry Specimen Site](https://vibefather.ai/templates/interactive-type-foundry-specimen-site.md) (`interactive-type-foundry-specimen-site`): Avant-garde independent Swiss type foundry showcasing 4 self-hosted font families with live type tester and glyph lab.
+- [Business Proposal One Pager Studio](https://vibefather.ai/templates/business-proposal-one-pager-studio.md) (`business-proposal-one-pager-studio`): Split-screen client proposal and executive one-pager studio with 4 themes, pricing math, PNG & A4 PDF export.
+- [Tactile Sound Micro Interaction Lab](https://vibefather.ai/templates/tactile-sound-micro-interaction-lab.md) (`tactile-sound-micro-interaction-lab`): Industrial hardware-inspired 16-specimen tactile UI and Web Audio sound-design workbench with live oscilloscope.
+- [Event Sponsorship Prospectus Deck](https://vibefather.ai/templates/event-sponsorship-prospectus-deck.md) (`event-sponsorship-prospectus-deck`): High-contrast pitch-black and acid-volt 11-slide conference sponsorship deck with interactive expo floorplan ROI.
+- [UX Research Findings Insights Deck](https://vibefather.ai/templates/ux-research-findings-insights-deck.md) (`ux-research-findings-insights-deck`): Warm synthesis-lab 11-slide UX research readout deck with interactive checkout usability funnel explorer.
+- [Luxury Fashion Lookbook Keynote Deck](https://vibefather.ai/templates/luxury-fashion-lookbook-keynote-deck.md) (`luxury-fashion-lookbook-keynote-deck`): Parisian haute-minimalism 12-slide capsule lookbook and buyer keynote with atelier plates and margin planner.
+- [Architectural Competition Concept Deck](https://vibefather.ai/templates/architectural-competition-concept-deck.md) (`architectural-competition-concept-deck`): Brutalist travertine 12-slide museum architecture competition deck with real architectural plates and SVG solar massing studio.
+- [Annual Performance Promotion Deck](https://vibefather.ai/templates/annual-performance-promotion-deck.md) (`annual-performance-promotion-deck`): Crisp Silicon-Valley bento 11-slide annual review and staff promotion packet with interactive impact matrix.
+- [Sustainability ESG Impact Report Deck](https://vibefather.ai/templates/sustainability-esg-impact-report-deck.md) (`sustainability-esg-impact-report-deck`): Editorial data-journalism 12-slide ESG impact report deck with interactive Scope 1/2/3 net-zero calculator.
+- [Board Update Financial Metrics Deck](https://vibefather.ai/templates/board-update-financial-metrics-deck.md) (`board-update-financial-metrics-deck`): Financial-monograph 12-slide SaaS CEO board deck with interactive ARR waterfall bridge and runway modeler.
+- [SaaS Security Architecture Review Deck](https://vibefather.ai/templates/saas-security-architecture-review-deck.md) (`saas-security-architecture-review-deck`): Dark technical-blueprint 12-slide CISO security review deck with interactive clickable zero-trust topology.
+- [Brand Rebrand Reveal Presentation](https://vibefather.ai/templates/brand-rebrand-reveal-presentation.md) (`brand-rebrand-reveal-presentation`): Swiss-Bauhaus 12-slide brand rebrand reveal deck with interactive before/after split curtain and live token sandbox.
+- [Zen Ink Editorial Business Deck](https://vibefather.ai/templates/zen-ink-editorial-business-deck.md) (`zen-ink-editorial-business-deck`): East-meets-West rice-paper and vermilion-seal 12-slide cultural brand keynote with interactive spatial simulator.
+- [Botanical Indigo Silk Atelier](https://vibefather.ai/templates/botanical-indigo-silk-atelier.md) (`botanical-indigo-silk-atelier`): Living-vat fermented indigo and botanical natural-dye raw silk atelier with live SVG immersion chromatic studio.
+- [Bespoke Analog Turntable Atelier](https://vibefather.ai/templates/bespoke-analog-turntable-atelier.md) (`bespoke-analog-turntable-atelier`): Precision solid-slate and phosphor-bronze analog turntable workshop with live SVG tonearm tracking geometry studio.
+- [Architectural Stained Glass Atelier](https://vibefather.ai/templates/architectural-stained-glass-atelier.md) (`architectural-stained-glass-atelier`): Modernist mouth-blown antique glass and lead-came light-wall studio with live SVG solar azimuth facade studio.
+- [Wood-Fired Stoneware Kiln Atelier](https://vibefather.ai/templates/wood-fired-stoneware-kiln-atelier.md) (`wood-fired-stoneware-kiln-atelier`): Rural anagama wood-fired stoneware and pine-ash glaze pottery atelier with live SVG kiln thermal firing studio.
+- [Bespoke Concert Grand Piano Atelier](https://vibefather.ai/templates/bespoke-concert-grand-piano-atelier.md) (`bespoke-concert-grand-piano-atelier`): Hand-built alpine spruce concert grand piano atelier with craft plates and live SVG harmonic overtone studio.
+- [Heritage Bonsai & Moss Conservatory](https://vibefather.ai/templates/heritage-bonsai-moss-conservatory.md) (`heritage-bonsai-moss-conservatory`): Architectural hinoki cedar bonsai and moss conservatory with botanical plates and live SVG 4-season care planner.
+- [Artisan Urushi Fountain Pen Atelier](https://vibefather.ai/templates/artisan-urushi-fountain-pen-atelier.md) (`artisan-urushi-fountain-pen-atelier`): Hand-turned ebonite and tamenuri urushi fountain pen atelier with craft plates and live SVG nib-grind stroke studio.
+- [Hand-Hammered Copper Cookware Atelier](https://vibefather.ai/templates/hand-hammered-copper-cookware-atelier.md) (`hand-hammered-copper-cookware-atelier`): Normandy hand-hammered 3mm tin-lined copper cookware atelier with craft photography and live SVG thermal response comparator.
+- [Single-Estate Olive Oil Grove & Mill](https://vibefather.ai/templates/single-estate-olive-oil-grove-mill.md) (`single-estate-olive-oil-grove-mill`): Sunlit Mediterranean olive grove and cold-press stone mill with harvest photography and live SVG polyphenol tasting radar.
+- [Horn Speaker & Tube Audio Atelier](https://vibefather.ai/templates/horn-speaker-tube-audio-atelier.md) (`horn-speaker-tube-audio-atelier`): Hand-laminated birch acoustic horn speakers and 300B tube amps with twilight photography and live SVG room acoustics studio.
+- [Fine-Paper & Letterpress Bindery](https://vibefather.ai/templates/fine-paper-letterpress-bindery.md) (`fine-paper-letterpress-bindery`): Botanical cotton-rag paper mill, cast-iron letterpress printshop, and hand-stitched monograph bindery with tactile SVG edition specifier.
+- [Nordic Architectural Timber Cabin Studio](https://vibefather.ai/templates/nordic-architectural-timber-cabin-studio.md) (`nordic-architectural-timber-cabin-studio`): Nordic charred-larch and CLT glass cabin studio with twilight photography, SVG floor-plan configurator, and off-grid estimator.
+- [Bespoke Leather Saddlery Trunk Atelier](https://vibefather.ai/templates/bespoke-leather-saddlery-trunk-atelier.md) (`bespoke-leather-saddlery-trunk-atelier`): Heirloom bridle-leather trunk atelier with Leica craft photos, patina aging slider, and brass monogram builder.
+- [Artisan Sake Brewery Tasting House](https://vibefather.ai/templates/artisan-sake-brewery-tasting-house.md) (`artisan-sake-brewery-tasting-house`): Mountain sake kura brewery and cedar tasting room with atmospheric photography, SVG rice-polishing flavor explorer, and flight booking.
+- [Architectural Stone Quarry Studio](https://vibefather.ai/templates/architectural-stone-quarry-studio.md) (`architectural-stone-quarry-studio`): Monolithic marble, travertine, and basalt quarry showcase with interactive surface finish comparator and architect sample crate.
+- [Smart Wearable Ring Brand Store](https://vibefather.ai/templates/smart-wearable-ring-brand-store.md) (`smart-wearable-ring-brand-store`): Titanium biometric smart ring store with macro photography, interactive finish & sizing configurator, sensor lab, and cart.
+- [Island Gin Distillery Website](https://vibefather.ai/templates/island-gin-distillery-website.md) (`island-gin-distillery-website`): Atmospheric coastal botanical distillery flagship with editorial photography, Copper Still Blend Lab, tide calendar, and tour booking.
+- [Salon Fitness Membership Booking App](https://vibefather.ai/templates/salon-fitness-membership-booking-app.md) (`salon-fitness-membership-booking-app`): Mobile-first boutique movement & wellness studio booking PWA with class schedule, credit pass, QR check-in and waitlist.
+- [Year In Review Data Card Generator](https://vibefather.ai/templates/year-in-review-data-card-generator.md) (`year-in-review-data-card-generator`): Interactive annual recap poster & 5-slide story generator with 3 presets, 4 art themes and native 2x Canvas PNG export.

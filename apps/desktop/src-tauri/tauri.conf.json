@@ -15,14 +15,14 @@
       {
         "label": "main",
         "title": "Aeye",
-        "width": 400,
-        "height": 640,
-        "minWidth": 360,
-        "minHeight": 540,
+        "width": 1000,
+        "height": 680,
+        "minWidth": 820,
+        "minHeight": 560,
         "resizable": true,
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
-        "backgroundColor": "#0f1115"
+        "backgroundColor": "#111518"
       }
     ],
     "security": {

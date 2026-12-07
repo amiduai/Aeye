@@ -41,10 +41,14 @@ export function encodePairingUri(payload: PairingPayload): string {
 export function decodePairingUri(uri: string): PairingPayload | null {
   try {
     const trimmed = uri.trim();
-    if (!trimmed.startsWith('aeye://pair?')) {
+    let query = '';
+    if (trimmed.startsWith('aeye://pair?')) {
+      query = trimmed.slice('aeye://pair?'.length);
+    } else if (/^(?:v=\d+&)?ips=/.test(trimmed) && trimmed.includes('token=')) {
+      query = trimmed;
+    } else {
       return null;
     }
-    const query = trimmed.slice('aeye://pair?'.length);
     const map: Record<string, string> = {};
     for (const part of query.split('&')) {
       if (!part) continue;

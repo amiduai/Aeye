@@ -1,13 +1,16 @@
-import { spawn } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type { AgentInfo, AgentSession } from '@aeye/protocol';
+import { promisify } from 'node:util';
+import type { AgentInfo, AgentSession, AgentSessionMessage } from '@aeye/protocol';
+
+const execFileAsync = promisify(execFile);
 import {
   buildImagePrompt,
   buildSpawnEnv,
-  extractTextFromJsonLine,
   findBinary,
+  runAgentCliStream,
   type AgentAdapter,
   type InjectParams,
   type InjectResult,
@@ -38,6 +41,15 @@ function parseAntigravityTitle(rawContent: string): string {
   return inner.length > 64 ? `${inner.slice(0, 64)}…` : inner;
 }
 
+function parseAntigravityUserText(rawContent: string): string {
+  const match = rawContent.match(/<USER_REQUEST>\s*([\s\S]*?)\s*<\/USER_REQUEST>/i);
+  const body = match ? match[1] : rawContent;
+  return body
+    .replace(/<ADDITIONAL_METADATA>[\s\S]*?<\/ADDITIONAL_METADATA>/gi, '')
+    .replace(/<USER_SETTINGS_CHANGE>[\s\S]*?<\/USER_SETTINGS_CHANGE>/gi, '')
+    .trim();
+}
+
 export class AntigravityAdapter implements AgentAdapter {
   readonly id = 'antigravity' as const;
   readonly name = 'Antigravity';
@@ -62,63 +74,212 @@ export class AntigravityAdapter implements AgentAdapter {
   }
 
   async listSessions(limit = 20): Promise<AgentSession[]> {
-    if (!fs.existsSync(this.brainRoot)) return [];
+    const candidatesMap = new Map<string, AgentSession>();
 
-    let entries: fs.Dirent[];
+    if (fs.existsSync(this.brainRoot)) {
+      let entries: fs.Dirent[] = [];
+      try {
+        entries = fs.readdirSync(this.brainRoot, { withFileTypes: true });
+      } catch {
+        entries = [];
+      }
+
+      const brainItems: Array<{ id: string; transcriptPath: string; mtimeMs: number }> = [];
+      for (const entry of entries) {
+        if (!entry.isDirectory()) continue;
+        if (!/^[0-9a-f-]{16,}$/i.test(entry.name)) continue;
+        const transcriptPath = path.join(
+          this.brainRoot,
+          entry.name,
+          '.system_generated',
+          'logs',
+          'transcript.jsonl'
+        );
+        try {
+          const stat = fs.statSync(transcriptPath);
+          if (stat.isFile()) {
+            brainItems.push({ id: entry.name, transcriptPath, mtimeMs: stat.mtimeMs });
+          }
+        } catch {
+          // skip folders without transcript
+        }
+      }
+
+      brainItems.sort((a, b) => b.mtimeMs - a.mtimeMs);
+      for (const item of brainItems.slice(0, limit)) {
+        let title = `会话 ${item.id.slice(0, 8)}`;
+        const firstLine = readFirstLine(item.transcriptPath);
+        if (firstLine) {
+          try {
+            const parsed = JSON.parse(firstLine) as { content?: string };
+            if (typeof parsed.content === 'string') {
+              title = parseAntigravityTitle(parsed.content);
+            }
+          } catch {
+            // keep fallback title
+          }
+        }
+
+        candidatesMap.set(item.id, {
+          id: item.id,
+          agentId: this.id,
+          title,
+          updatedAt: Math.floor(item.mtimeMs),
+        });
+      }
+    }
+
+    // Also include CLI-owned conversations from `agy conversations list`
+    const bin = findBinary(['agy']);
+    if (bin) {
+      try {
+        const { stdout } = await execFileAsync(
+          bin,
+          ['conversations', 'list', '--limit', String(limit), '--sort', 'age'],
+          { env: buildSpawnEnv(), timeout: 4000 }
+        );
+        for (const line of stdout.split('\n')) {
+          const match = line.match(
+            /^([0-9a-f-]{16,})\s+\S+\s+\S+\s+(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2})\s+\S+\s+(.+)$/i
+          );
+          if (!match) continue;
+          const id = match[1];
+          const ts = Date.parse(match[2].replace(' ', 'T')) || Date.now();
+          const title = match[3].trim();
+          if (!candidatesMap.has(id) && title && title !== '(untitled)') {
+            candidatesMap.set(id, {
+              id,
+              agentId: this.id,
+              title: title.length > 64 ? `${title.slice(0, 64)}…` : title,
+              updatedAt: ts,
+            });
+          }
+        }
+      } catch {
+        // ignore CLI listing failure
+      }
+    }
+
+    return Array.from(candidatesMap.values())
+      .sort((a, b) => b.updatedAt - a.updatedAt)
+      .slice(0, limit);
+  }
+
+  async getSessionMessages(sessionId: string, limit = 60): Promise<AgentSessionMessage[]> {
+    if (!sessionId || sessionId === 'new' || !/^[0-9a-zA-Z_-]{8,}$/.test(sessionId)) {
+      return [];
+    }
+
+    const logsDir = path.join(this.brainRoot, sessionId, '.system_generated', 'logs');
+    const fullPath = path.join(logsDir, 'transcript_full.jsonl');
+    const compactPath = path.join(logsDir, 'transcript.jsonl');
+    const targetPath = fs.existsSync(fullPath) ? fullPath : compactPath;
+    if (!fs.existsSync(targetPath)) return [];
+
+    let raw: string;
     try {
-      entries = fs.readdirSync(this.brainRoot, { withFileTypes: true });
+      raw = fs.readFileSync(targetPath, 'utf8');
     } catch {
       return [];
     }
 
-    const candidates: Array<{ id: string; transcriptPath: string; mtimeMs: number }> = [];
-    for (const entry of entries) {
-      if (!entry.isDirectory()) continue;
-      // UUID-like conversation folders only (skip tempmediaStorage etc.)
-      if (!/^[0-9a-f-]{16,}$/i.test(entry.name)) continue;
-      const transcriptPath = path.join(
-        this.brainRoot,
-        entry.name,
-        '.system_generated',
-        'logs',
-        'transcript.jsonl'
-      );
+    const messages: AgentSessionMessage[] = [];
+    for (const line of raw.split('\n')) {
+      if (!line.trim()) continue;
+      let obj: Record<string, unknown>;
       try {
-        const stat = fs.statSync(transcriptPath);
-        if (stat.isFile()) {
-          candidates.push({ id: entry.name, transcriptPath, mtimeMs: stat.mtimeMs });
-        }
+        obj = JSON.parse(line) as Record<string, unknown>;
       } catch {
-        // skip folders without transcript
+        continue;
       }
-    }
 
-    candidates.sort((a, b) => b.mtimeMs - a.mtimeMs);
-    const sessions: AgentSession[] = [];
+      const stepIdx = typeof obj.step_index === 'number' ? obj.step_index : messages.length;
+      const createdAt =
+        typeof obj.created_at === 'string' ? Date.parse(obj.created_at) || undefined : undefined;
 
-    for (const item of candidates.slice(0, limit)) {
-      let title = `会话 ${item.id.slice(0, 8)}`;
-      const firstLine = readFirstLine(item.transcriptPath);
-      if (firstLine) {
-        try {
-          const parsed = JSON.parse(firstLine) as { content?: string };
-          if (typeof parsed.content === 'string') {
-            title = parseAntigravityTitle(parsed.content);
-          }
-        } catch {
-          // keep fallback title
+      if (obj.type === 'USER_INPUT') {
+        const rawText = typeof obj.content === 'string' ? parseAntigravityUserText(obj.content) : '';
+        const mediaList = Array.isArray(obj.media)
+          ? obj.media
+              .map((m) => {
+                if (typeof m === 'string') return path.basename(m);
+                if (m && typeof m === 'object') {
+                  const rec = m as Record<string, unknown>;
+                  const p = rec.path || rec.uri || rec.filePath || rec.name;
+                  return typeof p === 'string' ? path.basename(p) : '';
+                }
+                return '';
+              })
+              .filter(Boolean)
+          : [];
+        if (rawText || mediaList.length) {
+          messages.push({
+            id: `ag_${stepIdx}`,
+            role: 'user',
+            text: rawText || '[图片/媒体]',
+            attachments: mediaList.length ? mediaList : undefined,
+            createdAt,
+          });
         }
+      } else if (
+        obj.type === 'PLANNER_RESPONSE' &&
+        typeof obj.content === 'string' &&
+        obj.content.trim()
+      ) {
+        messages.push({
+          id: `ag_${stepIdx}`,
+          role: 'assistant',
+          text: obj.content.trim(),
+          createdAt,
+        });
       }
-
-      sessions.push({
-        id: item.id,
-        agentId: this.id,
-        title,
-        updatedAt: Math.floor(item.mtimeMs),
-      });
     }
 
-    return sessions;
+    const safeLimit = Math.min(Math.max(Math.floor(limit), 1), 200);
+    return messages.slice(-safeLimit);
+  }
+
+  private async runCliTurn(
+    bin: string,
+    params: InjectParams,
+    sessionId: string,
+    promptText: string
+  ): Promise<InjectResult> {
+    const args: string[] = [
+      '--output-format=stream-json',
+      '--dangerously-skip-permissions',
+      '--print-timeout=90s',
+      `--add-dir=${params.inboxDir}`,
+    ];
+
+    if (sessionId && sessionId !== 'new') {
+      args.push(`--conversation=${sessionId}`);
+    }
+
+    args.push(`--print=${promptText}`);
+    const cwd = params.cwd && fs.existsSync(params.cwd) ? params.cwd : params.inboxDir;
+
+    try {
+      return await runAgentCliStream({
+        agentId: this.id,
+        bin,
+        args,
+        cwd,
+        sessionId,
+        fallbackResultText: 'Antigravity 已执行完成。',
+        exitLabel: 'agy',
+        onDelta: params.onDelta,
+        signal: params.signal,
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (/print timeout|DEADLINE_EXCEEDED/i.test(msg)) {
+        throw new Error(
+          'agy CLI 响应超时（多为本地 MCP 服务连接阻塞，可在终端运行 agy mcp list 禁用失效的 MCP 后重试）'
+        );
+      }
+      throw err;
+    }
   }
 
   async inject(params: InjectParams): Promise<InjectResult> {
@@ -128,74 +289,35 @@ export class AntigravityAdapter implements AgentAdapter {
     }
 
     const fullPrompt = buildImagePrompt(params.imagePaths, params.prompt);
-    const args: string[] = [
-      '--output-format=stream-json',
-      `--add-dir=${params.inboxDir}`,
-    ];
 
-    if (params.sessionId && params.sessionId !== 'new') {
-      args.push(`--conversation=${params.sessionId}`);
+    try {
+      return await this.runCliTurn(bin, params, params.sessionId, fullPrompt);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      const isTrajectoryMissing =
+        params.sessionId &&
+        params.sessionId !== 'new' &&
+        /trajectory not found|not_found/i.test(msg);
+      if (!isTrajectoryMissing || params.signal?.aborted) {
+        throw err;
+      }
+
+      console.log(
+        `[antigravity] trajectory not found for ${params.sessionId}; bridging recent turns -> new`
+      );
+
+      // Desktop-app trajectories are not indexed by `agy` CLI hub; bridge recent transcript turns into a new CLI turn.
+      const history = await this.getSessionMessages(params.sessionId, 4);
+      const contextLines = history.map((m) => {
+        const who = m.role === 'user' ? 'User' : 'Assistant';
+        const snippet = m.text.length > 300 ? `${m.text.slice(0, 300)}…` : m.text;
+        return `${who}: ${snippet}`;
+      });
+      const bridgedPrompt = contextLines.length
+        ? `[Context from desktop session]\n${contextLines.join('\n\n')}\n\n[Current user request]\n${fullPrompt}`
+        : fullPrompt;
+
+      return await this.runCliTurn(bin, params, 'new', bridgedPrompt);
     }
-
-    args.push(`--print=${fullPrompt}`);
-
-    return await new Promise<InjectResult>((resolve, reject) => {
-      const child = spawn(bin, args, {
-        cwd: params.cwd && fs.existsSync(params.cwd) ? params.cwd : params.inboxDir,
-        env: buildSpawnEnv(),
-        stdio: ['ignore', 'pipe', 'pipe'],
-      });
-
-      let stdoutBuf = '';
-      let stderrBuf = '';
-      let accumulated = '';
-      let finalText = '';
-      let resolvedSessionId = params.sessionId;
-
-      const handleLine = (line: string) => {
-        const extracted = extractTextFromJsonLine(line);
-        if (extracted.sessionId) resolvedSessionId = extracted.sessionId;
-        if (extracted.text) {
-          if (extracted.isFinal) {
-            finalText = extracted.text;
-          } else {
-            accumulated += extracted.text;
-          }
-          params.onDelta(extracted.text);
-        }
-      };
-
-      child.stdout.on('data', (chunk: Buffer) => {
-        stdoutBuf += chunk.toString('utf8');
-        let idx: number;
-        while ((idx = stdoutBuf.indexOf('\n')) !== -1) {
-          const line = stdoutBuf.slice(0, idx);
-          stdoutBuf = stdoutBuf.slice(idx + 1);
-          handleLine(line);
-        }
-      });
-
-      child.stderr.on('data', (chunk: Buffer) => {
-        stderrBuf += chunk.toString('utf8');
-      });
-
-      child.on('error', (err) => reject(err));
-      child.on('close', (code) => {
-        if (stdoutBuf.trim()) handleLine(stdoutBuf);
-        const resultText = (finalText || accumulated).trim();
-        if (code === 0) {
-          resolve({
-            sessionId: resolvedSessionId,
-            finalText: resultText || 'Antigravity 已执行完成。',
-          });
-        } else {
-          reject(
-            new Error(
-              stderrBuf.trim() || resultText || `agy 进程异常退出（code=${code ?? 'unknown'}）`
-            )
-          );
-        }
-      });
-    });
   }
 }

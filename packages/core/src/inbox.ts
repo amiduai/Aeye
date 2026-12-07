@@ -5,8 +5,54 @@ import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import type { InboxBatch, InboxImage, MediaSource } from '@aeye/protocol';
+import { findBinary } from './adapters/types.js';
 
 const execFileAsync = promisify(execFile);
+
+async function extractVideoThumb(videoPath: string, outJpgPath: string): Promise<boolean> {
+  const ffmpegBin = findBinary(['ffmpeg']);
+  if (ffmpegBin) {
+    try {
+      await execFileAsync(
+        ffmpegBin,
+        ['-y', '-i', videoPath, '-ss', '00:00:00.1', '-vframes', '1', '-vf', 'scale=320:-1', '-q:v', '4', outJpgPath],
+        { timeout: 6000 }
+      );
+      if (fs.existsSync(outJpgPath) && fs.statSync(outJpgPath).size > 0) {
+        return true;
+      }
+    } catch {
+      // fall through to macOS qlmanage fallback
+    }
+  }
+
+  if (process.platform === 'darwin') {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aeye-ql-'));
+    try {
+      await execFileAsync('/usr/bin/qlmanage', ['-t', '-s', '320', '-o', tmpDir, videoPath], {
+        timeout: 6000,
+      });
+      const pngName = `${path.basename(videoPath)}.png`;
+      const pngPath = path.join(tmpDir, pngName);
+      if (fs.existsSync(pngPath)) {
+        await execFileAsync(
+          '/usr/bin/sips',
+          ['-s', 'format', 'jpeg', '-s', 'formatOptions', '80', pngPath, '--out', outJpgPath],
+          { timeout: 4000 }
+        );
+        if (fs.existsSync(outJpgPath) && fs.statSync(outJpgPath).size > 0) {
+          return true;
+        }
+      }
+    } catch {
+      // ignore fallback errors
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  }
+
+  return false;
+}
 
 interface IndexSchema {
   version: 1;
@@ -252,21 +298,6 @@ export class InboxManager {
       ext = origExt && ['.mp4', '.mov', '.webm'].includes(origExt) ? origExt : '.mp4';
       mimeType = input.mimeType || 'video/mp4';
       finalBuffer = input.buffer;
-
-      // 为短视频生成专属卡片缩略图
-      if (sharpFn) {
-        try {
-          const svg = `<svg width="320" height="240" xmlns="http://www.w3.org/2000/svg">
-            <rect width="320" height="240" fill="#14171f"/>
-            <circle cx="160" cy="110" r="32" fill="#3b82f6"/>
-            <polygon points="152,96 174,110 152,124" fill="#ffffff"/>
-            <text x="160" y="175" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#f3f5f8" text-anchor="middle">短视频 (MP4)</text>
-          </svg>`;
-          thumbBuffer = await (sharpFn as any)(Buffer.from(svg)).jpeg({ quality: 85 }).toBuffer();
-        } catch {
-          // ignore thumb generation error
-        }
-      }
     } else if (sharpFn) {
       try {
         const rotated = sharpFn(input.buffer).rotate();
@@ -370,7 +401,25 @@ export class InboxManager {
     fs.writeFileSync(absolutePath, finalBuffer);
 
     const thumbPath = path.join(this.thumbsDir, `${id}.jpg`);
-    if (thumbBuffer) {
+    if (isVideo) {
+      const ok = await extractVideoThumb(absolutePath, thumbPath);
+      if (!ok && sharpFn) {
+        try {
+          const svg = `<svg width="320" height="240" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="240" fill="#14171f"/>
+            <circle cx="160" cy="110" r="32" fill="#3b82f6"/>
+            <polygon points="152,96 174,110 152,124" fill="#ffffff"/>
+            <text x="160" y="175" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#f3f5f8" text-anchor="middle">短视频 (MP4)</text>
+          </svg>`;
+          const fallbackBuf = await (sharpFn as any)(Buffer.from(svg))
+            .jpeg({ quality: 85 })
+            .toBuffer();
+          fs.writeFileSync(thumbPath, fallbackBuf);
+        } catch {
+          // ignore
+        }
+      }
+    } else if (thumbBuffer) {
       fs.writeFileSync(thumbPath, thumbBuffer);
     }
 
@@ -456,7 +505,29 @@ export class InboxManager {
     const thumbPath = path.join(this.thumbsDir, `${id}.jpg`);
     if (fs.existsSync(thumbPath)) return thumbPath;
     const img = this.getImage(id);
-    return img ? img.absolutePath : null;
+    if (!img) return null;
+    if (
+      /\.(mp4|mov|webm)$/i.test(img.filename) ||
+      (img.mimeType && img.mimeType.startsWith('video/'))
+    ) {
+      return null;
+    }
+    return img.absolutePath;
+  }
+
+  async resolveThumbPath(id: string): Promise<string | null> {
+    const thumbPath = path.join(this.thumbsDir, `${id}.jpg`);
+    if (fs.existsSync(thumbPath)) return thumbPath;
+    const img = this.getImage(id);
+    if (!img) return null;
+    const isVideo =
+      /\.(mp4|mov|webm)$/i.test(img.filename) ||
+      Boolean(img.mimeType && img.mimeType.startsWith('video/'));
+    if (isVideo) {
+      const ok = await extractVideoThumb(img.absolutePath, thumbPath);
+      return ok ? thumbPath : null;
+    }
+    return img.absolutePath;
   }
 
   deleteImage(id: string): boolean {

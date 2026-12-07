@@ -3,6 +3,7 @@ import type {
   AgentId,
   AgentInfo,
   AgentSession,
+  AgentSessionMessage,
   InjectRequest,
   ServerEvent,
   TaskRecord,
@@ -16,6 +17,7 @@ import { WorkBuddyAdapter } from './workbuddy.js';
 export class AgentRegistry {
   private readonly adapters: Map<AgentId, AgentAdapter>;
   private readonly tasks: Map<string, TaskRecord> = new Map();
+  private readonly controllers: Map<string, AbortController> = new Map();
   private readonly maxTasks = 50;
 
   constructor(customAdapters?: AgentAdapter[]) {
@@ -46,6 +48,19 @@ export class AgentRegistry {
       throw new Error(`未知 Agent: ${agentId}`);
     }
     return adapter.listSessions(limit);
+  }
+
+  async getSessionMessages(
+    agentId: AgentId,
+    sessionId: string,
+    limit = 60
+  ): Promise<AgentSessionMessage[]> {
+    const adapter = this.adapters.get(agentId);
+    if (!adapter) {
+      throw new Error(`未知 Agent: ${agentId}`);
+    }
+    if (!adapter.getSessionMessages) return [];
+    return adapter.getSessionMessages(sessionId, limit);
   }
 
   listTasks(limit = 30): TaskRecord[] {
@@ -90,6 +105,9 @@ export class AgentRegistry {
       if (oldestKey) this.tasks.delete(oldestKey);
     }
 
+    const controller = new AbortController();
+    this.controllers.set(taskId, controller);
+
     params.emit({
       type: 'task.started',
       taskId,
@@ -108,7 +126,9 @@ export class AgentRegistry {
         inboxDir: params.inboxDir,
         imagePaths: params.imagePaths,
         prompt,
+        signal: controller.signal,
         onDelta: (chunk) => {
+          if (controller.signal.aborted) return;
           record.output += chunk;
           record.updatedAt = Date.now();
           params.emit({
@@ -120,6 +140,7 @@ export class AgentRegistry {
         },
       })
       .then((res) => {
+        if (controller.signal.aborted || record.status === 'stopped') return;
         record.sessionId = res.sessionId || record.sessionId;
         record.output = res.finalText || record.output;
         record.status = 'completed';
@@ -134,6 +155,7 @@ export class AgentRegistry {
         });
       })
       .catch((err: unknown) => {
+        if (controller.signal.aborted || record.status === 'stopped') return;
         const message = err instanceof Error ? err.message : String(err);
         record.status = 'error';
         record.error = message;
@@ -146,8 +168,33 @@ export class AgentRegistry {
           message,
           timestamp: record.updatedAt,
         });
+      })
+      .finally(() => {
+        this.controllers.delete(taskId);
       });
 
     return record;
+  }
+
+  stopTask(taskId: string, emit?: (event: ServerEvent) => void): boolean {
+    const record = this.tasks.get(taskId);
+    if (!record || record.status !== 'running') {
+      return false;
+    }
+    record.status = 'stopped';
+    record.updatedAt = Date.now();
+    const controller = this.controllers.get(taskId);
+    if (controller) {
+      controller.abort();
+      this.controllers.delete(taskId);
+    }
+    emit?.({
+      type: 'task.stopped',
+      taskId,
+      agentId: record.agentId,
+      sessionId: record.sessionId,
+      timestamp: record.updatedAt,
+    });
+    return true;
   }
 }

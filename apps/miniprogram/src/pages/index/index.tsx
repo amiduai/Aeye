@@ -1,11 +1,26 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Taro, { useDidShow } from '@tarojs/taro';
-import { Camera, ScrollView, Text, View, type CommonEvent } from '@tarojs/components';
-import type { AgentId, AgentInfo, AgentSession, CaptureMode, ServerEvent } from '@aeye/protocol';
+import { Camera, Text, View, type CommonEvent } from '@tarojs/components';
+import type {
+  AgentId,
+  AgentInfo,
+  AgentSession,
+  AgentSessionMessage,
+  CaptureMode,
+  InboxImage,
+  ServerEvent,
+} from '@aeye/protocol';
 import {
+  buildImageUrl,
   checkHealth,
+  clearConnection,
+  deleteInboxImage,
+  extractErrorMessage,
   fetchAgents,
+  fetchInbox,
+  fetchSessionMessages,
   fetchSessions,
+  fetchTaskDetail,
   injectImages,
   loadCaptureMode,
   loadCopyToClipboard,
@@ -17,15 +32,34 @@ import {
   saveCopyToClipboard,
   saveSelectedTarget,
   saveWaitAgentReply,
+  stopTask,
   uploadLocalImage,
   wsManager,
   type SavedConnection,
   type SelectedTarget,
 } from '../../services/aeyeClient';
-import { AppIcon, type AppIconName } from '../../components/AppIcon';
-import { BrandHeader } from '../../components/BrandHeader';
+import {
+  loadSavedThemeIndex,
+  MINI_THEMES,
+  saveThemeIndex,
+  syncNativeBarTheme,
+} from '../../services/theme';
 import { ManualPairModal } from '../../components/ManualPairModal';
-import { getCaptureModeOption, SettingsSheet } from '../../components/SettingsSheet';
+import { AgentBadge, VectorIcon } from '../../components/VectorIcon';
+import { BottomTabs } from '../../components/v18/BottomTabs';
+import { CaptureHud, type CaptureHudMode } from '../../components/v18/CaptureHud';
+import { CaptureSettingsView } from '../../components/v18/CaptureSettingsView';
+import {
+  ChatView,
+  type ChatAttachment,
+  type ChatMessage,
+  type QueuedChatItem,
+} from '../../components/v18/ChatView';
+import { FilesView } from '../../components/v18/FilesView';
+import { HeaderBar, type V18Screen } from '../../components/v18/HeaderBar';
+import { HomeViews } from '../../components/v18/HomeViews';
+import { NavDrawer } from '../../components/v18/NavDrawer';
+import { UiPracticeView } from '../../components/v18/UiPracticeView';
 import './index.scss';
 
 const DEFAULT_AGENTS: AgentInfo[] = [
@@ -35,21 +69,11 @@ const DEFAULT_AGENTS: AgentInfo[] = [
   { id: 'claude', name: 'Claude', cliName: 'claude', available: false },
 ];
 
-const WAVEFORM_BARS = [
-  14, 26, 40, 22, 12, 32, 48, 20, 30, 42, 24, 14, 34, 26, 38, 18, 12, 28, 36, 16,
-];
-
-type ScreenView = 'camera' | 'agent_picker';
-type SendState = 'ready' | 'sending' | 'sent' | 'error';
-
-function formatRelativeTime(timestamp?: number): string {
-  if (!timestamp) return '';
-  const diffSec = Math.floor((Date.now() - timestamp) / 1000);
-  if (diffSec < 60) return '刚刚';
-  if (diffSec < 3600) return `${Math.floor(diffSec / 60)}分钟前`;
-  if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}小时前`;
-  return `${Math.floor(diffSec / 86400)}天前`;
-}
+const MODE_SHORT_LABEL: Record<CaptureMode, string> = {
+  save_only: '仅保存',
+  inject_input: '注入输入框',
+  auto_send: '发送并执行',
+};
 
 function formatDuration(sec: number): string {
   const m = Math.floor(sec / 60);
@@ -57,29 +81,32 @@ function formatDuration(sec: number): string {
   return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
 }
 
-function getAgentIcon(agentId: AgentId, active: boolean): AppIconName {
-  if (agentId === 'codex') return active ? 'bot-accent' : 'bot-light';
-  if (agentId === 'antigravity') return active ? 'sparkles-accent' : 'sparkles-light';
-  if (agentId === 'claude') return active ? 'sparkles-accent' : 'sparkles-light';
-  return active ? 'briefcase-accent' : 'briefcase-light';
-}
-
 export default function IndexPage() {
+  const [themeIndex, setThemeIndex] = useState<number>(() => loadSavedThemeIndex());
+  const theme = MINI_THEMES[themeIndex] ?? MINI_THEMES[2];
+
   const [conn, setConn] = useState<SavedConnection | null>(null);
   const [online, setOnline] = useState(false);
-  const [screenView, setScreenView] = useState<ScreenView>('camera');
+  const [reconnecting, setReconnecting] = useState(false);
+
+  const [screen, setScreen] = useState<V18Screen>(() =>
+    loadSavedConnection() ? 'capture' : 'scan'
+  );
+  const [workspaceMode, setWorkspaceMode] = useState<'capture' | 'chat'>('capture');
+  const [settingsReturnTo, setSettingsReturnTo] = useState<V18Screen>('capture');
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [captureHud, setCaptureHud] = useState<CaptureHudMode>(null);
+  const [showManualPair, setShowManualPair] = useState(false);
+
   const [captureMode, setCaptureMode] = useState<CaptureMode>(() => loadCaptureMode());
   const [copyToClipboard, setCopyToClipboard] = useState<boolean>(() => loadCopyToClipboard());
   const [waitAgentReply, setWaitAgentReply] = useState<boolean>(() => loadWaitAgentReply());
-  const [showSettings, setShowSettings] = useState(false);
-  const [showManualPair, setShowManualPair] = useState(false);
 
   const [agents, setAgents] = useState<AgentInfo[]>(DEFAULT_AGENTS);
   const [target, setTarget] = useState<SelectedTarget>(() => loadSelectedTarget());
-  const [expandedAgentId, setExpandedAgentId] = useState<AgentId | null>(null);
-  const [agentSessionsMap, setAgentSessionsMap] = useState<Record<string, AgentSession[]>>({
-    antigravity: [],
+  const [sessionsMap, setSessionsMap] = useState<Record<string, AgentSession[]>>({
     codex: [],
+    antigravity: [],
     workbuddy: [],
     claude: [],
   });
@@ -87,26 +114,36 @@ export default function IndexPage() {
   // Camera & capture state
   const [flashOn, setFlashOn] = useState(false);
   const [cameraFallback, setCameraFallback] = useState(false);
-  const [sendState, setSendState] = useState<SendState>('ready');
+  const [sendState, setSendState] = useState<'ready' | 'sending' | 'sent' | 'error'>('ready');
   const [sentCount, setSentCount] = useState(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
-  // Recording state (Screen 10)
   const [isRecording, setIsRecording] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
   const [cancelRecording, setCancelRecording] = useState(false);
+  const [chatCapture, setChatCapture] = useState(false);
 
-  // Latest task notification (for auto_send mode)
-  const [latestTask, setLatestTask] = useState<{
-    taskId: string;
-    agentId: AgentId;
-    status: 'running' | 'completed' | 'error';
-    summary: string;
-  } | null>(null);
+  // Inbox files state
+  const [inboxImages, setInboxImages] = useState<InboxImage[]>([]);
+  const [inboxLoading, setInboxLoading] = useState(false);
 
-  // Touch & timer refs
+  // Chat state keyed by `${agentId}::${sessionId}`
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [attachmentsMap, setAttachmentsMap] = useState<Record<string, ChatAttachment[]>>({});
+  const [historyMap, setHistoryMap] = useState<Record<string, AgentSessionMessage[]>>({});
+  const [historyLoadingMap, setHistoryLoadingMap] = useState<Record<string, boolean>>({});
+  const [messagesMap, setMessagesMap] = useState<Record<string, ChatMessage[]>>({});
+  const [queuedMap, setQueuedMap] = useState<Record<string, QueuedChatItem[]>>({});
+  const [runningKeys, setRunningKeys] = useState<Record<string, boolean>>({});
+  const taskToSessionKeyRef = useRef<Record<string, string>>({});
+  const loadedHistoryKeysRef = useRef<Set<string>>(new Set());
+  const bridgedSessionMapRef = useRef<Record<string, string>>({});
+  const messagesMapRef = useRef(messagesMap);
+  messagesMapRef.current = messagesMap;
+  const screenRef = useRef<V18Screen>(screen);
+  screenRef.current = screen;
+
+  // Camera / Touch refs
   const cameraCtxRef = useRef<Taro.CameraContext | null>(null);
-  const cameraReadyRef = useRef(false);
   const pressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const recordTickRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const isRecordingRef = useRef(false);
@@ -116,6 +153,12 @@ export default function IndexPage() {
   const cancelRecordingRef = useRef(false);
   const touchStartYRef = useRef(0);
   const micAuthStateRef = useRef<'unknown' | 'granted' | 'denied'>('unknown');
+
+  const currentKey = `${target.agentId}::${target.sessionId}`;
+
+  useEffect(() => {
+    syncNativeBarTheme(theme);
+  }, [theme]);
 
   const refreshMicAuth = useCallback(() => {
     void Taro.getSetting({
@@ -138,7 +181,7 @@ export default function IndexPage() {
       micAuthStateRef.current = 'denied';
       const modal = await Taro.showModal({
         title: '需要麦克风权限',
-        content: '页内长按录像需要开启麦克风权限，是否前往设置开启？',
+        content: '长按录像需要开启麦克风权限，是否前往设置开启？',
         confirmText: '去开启',
       });
       if (modal.confirm) {
@@ -149,45 +192,127 @@ export default function IndexPage() {
     }
   }, [refreshMicAuth]);
 
-  const syncTabBarVisibility = useCallback((shouldShow: boolean) => {
+  const loadInboxList = useCallback(async (c: SavedConnection) => {
+    setInboxLoading(true);
     try {
-      if (shouldShow) {
-        void Taro.showTabBar({ animation: false });
-      } else {
-        void Taro.hideTabBar({ animation: false });
-      }
+      const res = await fetchInbox(c, 80);
+      const flat = res.batches
+        .flatMap((b) => b.images)
+        .sort((a, b) => b.createdAt - a.createdAt);
+      setInboxImages(flat);
     } catch {
-      // ignore
+      // ignore transient error
+    } finally {
+      setInboxLoading(false);
     }
   }, []);
-
-  useEffect(() => {
-    // 录像时不切换 TabBar，避免 iOS 按住期间页面高度跳动触发 onTouchCancel 中断录像
-    const visible = Boolean(conn && online && screenView === 'camera' && !showSettings);
-    syncTabBarVisibility(visible);
-  }, [conn, online, screenView, showSettings, syncTabBarVisibility]);
 
   const loadAllSessions = useCallback(async (c: SavedConnection, agentList: AgentInfo[]) => {
     const nextMap: Record<string, AgentSession[]> = {};
     await Promise.all(
-      agentList.map(async (agent) => {
-        if (agent.available) {
+      agentList.map(async (ag) => {
+        if (ag.available) {
           try {
-            const list = await fetchSessions(c, agent.id, 10);
-            nextMap[agent.id] = list;
+            nextMap[ag.id] = await fetchSessions(c, ag.id, 12);
           } catch {
-            nextMap[agent.id] = [];
+            nextMap[ag.id] = [];
           }
         } else {
-          nextMap[agent.id] = [];
+          nextMap[ag.id] = [];
         }
       })
     );
-    setAgentSessionsMap((prev) => ({ ...prev, ...nextMap }));
+    setSessionsMap((prev) => ({ ...prev, ...nextMap }));
+  }, []);
+
+  const refreshChatHistory = useCallback(
+    async (c: SavedConnection, tgt: SelectedTarget) => {
+      if (!tgt.sessionId || tgt.sessionId === 'new') return;
+      const key = `${tgt.agentId}::${tgt.sessionId}`;
+      const hasCached = loadedHistoryKeysRef.current.has(key);
+      if (!hasCached) {
+        setHistoryLoadingMap((prev) => ({ ...prev, [key]: true }));
+      }
+      try {
+        const msgs = await fetchSessionMessages(c, tgt.agentId, tgt.sessionId, 60);
+        loadedHistoryKeysRef.current.add(key);
+        setHistoryMap((prev) => {
+          const existing = prev[key];
+          if (
+            existing &&
+            existing.length === msgs.length &&
+            existing[existing.length - 1]?.id === msgs[msgs.length - 1]?.id &&
+            existing[existing.length - 1]?.text === msgs[msgs.length - 1]?.text
+          ) {
+            return prev;
+          }
+          return { ...prev, [key]: msgs };
+        });
+      } catch {
+        // keep existing cache on transient error
+      } finally {
+        if (!hasCached) {
+          setHistoryLoadingMap((prev) => ({ ...prev, [key]: false }));
+        }
+      }
+    },
+    []
+  );
+
+  const reconcileRunningTasks = useCallback((c: SavedConnection) => {
+    const activeTasks: Array<{ sKey: string; taskId: string }> = [];
+    for (const [sKey, list] of Object.entries(messagesMapRef.current)) {
+      for (const m of list) {
+        if (m.status === 'running' && m.taskId) {
+          activeTasks.push({ sKey, taskId: m.taskId });
+        }
+      }
+    }
+    if (!activeTasks.length) return;
+
+    for (const item of activeTasks) {
+      void fetchTaskDetail(c, item.taskId)
+        .then((task) => {
+          if (!task) return;
+          if (task.status === 'running') {
+            if (task.output) {
+              setMessagesMap((prev) => ({
+                ...prev,
+                [item.sKey]: (prev[item.sKey] || []).map((m) =>
+                  m.taskId === item.taskId && m.status === 'running' && task.output.length > m.output.length
+                    ? { ...m, output: task.output }
+                    : m
+                ),
+              }));
+            }
+            return;
+          }
+          if (task.status === 'completed' && task.sessionId && task.sessionId !== 'new') {
+            bridgedSessionMapRef.current[item.sKey] = task.sessionId;
+          }
+          setMessagesMap((prev) => ({
+            ...prev,
+            [item.sKey]: (prev[item.sKey] || []).map((m) => {
+              if (m.taskId !== item.taskId || m.status !== 'running') return m;
+              if (task.status === 'completed') {
+                return { ...m, status: 'done', output: task.output || m.output };
+              }
+              if (task.status === 'stopped') {
+                return { ...m, status: 'stopped' };
+              }
+              return { ...m, status: 'error', error: task.error || '执行失败' };
+            }),
+          }));
+          setRunningKeys((prev) => ({ ...prev, [item.sKey]: false }));
+        })
+        .catch(() => {
+          // ignore transient poll error
+        });
+    }
   }, []);
 
   const syncState = useCallback(
-    async (openPickerOnConnect = false) => {
+    async (nextScreenAfterConnect?: V18Screen) => {
       const saved = loadSavedConnection();
       setConn(saved);
       const savedTarget = loadSelectedTarget();
@@ -214,68 +339,113 @@ export default function IndexPage() {
         const firstAvailable = activeList.find((a) => a.available);
         const activeAgentId = (currentValid ?? firstAvailable)?.id ?? savedTarget.agentId;
 
+        let resolvedTarget = savedTarget;
         if (activeAgentId !== savedTarget.agentId) {
-          const nextTarget: SelectedTarget = {
+          resolvedTarget = {
             agentId: activeAgentId,
             sessionId: 'new',
-            sessionTitle: '新建会话',
+            sessionTitle: '默认新会话',
           };
-          setTarget(nextTarget);
-          saveSelectedTarget(nextTarget);
+          setTarget(resolvedTarget);
+          saveSelectedTarget(resolvedTarget);
         }
 
-        if (openPickerOnConnect) {
-          setExpandedAgentId(activeAgentId);
-          setScreenView('agent_picker');
+        if (nextScreenAfterConnect) {
+          setScreen(nextScreenAfterConnect);
         }
 
-        await loadAllSessions(saved, activeList);
+        void loadAllSessions(saved, activeList);
+        void loadInboxList(saved);
+        reconcileRunningTasks(saved);
+        if ((nextScreenAfterConnect ?? screenRef.current) === 'chat') {
+          void refreshChatHistory(saved, resolvedTarget);
+        }
       } catch {
         setOnline(false);
       }
     },
-    [loadAllSessions]
+    [loadAllSessions, loadInboxList, reconcileRunningTasks, refreshChatHistory]
   );
 
   useDidShow(() => {
-    void syncState(false);
+    void syncState();
     refreshMicAuth();
   });
 
+  // Subscribe to live WS events for Chat streaming & Inbox refresh
   useEffect(() => {
     const unsub = wsManager.subscribe((evt: ServerEvent) => {
-      if (evt.type === 'task.started') {
-        setLatestTask({
-          taskId: evt.taskId,
-          agentId: evt.agentId,
-          status: 'running',
-          summary: '正在分析图片…',
+      if (evt.type === 'inbox.updated' && conn) {
+        void loadInboxList(conn);
+        return;
+      }
+
+      if (
+        evt.type === 'task.delta' ||
+        evt.type === 'task.completed' ||
+        evt.type === 'task.error' ||
+        evt.type === 'task.stopped'
+      ) {
+        const sKey = taskToSessionKeyRef.current[evt.taskId];
+        if (!sKey) return;
+
+        setMessagesMap((prev) => {
+          const list = prev[sKey] || [];
+          const nextList = list.map((msg) => {
+            if (msg.taskId !== evt.taskId) return msg;
+            if (msg.status === 'stopped') return msg;
+            if (evt.type === 'task.delta') {
+              return { ...msg, output: msg.output + evt.text };
+            }
+            if (evt.type === 'task.completed') {
+              return {
+                ...msg,
+                status: 'done' as const,
+                output: evt.finalText || msg.output,
+              };
+            }
+            if (evt.type === 'task.stopped') {
+              return { ...msg, status: 'stopped' as const };
+            }
+            return {
+              ...msg,
+              status: 'error' as const,
+              error: evt.message,
+            };
+          });
+          return { ...prev, [sKey]: nextList };
         });
-      } else if (evt.type === 'task.delta') {
-        setLatestTask((prev) =>
-          prev && prev.taskId === evt.taskId
-            ? {
-                ...prev,
-                summary: (prev.summary === '正在分析图片…' ? '' : prev.summary) + evt.text,
-              }
-            : prev
-        );
-      } else if (evt.type === 'task.completed') {
-        setLatestTask((prev) =>
-          prev && prev.taskId === evt.taskId
-            ? { ...prev, status: 'completed', summary: evt.finalText || '执行完成' }
-            : prev
-        );
-      } else if (evt.type === 'task.error') {
-        setLatestTask((prev) =>
-          prev && prev.taskId === evt.taskId
-            ? { ...prev, status: 'error', summary: evt.message }
-            : prev
-        );
+
+        if (evt.type === 'task.completed' && evt.sessionId && evt.sessionId !== 'new') {
+          bridgedSessionMapRef.current[sKey] = evt.sessionId;
+        }
+
+        if (
+          evt.type === 'task.completed' ||
+          evt.type === 'task.error' ||
+          evt.type === 'task.stopped'
+        ) {
+          setRunningKeys((prev) => ({ ...prev, [sKey]: false }));
+        }
       }
     });
     return unsub;
-  }, []);
+  }, [conn, loadInboxList]);
+
+  // Fallback poll for any running chat tasks in case WebSocket events are missed
+  useEffect(() => {
+    if (!conn || !online) return;
+    const hasRunning = Object.values(messagesMap).some((list) =>
+      list.some((m) => m.status === 'running' && m.taskId)
+    );
+    if (!hasRunning) return;
+
+    const timer = setInterval(() => {
+      reconcileRunningTasks(conn);
+    }, 2500);
+
+    return () => clearInterval(timer);
+  }, [conn, online, messagesMap, reconcileRunningTasks]);
 
   useEffect(() => {
     return () => {
@@ -284,6 +454,38 @@ export default function IndexPage() {
     };
   }, []);
 
+  const goScreen = useCallback(
+    (next: V18Screen) => {
+      if (next !== 'capture' && next !== 'chat') {
+        setChatCapture(false);
+      }
+      setDrawerOpen(false);
+      setCaptureHud(null);
+      if (
+        (!conn || !online) &&
+        (next === 'capture' || next === 'chat' || next === 'files')
+      ) {
+        setScreen('scan');
+        return;
+      }
+      if (next === 'capture' || next === 'chat') {
+        setWorkspaceMode(next);
+      }
+      setScreen(next);
+      if (next === 'files' && conn && online) {
+        void loadInboxList(conn);
+      } else if (next === 'chat' && conn && online) {
+        void loadAllSessions(conn, agents);
+      }
+    },
+    [conn, online, agents, loadInboxList, loadAllSessions]
+  );
+
+  const handleSelectTheme = (idx: number) => {
+    setThemeIndex(idx);
+    saveThemeIndex(idx);
+  };
+
   const handleScanPair = async () => {
     try {
       const res = await Taro.scanCode({ onlyFromCamera: false });
@@ -291,11 +493,11 @@ export default function IndexPage() {
       const connected = await pairFromUri(res.result);
       Taro.hideLoading();
       Taro.showToast({ title: `已连接 ${connected.deviceName}`, icon: 'success' });
-      await syncState(true);
+      await syncState('agents');
     } catch (err) {
       Taro.hideLoading();
-      const msg = err instanceof Error ? err.message : '连接失败';
-      if (!msg.includes('cancel')) {
+      const msg = extractErrorMessage(err, '连接失败');
+      if (!msg.toLowerCase().includes('cancel')) {
         Taro.showToast({ title: msg, icon: 'none' });
       }
     }
@@ -308,36 +510,39 @@ export default function IndexPage() {
       Taro.hideLoading();
       setShowManualPair(false);
       Taro.showToast({ title: `已连接 ${connected.deviceName}`, icon: 'success' });
-      await syncState(true);
+      await syncState('agents');
     } catch (err) {
       Taro.hideLoading();
       Taro.showToast({
-        title: err instanceof Error ? err.message : '配对失败',
+        title: extractErrorMessage(err, '配对失败'),
         icon: 'none',
       });
     }
   };
 
-  const handleSelectMode = (nextMode: CaptureMode) => {
-    setCaptureMode(nextMode);
-    saveCaptureMode(nextMode);
+  const handleDisconnect = () => {
+    clearConnection();
+    setConn(null);
+    setOnline(false);
+    setDrawerOpen(false);
+    setScreen('scan');
+    Taro.showToast({ title: '已断开连接', icon: 'none' });
   };
 
-  const handleToggleCopyToClipboard = () => {
-    setCopyToClipboard((prev) => {
-      const next = !prev;
-      saveCopyToClipboard(next);
-      return next;
-    });
-  };
-
-  const handleToggleWaitAgentReply = () => {
-    setWaitAgentReply((prev) => {
-      const next = !prev;
-      saveWaitAgentReply(next);
-      if (!next) setLatestTask(null);
-      return next;
-    });
+  const handleReconnect = async () => {
+    if (!conn || reconnecting) return;
+    setReconnecting(true);
+    try {
+      await checkHealth(conn.host, conn.port, conn.token, 2500);
+      setOnline(true);
+      wsManager.connect(conn);
+      Taro.showToast({ title: '已重新连接', icon: 'success' });
+    } catch {
+      setOnline(false);
+      Taro.showToast({ title: '连接仍不可达', icon: 'none' });
+    } finally {
+      setReconnecting(false);
+    }
   };
 
   const handleSelectSession = (
@@ -346,24 +551,52 @@ export default function IndexPage() {
     sessionTitle: string,
     cwd?: string
   ) => {
+    const next: SelectedTarget = { agentId, sessionId, sessionTitle, cwd };
+    setTarget(next);
+    saveSelectedTarget(next);
+    setDrawerOpen(false);
+    setScreen(workspaceMode);
+  };
+
+  const handleNewSession = (agentId: AgentId) => {
     const next: SelectedTarget = {
       agentId,
-      sessionId,
-      sessionTitle,
-      cwd,
+      sessionId: 'new',
+      sessionTitle: '默认新会话',
     };
     setTarget(next);
     saveSelectedTarget(next);
-    setScreenView('camera');
+    setDrawerOpen(false);
+    setWorkspaceMode('chat');
+    setScreen('chat');
   };
 
+  // Capture Upload
   const uploadMediaFiles = useCallback(
     async (filePaths: string[]) => {
+      if (!filePaths.length) return;
+
+      if (chatCapture) {
+        const added: ChatAttachment[] = filePaths.map((p, idx) => ({
+          name: `IMG_${Date.now()}_${idx + 1}.jpg`,
+          kind: 'image',
+          localPath: p,
+          previewUrl: p,
+        }));
+        setAttachmentsMap((prev) => ({
+          ...prev,
+          [currentKey]: [...(prev[currentKey] || []), ...added],
+        }));
+        setChatCapture(false);
+        setWorkspaceMode('chat');
+        setScreen('chat');
+        return;
+      }
+
       if (!conn || !online) {
         Taro.showToast({ title: '请先扫码连接电脑', icon: 'none' });
         return;
       }
-      if (!filePaths.length) return;
 
       setSendState('sending');
       setErrorMsg(null);
@@ -374,7 +607,7 @@ export default function IndexPage() {
         const desktopAutoSubmit = captureMode === 'auto_send' && !waitAgentReply;
 
         for (let i = 0; i < filePaths.length; i++) {
-          const isLastInBatch = i === filePaths.length - 1;
+          const isLast = i === filePaths.length - 1;
           const res = await uploadLocalImage(
             conn,
             filePaths[i],
@@ -382,102 +615,62 @@ export default function IndexPage() {
             target,
             captureMode,
             copyToClipboard,
-            desktopAutoSubmit && isLastInBatch
+            desktopAutoSubmit && isLast
           );
           uploadedIds.push(res.image.id);
         }
 
         if (captureMode === 'auto_send' && waitAgentReply) {
-          const injectRes = await injectImages(conn, {
+          await injectImages(conn, {
             agentId: target.agentId,
             sessionId: target.sessionId,
             cwd: target.cwd,
             imageIds: uploadedIds,
           });
-          setLatestTask({
-            taskId: injectRes.taskId,
-            agentId: injectRes.agentId,
-            status: 'running',
-            summary: '已送达会话，正在等待响应…',
-          });
-        } else {
-          setLatestTask(null);
         }
 
         setSentCount((prev) => prev + uploadedIds.length);
         setSendState('sent');
+        void loadInboxList(conn);
       } catch (err) {
-        const msg = err instanceof Error ? err.message : '发送失败';
+        const msg = extractErrorMessage(err, '发送失败');
         setErrorMsg(msg);
         setSendState('error');
         Taro.showToast({ title: msg, icon: 'none' });
       }
     },
-    [conn, online, target, captureMode, copyToClipboard, waitAgentReply]
+    [
+      chatCapture,
+      currentKey,
+      conn,
+      online,
+      captureMode,
+      target,
+      copyToClipboard,
+      waitAgentReply,
+      loadInboxList,
+    ]
   );
 
-  const fallbackCapture = useCallback(
-    async (source: 'camera' | 'album', mediaType: 'image' | 'video') => {
-      try {
-        let filePaths: string[] = [];
-        if (source === 'camera' && mediaType === 'video') {
-          try {
-            const vid = await Taro.chooseVideo({
-              sourceType: ['camera'],
-              maxDuration: 15,
-              camera: 'back',
-            });
-            if (vid.tempFilePath) filePaths.push(vid.tempFilePath);
-          } catch {
-            const picked = await Taro.chooseMedia({
-              count: 1,
-              mediaType: ['video'],
-              sourceType: ['camera'],
-              maxDuration: 15,
-              camera: 'back',
-            });
-            filePaths = (picked.tempFiles ?? []).map((f) => f.tempFilePath).filter(Boolean);
-          }
-        } else {
-          const picked = await Taro.chooseMedia({
-            count: source === 'camera' ? 1 : 9,
-            mediaType: [mediaType],
-            sourceType: [source],
-            sizeType: ['original'],
-            maxDuration: 15,
-            camera: 'back',
-          });
-          filePaths = (picked.tempFiles ?? []).map((f) => f.tempFilePath).filter(Boolean);
-        }
-
-        if (filePaths.length) {
-          await uploadMediaFiles(filePaths);
-        }
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : '';
-        if (msg && !msg.includes('cancel')) {
-          Taro.showToast({ title: msg, icon: 'none' });
-        }
-      }
-    },
-    [uploadMediaFiles]
-  );
-
-  const handleChooseAlbum = async () => {
+  const handleChooseAlbumForCapture = async () => {
     try {
-      const res = await Taro.showActionSheet({
-        itemList: ['从相册选照片', '从相册选短视频'],
+      const picked = await Taro.chooseMedia({
+        count: chatCapture ? 4 : 9,
+        mediaType: chatCapture ? ['image'] : ['image', 'video'],
+        sourceType: ['album'],
+        sizeType: ['original'],
+        maxDuration: 15,
       });
-      if (res.tapIndex === 0) {
-        await fallbackCapture('album', 'image');
-      } else if (res.tapIndex === 1) {
-        await fallbackCapture('album', 'video');
+      const paths = (picked.tempFiles ?? []).map((f) => f.tempFilePath).filter(Boolean);
+      if (paths.length) {
+        await uploadMediaFiles(paths);
       }
     } catch {
       // cancelled
     }
   };
 
+  // Camera recording helpers
   const stopRecordingTimer = () => {
     if (recordTickRef.current) {
       clearInterval(recordTickRef.current);
@@ -504,10 +697,9 @@ export default function IndexPage() {
 
   const takeLivePhoto = () => {
     if (cameraFallback) {
-      Taro.showToast({ title: '请先在右上角设置中开启摄像头权限', icon: 'none' });
+      Taro.showToast({ title: '请先授权摄像头权限', icon: 'none' });
       return;
     }
-
     try {
       const ctx = getActiveCameraContext();
       ctx.takePhoto({
@@ -517,9 +709,8 @@ export default function IndexPage() {
             void uploadMediaFiles([res.tempImagePath]);
           }
         },
-        fail: (err) => {
-          const msg = err?.errMsg || '拍照失败';
-          Taro.showToast({ title: msg.includes('auth') ? '请授权摄像头权限' : '拍照失败，请重试', icon: 'none' });
+        fail: () => {
+          Taro.showToast({ title: '拍照失败，请重试', icon: 'none' });
         },
       });
     } catch {
@@ -541,11 +732,10 @@ export default function IndexPage() {
           }
         },
         fail: () => {
-          if (shouldCancel) {
-            Taro.showToast({ title: '已取消录像', icon: 'none' });
-          } else {
-            Taro.showToast({ title: '录制时间太短', icon: 'none' });
-          }
+          Taro.showToast({
+            title: shouldCancel ? '已取消录像' : '录制时间太短',
+            icon: 'none',
+          });
         },
       });
     } catch {
@@ -558,9 +748,7 @@ export default function IndexPage() {
       Taro.showToast({ title: '请先授权摄像头权限', icon: 'none' });
       return;
     }
-
     if (isRecordingRef.current) return;
-
     if (micAuthStateRef.current !== 'granted') {
       void ensureMicAuth();
       return;
@@ -596,7 +784,7 @@ export default function IndexPage() {
             setRecordSeconds((s) => s + 1);
           }, 1000);
         },
-        timeoutCallback: (res: any) => {
+        timeoutCallback: (res: { tempVideoPath?: string }) => {
           const shouldCancel = cancelRecordingRef.current;
           resetRecordingState();
           if (res?.tempVideoPath && !shouldCancel) {
@@ -605,32 +793,17 @@ export default function IndexPage() {
         },
         fail: (err) => {
           resetRecordingState();
-          const msg = String(err?.errMsg || JSON.stringify(err || ''));
-          const lower = msg.toLowerCase();
-          if (
-            lower.includes('auth') ||
-            lower.includes('perm') ||
-            lower.includes('deny') ||
-            lower.includes('record')
-          ) {
+          const msg = String(err?.errMsg || '').toLowerCase();
+          if (msg.includes('auth') || msg.includes('perm') || msg.includes('record')) {
             micAuthStateRef.current = 'unknown';
             void ensureMicAuth();
           } else {
-            void Taro.showModal({
-              title: '录像启动失败',
-              content: `微信底层返回：${msg}\n\n(cameraReady=${cameraReadyRef.current}, mic=${micAuthStateRef.current})`,
-              showCancel: false,
-            });
+            Taro.showToast({ title: '录像启动失败', icon: 'none' });
           }
         },
       });
-    } catch (e) {
+    } catch {
       resetRecordingState();
-      void Taro.showModal({
-        title: '录像异常',
-        content: String(e),
-        showCancel: false,
-      });
     }
   };
 
@@ -640,12 +813,9 @@ export default function IndexPage() {
       pendingStopRef.current = true;
       return;
     }
-
     const shouldCancel = cancelRecordingRef.current;
     const elapsed = Date.now() - recordStartTsRef.current;
     resetRecordingState();
-
-    // 避免极短按住立即 stopRecord 失败，确保至少延迟至安全窗口
     const delay = elapsed < 450 ? 450 - elapsed : 0;
     if (delay > 0) {
       setTimeout(() => invokeStopRecord(shouldCancel), delay);
@@ -663,7 +833,11 @@ export default function IndexPage() {
     if (pressTimerRef.current) clearTimeout(pressTimerRef.current);
     pressTimerRef.current = setTimeout(() => {
       pressTimerRef.current = null;
-      startLiveRecording();
+      if (chatCapture) {
+        takeLivePhoto();
+      } else {
+        startLiveRecording();
+      }
     }, 360);
   };
 
@@ -671,8 +845,7 @@ export default function IndexPage() {
     if (!isRecordingRef.current) return;
     const touch = (e as unknown as { touches?: Array<{ clientY?: number }> }).touches?.[0];
     const currentY = touch?.clientY ?? touchStartYRef.current;
-    const deltaUp = touchStartYRef.current - currentY;
-    const shouldCancel = deltaUp > 60;
+    const shouldCancel = touchStartYRef.current - currentY > 60;
     if (shouldCancel !== cancelRecordingRef.current) {
       cancelRecordingRef.current = shouldCancel;
       setCancelRecording(shouldCancel);
@@ -686,445 +859,660 @@ export default function IndexPage() {
       takeLivePhoto();
       return;
     }
-
     if (isRecordingRef.current) {
       stopLiveRecording();
     }
   };
 
-  const currentAgent = agents.find((a) => a.id === target.agentId) || DEFAULT_AGENTS[0];
-  const activeModeOpt = getCaptureModeOption(captureMode);
+  // Chat Actions
+  const executeChatSend = useCallback(
+    async (text: string, files: ChatAttachment[], sKey: string, tgt: SelectedTarget) => {
+      if (!conn || !online) return;
+      wsManager.connect(conn);
+      const msgId = `m_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const msgRecord: ChatMessage = {
+        id: msgId,
+        text,
+        files,
+        status: 'running',
+        output: '',
+      };
 
-  // =========================================================================
-  // Screen 01 (U6AGam): 未连接 / 扫码连接
-  // =========================================================================
-  if (!conn || !online) {
-    return (
-      <View className='screen-container scan-screen'>
-        <BrandHeader showLogoMark />
+      setMessagesMap((prev) => ({
+        ...prev,
+        [sKey]: [...(prev[sKey] || []), msgRecord],
+      }));
+      setRunningKeys((prev) => ({ ...prev, [sKey]: true }));
 
-        <View className='scan-area'>
-          <View className='scan-box' onClick={() => void handleScanPair()}>
-            <View className='scan-mark'>
-              <View className='scan-corner scan-corner--tl' />
-              <View className='scan-corner scan-corner--tr' />
-              <View className='scan-corner scan-corner--bl' />
-              <View className='scan-corner scan-corner--br' />
-              <View className='scan-dash' />
-            </View>
-          </View>
-
-          <View className='scan-copy' onClick={() => void handleScanPair()}>
-            <Text className='scan-title'>扫码连接电脑</Text>
-            <Text className='scan-subtitle'>扫描电脑端二维码，连接 Aeye</Text>
-          </View>
-        </View>
-
-        <View className='scan-footer'>
-          <Text className='scan-manual-link' onClick={() => setShowManualPair(true)}>
-            手动输入配对码
-          </Text>
-        </View>
-
-        <ManualPairModal
-          visible={showManualPair}
-          onClose={() => setShowManualPair(false)}
-          onSubmit={handleManualPairSubmit}
-        />
-      </View>
-    );
-  }
-
-  // =========================================================================
-  // Screen 02 (iqxCL): 已连接 / 选择 Agent 与会话
-  // =========================================================================
-  if (screenView === 'agent_picker') {
-    return (
-      <View className='screen-container agent-screen'>
-        <BrandHeader
-          showLogoMark
-          rightSlot={
-            <View className='header-icon-btn' onClick={() => setScreenView('camera')}>
-              <AppIcon name='x-muted' size={40} />
-            </View>
+      try {
+        const imageIds: string[] = [];
+        const batchId = `chat_${Date.now().toString(36)}`;
+        for (const f of files) {
+          if (f.inboxImageId) {
+            imageIds.push(f.inboxImageId);
+          } else if (f.localPath) {
+            const up = await uploadLocalImage(conn, f.localPath, batchId, tgt, 'save_only');
+            imageIds.push(up.image.id);
           }
-        />
-
-        <ScrollView scrollY className='agent-scroll'>
-          <View className='agent-content'>
-            {/* Connected Device Card */}
-            <View
-              className='connected-card'
-              onClick={() => void Taro.navigateTo({ url: '/pages/connect/index' })}
-            >
-              <View className='connected-check'>
-                <AppIcon name='check-white' size={36} />
-              </View>
-              <View className='connected-text'>
-                <Text className='connected-device'>{conn.deviceName}</Text>
-                <Text className='connected-ip mono-font'>已连接 · {conn.host}</Text>
-              </View>
-              <AppIcon name='chevron-right-accent' size={32} />
-            </View>
-
-            {/* Available Agents Section */}
-            <View className='agents-section'>
-              <Text className='agents-section-title'>可用 Agent</Text>
-
-              <View className='agent-rows'>
-                {agents.map((agent) => {
-                  const isSelected = target.agentId === agent.id;
-                  const isExpanded = expandedAgentId === agent.id;
-                  const sessions = agentSessionsMap[agent.id] || [];
-
-                  return (
-                    <View key={agent.id} className='agent-group'>
-                      <View
-                        className={`agent-row ${isSelected ? 'agent-row--active' : ''}`}
-                        onClick={() => {
-                          if (isExpanded) {
-                            setExpandedAgentId(null);
-                          } else {
-                            setExpandedAgentId(agent.id);
-                          }
-                        }}
-                      >
-                        <AppIcon name={getAgentIcon(agent.id, isSelected)} size={48} />
-                        <View className='agent-row-mid'>
-                          <Text className='agent-row-name'>{agent.name}</Text>
-                          {!agent.available && (
-                            <Text className='agent-row-offline'>未启动</Text>
-                          )}
-                        </View>
-                        <View className={`agent-chevron ${isExpanded ? 'agent-chevron--expanded' : ''}`}>
-                          <AppIcon
-                            name={isSelected ? 'chevron-right-accent' : 'chevron-right-muted'}
-                            size={34}
-                          />
-                        </View>
-                      </View>
-
-                      {isExpanded && (
-                        <View className='session-sublist'>
-                          <View
-                            className={`session-item ${
-                              isSelected && target.sessionId === 'new' ? 'session-item--active' : ''
-                            }`}
-                            onClick={() => handleSelectSession(agent.id, 'new', '新建会话')}
-                          >
-                            <Text className='session-item-title session-item-title--new'>
-                              + 新建会话
-                            </Text>
-                            {isSelected && target.sessionId === 'new' && (
-                              <AppIcon name='check-green' size={28} />
-                            )}
-                          </View>
-
-                          {sessions.map((session) => {
-                            const sessionActive = isSelected && target.sessionId === session.id;
-                            return (
-                              <View
-                                key={session.id}
-                                className={`session-item ${sessionActive ? 'session-item--active' : ''}`}
-                                onClick={() =>
-                                  handleSelectSession(
-                                    agent.id,
-                                    session.id,
-                                    session.title || session.id,
-                                    session.cwd
-                                  )
-                                }
-                              >
-                                <Text className='session-item-title'>
-                                  {session.title || session.id}
-                                </Text>
-                                <View className='session-item-right'>
-                                  {session.updatedAt && (
-                                    <Text className='session-item-time mono-font'>
-                                      {formatRelativeTime(session.updatedAt)}
-                                    </Text>
-                                  )}
-                                  {sessionActive && <AppIcon name='check-green' size={28} />}
-                                </View>
-                              </View>
-                            );
-                          })}
-                        </View>
-                      )}
-                    </View>
-                  );
-                })}
-              </View>
-            </View>
-          </View>
-        </ScrollView>
-      </View>
-    );
-  }
-
-  // =========================================================================
-  // Screens 04–10: Live Camera Capture + Screen 11: Settings Sheet
-  // =========================================================================
-  return (
-    <View className='screen-container camera-screen'>
-      <BrandHeader
-        title='Aeye'
-        rightSlot={
-          <View className='header-icon-btn' onClick={() => setShowSettings(true)}>
-            <AppIcon name='settings-white' size={42} />
-          </View>
         }
+
+        const effectiveSessionId = bridgedSessionMapRef.current[sKey] || tgt.sessionId;
+        const res = await injectImages(conn, {
+          agentId: tgt.agentId,
+          sessionId: effectiveSessionId,
+          cwd: tgt.cwd,
+          imageIds,
+          prompt: text || undefined,
+        });
+
+        taskToSessionKeyRef.current[res.taskId] = sKey;
+        setMessagesMap((prev) => ({
+          ...prev,
+          [sKey]: (prev[sKey] || []).map((m) =>
+            m.id === msgId ? { ...m, taskId: res.taskId } : m
+          ),
+        }));
+      } catch (err) {
+        const errMsg = extractErrorMessage(err, '发送失败');
+        setMessagesMap((prev) => ({
+          ...prev,
+          [sKey]: (prev[sKey] || []).map((m) =>
+            m.id === msgId ? { ...m, status: 'error', error: errMsg } : m
+          ),
+        }));
+        setRunningKeys((prev) => ({ ...prev, [sKey]: false }));
+      }
+    },
+    [conn, online]
+  );
+
+  // Auto-advance queued chat items when running becomes false
+  useEffect(() => {
+    const isRunning = Boolean(runningKeys[currentKey]);
+    const queue = queuedMap[currentKey] || [];
+    if (!isRunning && online && queue.length > 0) {
+      const [nextItem, ...rest] = queue;
+      setQueuedMap((prev) => ({ ...prev, [currentKey]: rest }));
+      void executeChatSend(nextItem.text, nextItem.files, currentKey, target);
+    }
+  }, [runningKeys, queuedMap, currentKey, online, target, executeChatSend]);
+
+  // Load latest PC session transcript history whenever entering Chat or switching target
+  useEffect(() => {
+    if (screen !== 'chat' || !conn || !online) return;
+    if (!target.sessionId || target.sessionId === 'new') return;
+    void refreshChatHistory(conn, target);
+  }, [screen, conn, online, target, refreshChatHistory]);
+
+  const handleSendChat = () => {
+    const text = (drafts[currentKey] || '').trim();
+    const files = attachmentsMap[currentKey] || [];
+    if ((!text && !files.length) || runningKeys[currentKey] || !online) return;
+
+    setDrafts((prev) => ({ ...prev, [currentKey]: '' }));
+    setAttachmentsMap((prev) => ({ ...prev, [currentKey]: [] }));
+    void executeChatSend(text, files, currentKey, target);
+  };
+
+  const handleStopChat = () => {
+    const list = messagesMap[currentKey] || [];
+    const last = list[list.length - 1];
+    if (last?.status === 'running' && last.taskId && conn && online) {
+      void stopTask(conn, last.taskId).catch(() => {
+        // ignore transient stop request error
+      });
+    }
+    setMessagesMap((prev) => {
+      const curr = prev[currentKey] || [];
+      if (!curr.length) return prev;
+      const tail = curr[curr.length - 1];
+      const nextList =
+        tail.status === 'running'
+          ? [...curr.slice(0, -1), { ...tail, status: 'stopped' as const }]
+          : curr;
+      return { ...prev, [currentKey]: nextList };
+    });
+    setRunningKeys((prev) => ({ ...prev, [currentKey]: false }));
+  };
+
+  const handlePickChatAlbum = async () => {
+    try {
+      const picked = await Taro.chooseMedia({
+        count: 6,
+        mediaType: ['image'],
+        sourceType: ['album'],
+        sizeType: ['original'],
+      });
+      const added: ChatAttachment[] = (picked.tempFiles ?? [])
+        .filter((f) => Boolean(f.tempFilePath))
+        .map((f, idx) => ({
+          name: `IMG_${Date.now()}_${idx + 1}.jpg`,
+          kind: 'image',
+          localPath: f.tempFilePath,
+          previewUrl: f.tempFilePath,
+        }));
+      if (added.length) {
+        setAttachmentsMap((prev) => ({
+          ...prev,
+          [currentKey]: [...(prev[currentKey] || []), ...added],
+        }));
+      }
+    } catch {
+      // cancelled
+    }
+  };
+
+  const handlePickChatFiles = async () => {
+    try {
+      const picked = await Taro.chooseMessageFile({
+        count: 5,
+        type: 'all',
+      });
+      const added: ChatAttachment[] = (picked.tempFiles ?? []).map((f) => ({
+        name: f.name || '附件',
+        kind: f.type === 'image' ? 'image' : 'file',
+        localPath: f.path,
+        previewUrl: f.type === 'image' ? f.path : undefined,
+      }));
+      if (added.length) {
+        setAttachmentsMap((prev) => ({
+          ...prev,
+          [currentKey]: [...(prev[currentKey] || []), ...added],
+        }));
+      }
+    } catch {
+      await handlePickChatAlbum();
+    }
+  };
+
+  const handleDeleteInboxFile = async (img: InboxImage) => {
+    if (!conn) return;
+    try {
+      await deleteInboxImage(conn, img.id);
+      setInboxImages((prev) => prev.filter((item) => item.id !== img.id));
+      Taro.showToast({ title: '已删除', icon: 'success' });
+    } catch {
+      Taro.showToast({ title: '删除失败', icon: 'none' });
+    }
+  };
+
+  const handleAttachInboxToChat = (img: InboxImage) => {
+    const att: ChatAttachment = {
+      name: img.filename,
+      kind: /\.(mp4|mov|webm)$/i.test(img.filename) ? 'file' : 'image',
+      previewUrl: conn ? buildImageUrl(conn, img.thumbUrl) : undefined,
+      inboxImageId: img.id,
+    };
+    setAttachmentsMap((prev) => ({
+      ...prev,
+      [currentKey]: [...(prev[currentKey] || []), att],
+    }));
+    setWorkspaceMode('chat');
+    setScreen('chat');
+  };
+
+  const currentAgent = useMemo(
+    () => agents.find((a) => a.id === target.agentId) || DEFAULT_AGENTS[0],
+    [agents, target.agentId]
+  );
+
+  const handleBack = () => {
+    if (screen === 'about' || screen === 'theme_picker') {
+      goScreen('home_settings');
+    } else if (screen === 'terms' || screen === 'privacy') {
+      goScreen('about');
+    } else if (screen === 'capture_settings') {
+      setScreen(settingsReturnTo);
+      setDrawerOpen(true);
+    } else if (screen === 'agents') {
+      setScreen('scan');
+    } else if (screen === 'scan' || screen === 'ui_practice') {
+      setScreen('home_tools');
+    }
+  };
+
+  const noticeText = isRecording
+    ? cancelRecording
+      ? '松开取消录像'
+      : '松开发送，上滑取消'
+    : sendState === 'sending'
+      ? '正在发送…'
+      : sendState === 'error'
+        ? errorMsg || '发送失败'
+        : sendState === 'sent'
+          ? `已发送 ${sentCount || 1} 张`
+          : '';
+
+  return (
+    <View className={`v18-app theme-${theme.id}`}>
+      <HeaderBar
+        screen={screen}
+        workspaceMode={workspaceMode}
+        theme={theme}
+        onBack={handleBack}
+        onToggleDrawer={() => {
+          setCaptureHud(null);
+          setDrawerOpen((prev) => !prev);
+        }}
+        onSwitchWorkspace={(m) => goScreen(m)}
       />
 
-      {/* Session Chip Row */}
-      <View className='session-chip-row'>
-        <View
-          className='session-chip'
-          onClick={() => {
-            setExpandedAgentId(target.agentId);
-            setScreenView('agent_picker');
-          }}
-        >
-          <View className={`chip-live-dot ${isRecording ? 'chip-live-dot--rec' : ''}`} />
-          <Text className='chip-device'>{conn.deviceName}</Text>
-          <Text className='chip-sep'>›</Text>
-          <Text className='chip-agent'>{currentAgent.name}</Text>
-          <Text className='chip-sep'>›</Text>
-          <Text className='chip-session'>
-            {target.sessionId === 'new' ? '新建会话' : target.sessionTitle}
-          </Text>
-          <View className='chip-chevron'>
-            <AppIcon name='chevron-down-muted' size={28} />
-          </View>
-        </View>
-      </View>
-
-      {/* Live Viewfinder */}
-      <View className='viewfinder-wrap'>
-        <View className='viewfinder'>
-          {!cameraFallback ? (
-            <Camera
-              className='viewfinder-camera'
-              devicePosition='back'
-              flash={flashOn ? 'torch' : 'off'}
-              resolution='medium'
-              onInitDone={() => {
-                cameraReadyRef.current = true;
-                cameraCtxRef.current = Taro.createCameraContext();
-                if (micAuthStateRef.current === 'unknown') {
-                  void Taro.authorize({ scope: 'scope.record' })
-                    .then(() => {
-                      micAuthStateRef.current = 'granted';
-                    })
-                    .catch(() => {
-                      refreshMicAuth();
-                    });
-                }
-              }}
-              onStop={() => {
-                cameraReadyRef.current = false;
-              }}
-              onError={() => {
-                cameraReadyRef.current = false;
-                setCameraFallback(true);
-              }}
-            />
-          ) : (
+      {screen === 'scan' && (
+        <>
+          <View className='v18-scan'>
+            <View className='v18-scanbox' onClick={() => void handleScanPair()}>
+              <View className='v18-corner v18-corner--tl' />
+              <View className='v18-corner v18-corner--tr' />
+              <View className='v18-corner v18-corner--bl' />
+              <View className='v18-corner v18-corner--br' />
+              <VectorIcon name='scan' theme={theme} size={128} />
+            </View>
+            <Text className='v18-scan-title'>扫码连接电脑</Text>
             <View
-              className='viewfinder-fallback'
-              onClick={() => {
-                void Taro.openSetting({
-                  success: (res) => {
-                    if (res.authSetting?.['scope.camera']) {
-                      setCameraFallback(false);
-                    }
-                  },
-                });
-              }}
+              className='v18-primary-btn v18-scan-cta'
+              onClick={() => void handleScanPair()}
             >
-              <View className='reticle-box'>
-                <View className='reticle-corner reticle-corner--tl' />
-                <View className='reticle-corner reticle-corner--tr' />
-                <View className='reticle-corner reticle-corner--bl' />
-                <View className='reticle-corner reticle-corner--br' />
-              </View>
-              <View className='live-pill'>
-                <Text className='live-pill-text'>点击授权实时取景</Text>
-              </View>
+              <Text>扫码连接</Text>
             </View>
-          )}
-
-          {/* Subtle corner marks over live camera */}
-          {!cameraFallback && (
-            <View className='reticle-overlay'>
-              <View className='reticle-box'>
-                <View className='reticle-corner reticle-corner--tl' />
-                <View className='reticle-corner reticle-corner--tr' />
-                <View className='reticle-corner reticle-corner--bl' />
-                <View className='reticle-corner reticle-corner--br' />
-              </View>
-            </View>
-          )}
-
-          {/* Top Bar inside Viewfinder: Capture Tag OR Recording Timer */}
-          {isRecording ? (
-            <View className='rec-timer-wrap'>
-              <View className='rec-timer-pill'>
-                <View className='rec-dot' />
-                <Text className='rec-timer-text mono-font'>{formatDuration(recordSeconds)}</Text>
-              </View>
-            </View>
-          ) : (
-            <View className='vf-top-bar'>
-              <View className='capture-tag'>
-                <AppIcon name='video-white' size={22} />
-                <Text className='capture-tag-text'>采集</Text>
-              </View>
-              <View className='vf-glass-actions'>
-                <View
-                  className='vf-glass-btn'
-                  onClick={() => void handleChooseAlbum()}
-                >
-                  <AppIcon name='upload-white' size={30} />
-                </View>
-                <View
-                  className='vf-glass-btn'
-                  onClick={() => void handleScanPair()}
-                >
-                  <AppIcon name='scan-white' size={30} />
-                </View>
-              </View>
-            </View>
-          )}
-
-          {/* Bottom Waveform inside Viewfinder while Recording (Screen 10) */}
-          {isRecording && (
-            <View className='rec-bottom-overlay'>
-              {cancelRecording && (
-                <View className='rec-cancel-badge'>
-                  <Text className='rec-cancel-text'>松开即可取消</Text>
-                </View>
-              )}
-              <View className='waveform-row'>
-                <AppIcon name='mic-green' size={26} />
-                <View className='waveform-bars'>
-                  {WAVEFORM_BARS.map((h, i) => (
-                    <View
-                      key={i}
-                      className='waveform-bar'
-                      style={{
-                        height: `${h}rpx`,
-                        animationDelay: `${(i % 6) * 0.08}s`,
-                      }}
-                    />
-                  ))}
-                </View>
-                <AppIcon name='infinity-green' size={26} />
-              </View>
-            </View>
-          )}
-        </View>
-      </View>
-
-      {/* Send Status Row (Screens 05/06/07) + Optional Task Notice */}
-      <View className='status-strip'>
-        {sendState === 'sending' ? (
-          <View className='status-inner'>
-            <AppIcon name='loader-success' size={26} className='spin-icon' />
-            <Text className='status-text'>正在发送...</Text>
-          </View>
-        ) : sendState === 'error' ? (
-          <View className='status-inner'>
-            <Text className='status-text status-text--danger'>{errorMsg || '发送失败'}</Text>
-          </View>
-        ) : sentCount > 0 ? (
-          <View className='status-inner'>
-            <AppIcon name='circle-check-success' size={28} />
-            <Text className='status-text status-text--success'>已发送 {sentCount} 张</Text>
-          </View>
-        ) : (
-          <View className='status-inner'>
-            <Text className='status-text'>等待拍摄</Text>
-          </View>
-        )}
-
-        {latestTask && (
-          <View
-            className='task-mini-chip'
-            onClick={() =>
-              void Taro.navigateTo({
-                url: `/pages/task/index?taskId=${encodeURIComponent(latestTask.taskId)}`,
-              })
-            }
-          >
-            <View
-              className={`task-mini-dot task-mini-dot--${latestTask.status}`}
-            />
-            <Text className='task-mini-text'>
-              {latestTask.status === 'completed'
-                ? '查看回复'
-                : latestTask.status === 'error'
-                  ? '执行失败'
-                  : '分析中…'}
+            <Text className='v18-scan-manual' onClick={() => setShowManualPair(true)}>
+              手动输入配对码
             </Text>
           </View>
-        )}
-      </View>
+          <View className='v18-safe-bottom' />
+        </>
+      )}
 
-      {/* Camera Controls Dock (Screens 08/09/10) */}
-      <View className='camera-controls'>
-        <View className='control-side' onClick={() => void handleChooseAlbum()}>
-          <AppIcon name='images-light' size={44} />
-          <Text className='control-label'>相册</Text>
-        </View>
+      {screen === 'agents' && (
+        <>
+          <View className='v18-body'>
+            <View className='v18-device-card'>
+              <VectorIcon name='monitor' theme={theme} size={46} />
+              <Text className='v18-device-name'>
+                {conn ? conn.deviceName : 'MacBook Pro'}
+              </Text>
+              <View className={`v18-dot ${online ? '' : 'v18-dot--offline'}`} />
+            </View>
 
-        <View className='shutter-col'>
-          <View className='shutter-slot'>
+            {agents.map((ag) => (
+              <View
+                key={ag.id}
+                className='v18-agent-row-item'
+                onClick={() => {
+                  const nextTarget: SelectedTarget = {
+                    agentId: ag.id,
+                    sessionId: 'new',
+                    sessionTitle: '默认新会话',
+                  };
+                  setTarget(nextTarget);
+                  saveSelectedTarget(nextTarget);
+                  goScreen('capture');
+                }}
+              >
+                <AgentBadge agentId={ag.id} size={56} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={{ display: 'block', fontWeight: 550 }}>{ag.name}</Text>
+                  {!ag.available && (
+                    <Text className='v18-agent-row-sub'>未检测到命令</Text>
+                  )}
+                </View>
+                <VectorIcon name='arrow' theme={theme} color={theme.muted} size={34} />
+              </View>
+            ))}
+          </View>
+          <View className='v18-safe-bottom' />
+        </>
+      )}
+
+      {screen === 'capture' && (
+        <>
+          <View className='v18-view'>
+            {!cameraFallback && !drawerOpen && !showManualPair ? (
+              <Camera
+                className='v18-camera'
+                devicePosition='back'
+                flash={flashOn ? 'torch' : 'off'}
+                resolution='medium'
+                onInitDone={() => {
+                  cameraCtxRef.current = Taro.createCameraContext();
+                  if (micAuthStateRef.current === 'unknown') {
+                    void Taro.authorize({ scope: 'scope.record' })
+                      .then(() => {
+                        micAuthStateRef.current = 'granted';
+                      })
+                      .catch(() => refreshMicAuth());
+                  }
+                }}
+                onError={() => setCameraFallback(true)}
+              />
+            ) : (
+              <View
+                className='v18-view-fallback'
+                onClick={() => {
+                  if (cameraFallback) {
+                    void Taro.openSetting({
+                      success: (res) => {
+                        if (res.authSetting?.['scope.camera']) {
+                          setCameraFallback(false);
+                        }
+                      },
+                    });
+                  }
+                }}
+              >
+                {cameraFallback && (
+                  <View className='v18-fallback-pill'>
+                    <Text>点击授权实时取景</Text>
+                  </View>
+                )}
+              </View>
+            )}
+
             <View
-              className={`shutter-trigger ${isRecording ? 'shutter-trigger--rec' : ''}`}
-              onTouchStart={handleShutterTouchStart}
-              onTouchMove={handleShutterTouchMove}
-              onTouchEnd={handleShutterTouchEnd}
-              onTouchCancel={handleShutterTouchEnd}
+              className={`v18-current-agent ${captureHud === 'agent' ? 'active' : ''}`}
+              onClick={() => {
+                if (!isRecording) {
+                  setCaptureHud((prev) => (prev === 'agent' ? null : 'agent'));
+                }
+              }}
             >
-              {isRecording ? (
-                <View className='shutter-stop-square' />
-              ) : (
-                <View className='shutter-inner-disc' />
-              )}
+              <AgentBadge agentId={currentAgent.id} size={40} />
+              <Text className='mono-font'>{currentAgent.name}</Text>
+              <View className={`v18-dot ${online ? '' : 'v18-dot--offline'}`} />
+            </View>
+
+            <View
+              className={`v18-capture-settings-pill ${captureHud === 'settings' ? 'active' : ''}`}
+              onClick={() => {
+                if (!isRecording) {
+                  setCaptureHud((prev) => (prev === 'settings' ? null : 'settings'));
+                }
+              }}
+            >
+              <VectorIcon name='gear' theme={theme} color='#ffffff' size={34} />
+              <Text>拍摄设置</Text>
+            </View>
+
+            <CaptureHud
+              hud={captureHud}
+              theme={theme}
+              agents={agents}
+              target={target}
+              sessionsMap={sessionsMap}
+              captureMode={captureMode}
+              copyToClipboard={copyToClipboard}
+              waitAgentReply={waitAgentReply}
+              onClose={() => setCaptureHud(null)}
+              onSelectTarget={(next, closeHud) => {
+                setTarget(next);
+                saveSelectedTarget(next);
+                if (closeHud) {
+                  setCaptureHud(null);
+                }
+              }}
+              onSelectMode={(nextMode) => {
+                setCaptureMode(nextMode);
+                saveCaptureMode(nextMode);
+              }}
+              onToggleCopyToClipboard={() => {
+                setCopyToClipboard((prev) => {
+                  const next = !prev;
+                  saveCopyToClipboard(next);
+                  return next;
+                });
+              }}
+              onToggleWaitAgentReply={() => {
+                setWaitAgentReply((prev) => {
+                  const next = !prev;
+                  saveWaitAgentReply(next);
+                  return next;
+                });
+              }}
+            />
+
+            <View className='v18-focus'>
+              <View className='v18-focus-corner v18-focus-corner--tl' />
+              <View className='v18-focus-corner v18-focus-corner--tr' />
+              <View className='v18-focus-corner v18-focus-corner--bl' />
+              <View className='v18-focus-corner v18-focus-corner--br' />
+            </View>
+
+            {isRecording && (
+              <View className='v18-rec mono-font'>
+                <Text>● {formatDuration(recordSeconds)}</Text>
+              </View>
+            )}
+
+            {Boolean(noticeText) && (
+              <View className='v18-notice'>
+                <Text
+                  className={`v18-notice-text ${
+                    cancelRecording || sendState === 'error'
+                      ? 'v18-notice-text--danger'
+                      : ''
+                  }`}
+                >
+                  {noticeText}
+                </Text>
+              </View>
+            )}
+          </View>
+
+          <View className='v18-controls'>
+            <View
+              className='v18-control-btn'
+              onClick={() => void handleChooseAlbumForCapture()}
+            >
+              <VectorIcon name='photo' theme={theme} size={56} />
+              <Text>相册</Text>
+            </View>
+
+            <View className='v18-control-center'>
+              <View
+                className={`v18-shutter ${isRecording ? 'recording' : ''}`}
+                onTouchStart={handleShutterTouchStart}
+                onTouchMove={handleShutterTouchMove}
+                onTouchEnd={handleShutterTouchEnd}
+                onTouchCancel={handleShutterTouchEnd}
+              >
+                <View className='v18-shutter-core' />
+              </View>
+              <Text
+                className='v18-mode-caption'
+                onClick={() => {
+                  if (!isRecording) {
+                    setCaptureHud((prev) => (prev === 'settings' ? null : 'settings'));
+                  }
+                }}
+              >
+                {chatCapture ? '拍照添加到对话' : MODE_SHORT_LABEL[captureMode]}
+              </Text>
+            </View>
+
+            <View
+              className='v18-control-btn'
+              style={{ opacity: flashOn ? 1 : 0.55 }}
+              onClick={() => setFlashOn((prev) => !prev)}
+            >
+              <VectorIcon
+                name='flash'
+                theme={theme}
+                color={flashOn ? theme.accent : theme.fg}
+                size={56}
+              />
+              <Text>闪光灯</Text>
             </View>
           </View>
-          <Text
-            className={`shutter-hint ${cancelRecording ? 'shutter-hint--danger' : ''}`}
-            onClick={() => !isRecording && setShowSettings(true)}
-          >
-            {isRecording
-              ? cancelRecording
-                ? '松开取消录像'
-                : '松开发送，上滑取消'
-              : `${activeModeOpt.shortLabel} · 轻触拍照长按录像`}
-          </Text>
-        </View>
 
-        <View className='control-side' onClick={() => setFlashOn((prev) => !prev)}>
-          <AppIcon name={flashOn ? 'zap-green' : 'zap-off-light'} size={44} />
-          <Text className={`control-label ${flashOn ? 'control-label--active' : ''}`}>
-            闪光灯
-          </Text>
-        </View>
-      </View>
+          <BottomTabs
+            mode='workspace'
+            activeIndex={0}
+            theme={theme}
+            onSelect={(idx) => goScreen(idx === 0 ? workspaceMode : 'files')}
+          />
+        </>
+      )}
 
-      {/* Screen 11: Settings Sheet Overlay */}
-      <SettingsSheet
-        visible={showSettings}
-        mode={captureMode}
-        copyToClipboard={copyToClipboard}
-        waitAgentReply={waitAgentReply}
-        inboxDir={conn.inboxDir}
-        onSelectMode={handleSelectMode}
-        onToggleCopyToClipboard={handleToggleCopyToClipboard}
-        onToggleWaitAgentReply={handleToggleWaitAgentReply}
-        onClose={() => setShowSettings(false)}
+      {screen === 'chat' && (
+        <ChatView
+          theme={theme}
+          agentId={currentAgent.id}
+          agentName={currentAgent.name}
+          sessionTitle={target.sessionTitle}
+          online={online}
+          reconnecting={reconnecting}
+          agents={agents}
+          target={target}
+          sessionsMap={sessionsMap}
+          history={historyMap[currentKey] || []}
+          historyLoading={Boolean(historyLoadingMap[currentKey])}
+          messages={messagesMap[currentKey] || []}
+          draft={drafts[currentKey] || ''}
+          attachments={attachmentsMap[currentKey] || []}
+          queued={queuedMap[currentKey] || []}
+          isRunning={Boolean(runningKeys[currentKey])}
+          onSelectTarget={(next) => {
+            setTarget(next);
+            saveSelectedTarget(next);
+          }}
+          onReconnect={() => void handleReconnect()}
+          onDraftChange={(val) =>
+            setDrafts((prev) => ({ ...prev, [currentKey]: val }))
+          }
+          onTakePhotoAttachment={() => {
+            setChatCapture(true);
+            setScreen('capture');
+          }}
+          onPickAlbum={() => void handlePickChatAlbum()}
+          onPickFiles={() => void handlePickChatFiles()}
+          onRemoveAttachment={(i) =>
+            setAttachmentsMap((prev) => ({
+              ...prev,
+              [currentKey]: (prev[currentKey] || []).filter((_, idx) => idx !== i),
+            }))
+          }
+          onSend={handleSendChat}
+          onStop={handleStopChat}
+          onEnqueue={() => {
+            const text = (drafts[currentKey] || '').trim();
+            const files = attachmentsMap[currentKey] || [];
+            if (!text && !files.length) return;
+            setQueuedMap((prev) => ({
+              ...prev,
+              [currentKey]: [...(prev[currentKey] || []), { text, files }],
+            }));
+            setDrafts((prev) => ({ ...prev, [currentKey]: '' }));
+            setAttachmentsMap((prev) => ({ ...prev, [currentKey]: [] }));
+          }}
+          onRemoveQueued={(i) =>
+            setQueuedMap((prev) => ({
+              ...prev,
+              [currentKey]: (prev[currentKey] || []).filter((_, idx) => idx !== i),
+            }))
+          }
+          onSelectTab={(idx) => goScreen(idx === 0 ? workspaceMode : 'files')}
+        />
+      )}
+
+      {screen === 'files' && (
+        <FilesView
+          theme={theme}
+          conn={conn}
+          images={inboxImages}
+          loading={inboxLoading}
+          onRefresh={() => conn && void loadInboxList(conn)}
+          onDelete={(img) => void handleDeleteInboxFile(img)}
+          onAttachToChat={handleAttachInboxToChat}
+          onSelectTab={(idx) => goScreen(idx === 0 ? workspaceMode : 'files')}
+        />
+      )}
+
+      {screen === 'capture_settings' && (
+        <CaptureSettingsView
+          theme={theme}
+          mode={captureMode}
+          copyToClipboard={copyToClipboard}
+          waitAgentReply={waitAgentReply}
+          onSelectMode={(nextMode) => {
+            setCaptureMode(nextMode);
+            saveCaptureMode(nextMode);
+          }}
+          onToggleCopyToClipboard={() => {
+            setCopyToClipboard((prev) => {
+              const next = !prev;
+              saveCopyToClipboard(next);
+              return next;
+            });
+          }}
+          onToggleWaitAgentReply={() => {
+            setWaitAgentReply((prev) => {
+              const next = !prev;
+              saveWaitAgentReply(next);
+              return next;
+            });
+          }}
+        />
+      )}
+
+      {(screen === 'home_tools' ||
+        screen === 'home_settings' ||
+        screen === 'about' ||
+        screen === 'terms' ||
+        screen === 'privacy' ||
+        screen === 'theme_picker') && (
+        <HomeViews
+          screen={screen}
+          theme={theme}
+          onNavigate={(next) => setScreen(next)}
+          onEnterAeye={() => goScreen(conn && online ? workspaceMode : 'scan')}
+          onEnterUiPractice={() => setScreen('ui_practice')}
+          onSelectTheme={handleSelectTheme}
+        />
+      )}
+
+      {screen === 'ui_practice' && (
+        <UiPracticeView
+          theme={theme}
+          onExit={() => setScreen('home_tools')}
+        />
+      )}
+
+      <NavDrawer
+        open={drawerOpen}
+        theme={theme}
+        conn={conn}
+        online={online}
+        agents={agents}
+        target={target}
+        sessionsMap={sessionsMap}
+        runningKeys={runningKeys}
+        onClose={() => setDrawerOpen(false)}
+        onSelectSession={handleSelectSession}
+        onNewSession={handleNewSession}
+        onDisconnect={handleDisconnect}
+        onConnectDevice={() => {
+          setDrawerOpen(false);
+      setCaptureHud(null);
+          setScreen('scan');
+        }}
+        onOpenCaptureSettings={() => {
+          setSettingsReturnTo(
+            screen === 'files' ? 'files' : workspaceMode
+          );
+          setDrawerOpen(false);
+      setCaptureHud(null);
+          setScreen('capture_settings');
+        }}
+        onExitAeye={() => {
+          setDrawerOpen(false);
+      setCaptureHud(null);
+          setScreen('home_tools');
+        }}
+      />
+
+      <ManualPairModal
+        visible={showManualPair}
+        onClose={() => setShowManualPair(false)}
+        onSubmit={handleManualPairSubmit}
       />
     </View>
   );

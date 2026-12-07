@@ -1,13 +1,11 @@
-import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type { AgentInfo, AgentSession } from '@aeye/protocol';
+import type { AgentInfo, AgentSession, AgentSessionMessage } from '@aeye/protocol';
 import {
   buildImagePrompt,
-  buildSpawnEnv,
-  extractTextFromJsonLine,
   findBinary,
+  runAgentCliStream,
   type AgentAdapter,
   type InjectParams,
   type InjectResult,
@@ -187,6 +185,113 @@ export class CodexAdapter implements AgentAdapter {
     return sessions;
   }
 
+  private findCodexSessionFile(sessionId: string): string | null {
+    if (!sessionId || sessionId === 'new' || !/^[0-9a-zA-Z_-]{8,}$/.test(sessionId)) {
+      return null;
+    }
+    const recent = collectRecentCodexJsonlFiles(this.sessionsRoot, 80);
+    for (const f of recent) {
+      if (path.basename(f).includes(sessionId)) return f;
+    }
+    for (const f of recent) {
+      const parsed = parseCodexSessionHeader(f);
+      if (parsed?.id === sessionId) return f;
+    }
+    return null;
+  }
+
+  async getSessionMessages(sessionId: string, limit = 60): Promise<AgentSessionMessage[]> {
+    const filePath = this.findCodexSessionFile(sessionId);
+    if (!filePath) return [];
+
+    let raw: string;
+    try {
+      raw = fs.readFileSync(filePath, 'utf8');
+    } catch {
+      return [];
+    }
+
+    const messages: AgentSessionMessage[] = [];
+    for (const line of raw.split('\n')) {
+      if (!line.trim()) continue;
+      let obj: Record<string, unknown>;
+      try {
+        obj = JSON.parse(line) as Record<string, unknown>;
+      } catch {
+        continue;
+      }
+
+      const payload =
+        obj.payload && typeof obj.payload === 'object'
+          ? (obj.payload as Record<string, unknown>)
+          : null;
+      if (!payload) continue;
+
+      const createdAt =
+        typeof obj.timestamp === 'string' ? Date.parse(obj.timestamp) || undefined : undefined;
+
+      if (
+        obj.type === 'response_item' &&
+        payload.type === 'message' &&
+        (payload.role === 'user' || payload.role === 'assistant') &&
+        Array.isArray(payload.content)
+      ) {
+        const parts: string[] = [];
+        for (const block of payload.content) {
+          if (!block || typeof block !== 'object') continue;
+          const b = block as Record<string, unknown>;
+          const txt = typeof b.text === 'string' ? b.text.trim() : '';
+          if (!txt) continue;
+          if (
+            payload.role === 'user' &&
+            (txt.startsWith('<environment_context') ||
+              txt.startsWith('<permissions') ||
+              txt.startsWith('# AGENTS.md') ||
+              txt.startsWith('<turn_aborted>'))
+          ) {
+            continue;
+          }
+          if (
+            payload.role === 'assistant' &&
+            (txt.startsWith('[external_agent_tool_call') ||
+              txt.startsWith('[external_agent_tool_result]'))
+          ) {
+            continue;
+          }
+          parts.push(txt);
+        }
+        const combined = parts.join('\n').trim();
+        if (combined) {
+          messages.push({
+            id: `cx_${messages.length}`,
+            role: payload.role,
+            text: combined,
+            createdAt,
+          });
+        }
+      } else if (
+        obj.type === 'event_msg' &&
+        payload.type === 'agent_message' &&
+        typeof payload.message === 'string' &&
+        payload.message.trim()
+      ) {
+        const text = payload.message.trim();
+        const prev = messages[messages.length - 1];
+        if (!prev || prev.role !== 'assistant' || prev.text !== text) {
+          messages.push({
+            id: `cx_${messages.length}`,
+            role: 'assistant',
+            text,
+            createdAt,
+          });
+        }
+      }
+    }
+
+    const safeLimit = Math.min(Math.max(Math.floor(limit), 1), 200);
+    return messages.slice(-safeLimit);
+  }
+
   async inject(params: InjectParams): Promise<InjectResult> {
     const bin = findBinary(['codex']);
     if (!bin) {
@@ -210,64 +315,18 @@ export class CodexAdapter implements AgentAdapter {
 
     const fullPrompt = buildImagePrompt(params.imagePaths, params.prompt);
     args.push(fullPrompt);
+    const cwd = params.cwd && fs.existsSync(params.cwd) ? params.cwd : params.inboxDir;
 
-    return await new Promise<InjectResult>((resolve, reject) => {
-      const child = spawn(bin, args, {
-        cwd: params.cwd && fs.existsSync(params.cwd) ? params.cwd : params.inboxDir,
-        env: buildSpawnEnv(),
-        stdio: ['ignore', 'pipe', 'pipe'],
-      });
-
-      let stdoutBuf = '';
-      let stderrBuf = '';
-      let accumulated = '';
-      let finalText = '';
-      let resolvedSessionId = params.sessionId;
-
-      const handleLine = (line: string) => {
-        const extracted = extractTextFromJsonLine(line);
-        if (extracted.sessionId) resolvedSessionId = extracted.sessionId;
-        if (extracted.text) {
-          if (extracted.isFinal) {
-            finalText = extracted.text;
-          } else {
-            accumulated += extracted.text;
-          }
-          params.onDelta(extracted.text);
-        }
-      };
-
-      child.stdout.on('data', (chunk: Buffer) => {
-        stdoutBuf += chunk.toString('utf8');
-        let idx: number;
-        while ((idx = stdoutBuf.indexOf('\n')) !== -1) {
-          const line = stdoutBuf.slice(0, idx);
-          stdoutBuf = stdoutBuf.slice(idx + 1);
-          handleLine(line);
-        }
-      });
-
-      child.stderr.on('data', (chunk: Buffer) => {
-        stderrBuf += chunk.toString('utf8');
-      });
-
-      child.on('error', (err) => reject(err));
-      child.on('close', (code) => {
-        if (stdoutBuf.trim()) handleLine(stdoutBuf);
-        const resultText = (finalText || accumulated).trim();
-        if (code === 0) {
-          resolve({
-            sessionId: resolvedSessionId,
-            finalText: resultText || 'Codex 已执行完成。',
-          });
-        } else {
-          reject(
-            new Error(
-              stderrBuf.trim() || resultText || `codex 进程异常退出（code=${code ?? 'unknown'}）`
-            )
-          );
-        }
-      });
+    return await runAgentCliStream({
+      agentId: this.id,
+      bin,
+      args,
+      cwd,
+      sessionId: params.sessionId,
+      fallbackResultText: 'Codex 已执行完成。',
+      exitLabel: 'codex',
+      onDelta: params.onDelta,
+      signal: params.signal,
     });
   }
 }

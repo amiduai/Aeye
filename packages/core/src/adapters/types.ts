@@ -1,7 +1,8 @@
+import { spawn, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type { AgentId, AgentInfo, AgentSession } from '@aeye/protocol';
+import type { AgentId, AgentInfo, AgentSession, AgentSessionMessage } from '@aeye/protocol';
 
 export interface InjectParams {
   sessionId: string; // existing ID or 'new'
@@ -10,6 +11,7 @@ export interface InjectParams {
   imagePaths: string[];
   prompt: string;
   onDelta: (text: string) => void;
+  signal?: AbortSignal;
 }
 
 export interface InjectResult {
@@ -23,7 +25,63 @@ export interface AgentAdapter {
   readonly cliName: string;
   detect(): Promise<AgentInfo>;
   listSessions(limit?: number): Promise<AgentSession[]>;
+  getSessionMessages?(sessionId: string, limit?: number): Promise<AgentSessionMessage[]>;
   inject(params: InjectParams): Promise<InjectResult>;
+}
+
+/**
+ * Wires an AbortSignal to terminate a spawned CLI child process cleanly
+ * (SIGTERM first, escalating to SIGKILL if still alive) and returns a cleanup callback.
+ */
+export function attachAbortSignal(
+  child: ChildProcess,
+  signal?: AbortSignal
+): { cleanup: () => void; isAborted: () => boolean } {
+  if (!signal) {
+    return { cleanup: () => {}, isAborted: () => false };
+  }
+
+  let aborted = signal.aborted;
+  let killTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const terminate = () => {
+    aborted = true;
+    try {
+      if (!child.killed) {
+        child.kill('SIGTERM');
+      }
+    } catch {
+      // ignore already-exited child
+    }
+    if (!killTimer) {
+      killTimer = setTimeout(() => {
+        try {
+          if (!child.killed) {
+            child.kill('SIGKILL');
+          }
+        } catch {
+          // ignore
+        }
+      }, 1500);
+    }
+  };
+
+  if (signal.aborted) {
+    terminate();
+  } else {
+    signal.addEventListener('abort', terminate, { once: true });
+  }
+
+  return {
+    isAborted: () => aborted,
+    cleanup: () => {
+      if (killTimer) {
+        clearTimeout(killTimer);
+        killTimer = null;
+      }
+      signal.removeEventListener('abort', terminate);
+    },
+  };
 }
 
 /**
@@ -115,11 +173,128 @@ export function buildImagePrompt(imagePaths: string[], userPrompt?: string): str
   return `${header}\n\n[Aeye 传入图片文件（位于本地外挂目录，请直接读取分析）]\n${list}`;
 }
 
+export function previewLogText(text: string, maxLen = 96): string {
+  const compact = text.replace(/\s+/g, ' ').trim();
+  if (!compact) return '';
+  return compact.length > maxLen ? `${compact.slice(0, maxLen)}…` : compact;
+}
+
+export interface RunAgentCliOptions {
+  agentId: AgentId;
+  bin: string;
+  args: string[];
+  cwd: string;
+  sessionId: string;
+  fallbackResultText: string;
+  exitLabel: string;
+  onDelta: (text: string) => void;
+  signal?: AbortSignal;
+}
+
+export async function runAgentCliStream(opts: RunAgentCliOptions): Promise<InjectResult> {
+  const startedAt = Date.now();
+  console.log(
+    `[${opts.agentId}] spawn ${path.basename(opts.bin)} session=${opts.sessionId} cwd=${opts.cwd}`
+  );
+
+  return await new Promise<InjectResult>((resolve, reject) => {
+    const child = spawn(opts.bin, opts.args, {
+      cwd: opts.cwd,
+      env: buildSpawnEnv(),
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    const abortHandle = attachAbortSignal(child, opts.signal);
+
+    let stdoutBuf = '';
+    let stderrBuf = '';
+    let accumulated = '';
+    let finalText = '';
+    let streamError = '';
+    let resolvedSessionId = opts.sessionId;
+
+    const handleLine = (line: string) => {
+      const extracted = extractTextFromJsonLine(line);
+      if (extracted.sessionId) resolvedSessionId = extracted.sessionId;
+      if (extracted.error) {
+        streamError = extracted.error;
+        console.error(`[${opts.agentId}] stream error: ${extracted.error}`);
+      }
+      if (extracted.text) {
+        if (extracted.isFinal) {
+          finalText = extracted.text;
+          if (!accumulated) {
+            opts.onDelta(extracted.text);
+          }
+        } else {
+          accumulated += extracted.text;
+          opts.onDelta(extracted.text);
+        }
+      }
+    };
+
+    child.stdout.on('data', (chunk: Buffer) => {
+      stdoutBuf += chunk.toString('utf8');
+      let idx: number;
+      while ((idx = stdoutBuf.indexOf('\n')) !== -1) {
+        const line = stdoutBuf.slice(0, idx);
+        stdoutBuf = stdoutBuf.slice(idx + 1);
+        handleLine(line);
+      }
+    });
+
+    child.stderr.on('data', (chunk: Buffer) => {
+      const text = chunk.toString('utf8');
+      stderrBuf += text;
+      const trimmed = text.trim();
+      if (trimmed) {
+        console.error(`[${opts.agentId} stderr] ${trimmed}`);
+      }
+    });
+
+    child.on('error', (err) => {
+      abortHandle.cleanup();
+      console.error(`[${opts.agentId}] spawn error: ${err.message}`);
+      reject(err);
+    });
+
+    child.on('close', (code) => {
+      abortHandle.cleanup();
+      const elapsedMs = Date.now() - startedAt;
+      if (abortHandle.isAborted()) {
+        console.log(`[${opts.agentId}] aborted (${elapsedMs}ms)`);
+        reject(new Error('任务已停止'));
+        return;
+      }
+      if (stdoutBuf.trim()) handleLine(stdoutBuf);
+      const resultText = (finalText || accumulated).trim();
+      console.log(
+        `[${opts.agentId}] exit code=${code ?? 'null'} session=${resolvedSessionId} output=${resultText.length}c (${elapsedMs}ms)`
+      );
+      if (code === 0 && !streamError) {
+        resolve({
+          sessionId: resolvedSessionId,
+          finalText: resultText || opts.fallbackResultText,
+        });
+      } else {
+        reject(
+          new Error(
+            streamError ||
+              stderrBuf.trim() ||
+              resultText ||
+              `${opts.exitLabel} 进程异常退出（code=${code ?? 'unknown'}）`
+          )
+        );
+      }
+    });
+  });
+}
+
 /**
  * Best-effort extractor for incremental or final text from heterogeneous CLI JSONL events.
  */
 export function extractTextFromJsonLine(rawLine: string): {
   text?: string;
+  error?: string;
   isFinal?: boolean;
   sessionId?: string;
 } {
@@ -132,7 +307,7 @@ export function extractTextFromJsonLine(rawLine: string): {
 
   try {
     const obj = JSON.parse(line) as Record<string, unknown>;
-    const sessionId =
+    let sessionId =
       typeof obj.session_id === 'string'
         ? obj.session_id
         : typeof obj.conversation_id === 'string'
@@ -140,6 +315,33 @@ export function extractTextFromJsonLine(rawLine: string): {
           : typeof obj.thread_id === 'string'
             ? obj.thread_id
             : undefined;
+
+    // 0a. Antigravity (`agy`) incremental streaming event: {"event":"step_update","step_update":{...}}
+    if (obj.event === 'step_update' && obj.step_update && typeof obj.step_update === 'object') {
+      const su = obj.step_update as Record<string, unknown>;
+      if (!sessionId && typeof su.conversation_id === 'string' && su.conversation_id) {
+        sessionId = su.conversation_id;
+      }
+      if (su.step_type === 'agent_response' && typeof su.text_delta === 'string' && su.text_delta) {
+        return { text: su.text_delta, sessionId };
+      }
+      return { sessionId };
+    }
+
+    // 0b. Antigravity (`agy`) stream-json event format: {"event":"result","result":{...}}
+    if (obj.event === 'result' && obj.result && typeof obj.result === 'object') {
+      const res = obj.result as Record<string, unknown>;
+      if (!sessionId && typeof res.conversation_id === 'string' && res.conversation_id) {
+        sessionId = res.conversation_id;
+      }
+      if (res.status === 'ERROR' && typeof res.error === 'string' && res.error) {
+        return { error: res.error, sessionId };
+      }
+      if (typeof res.response === 'string' && res.response) {
+        return { text: res.response, isFinal: true, sessionId };
+      }
+      return { sessionId };
+    }
 
     // 1. Standard result / final summary event
     if (obj.type === 'result' && typeof obj.result === 'string') {

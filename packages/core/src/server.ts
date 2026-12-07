@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { URL } from 'node:url';
 import cors from '@fastify/cors';
@@ -10,6 +11,7 @@ import {
   encodePairingUri,
   type AgentId,
   type AgentListResponse,
+  type AgentSessionMessagesResponse,
   type AgentSessionsResponse,
   type CaptureMode,
   type ClientEvent,
@@ -21,6 +23,7 @@ import {
   type MediaSource,
   type PairingPayload,
   type ServerEvent,
+  type StopTaskResponse,
   type TaskListResponse,
   type UploadResponse,
 } from '@aeye/protocol';
@@ -37,6 +40,13 @@ import { getCandidateLanIps, MdnsBroadcaster } from './network.js';
 
 export const CORE_VERSION = '0.1.0';
 
+export interface ConnectedClientInfo {
+  id: string;
+  ip: string;
+  name: string;
+  connectedAt: number;
+}
+
 export interface CoreStatusSnapshot {
   running: boolean;
   port: number;
@@ -48,6 +58,7 @@ export interface CoreStatusSnapshot {
   pairingUri: string;
   qrDataUrl: string;
   connectedClients: number;
+  clients: ConnectedClientInfo[];
   autoInject: AutoInjectConfig;
 }
 
@@ -64,6 +75,29 @@ function isLoopbackIp(ip: string | undefined): boolean {
   return ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1';
 }
 
+function normalizeIp(ip: string | undefined): string {
+  if (!ip) return '127.0.0.1';
+  return ip.startsWith('::ffff:') ? ip.slice(7) : ip;
+}
+
+function inferDeviceName(userAgent: string | undefined, explicitName: string | null): string {
+  if (explicitName && explicitName.trim()) return explicitName.trim().slice(0, 48);
+  const ua = userAgent || '';
+  if (/iPhone/i.test(ua)) return 'iPhone';
+  if (/iPad/i.test(ua)) return 'iPad';
+  if (/Android/i.test(ua)) return 'Android 设备';
+  if (/MicroMessenger/i.test(ua)) return '万凡助手（手机）';
+  return '移动设备';
+}
+
+interface WsClientRecord {
+  id: string;
+  ip: string;
+  name: string;
+  connectedAt: number;
+  internal: boolean;
+}
+
 export class AeyeCoreServer {
   private config: AeyeConfig;
   private readonly configPath?: string;
@@ -76,6 +110,7 @@ export class AeyeCoreServer {
   private readonly mdns = new MdnsBroadcaster();
   private readonly listeners = new Set<(event: ServerEvent) => void>();
   private readonly wsClients = new Set<WebSocket>();
+  private readonly wsMeta = new Map<WebSocket, WsClientRecord>();
   private app: FastifyInstance | null = null;
   private wss: WebSocketServer | null = null;
   private running = false;
@@ -181,6 +216,21 @@ export class AeyeCoreServer {
     };
   }
 
+  private getExternalClients(): ConnectedClientInfo[] {
+    const list: ConnectedClientInfo[] = [];
+    for (const meta of this.wsMeta.values()) {
+      if (!meta.internal) {
+        list.push({
+          id: meta.id,
+          ip: meta.ip,
+          name: meta.name,
+          connectedAt: meta.connectedAt,
+        });
+      }
+    }
+    return list;
+  }
+
   async getStatusSnapshot(): Promise<CoreStatusSnapshot> {
     const pairing = this.getPairingPayload();
     const pairingUri = encodePairingUri(pairing);
@@ -189,6 +239,7 @@ export class AeyeCoreServer {
       width: 240,
       errorCorrectionLevel: 'M',
     });
+    const clients = this.getExternalClients();
 
     return {
       running: this.running,
@@ -200,7 +251,8 @@ export class AeyeCoreServer {
       ips: pairing.ips,
       pairingUri,
       qrDataUrl,
-      connectedClients: this.wsClients.size,
+      connectedClients: clients.length,
+      clients,
       autoInject: { ...this.config.autoInject },
     };
   }
@@ -218,6 +270,39 @@ export class AeyeCoreServer {
     return { ...this.config.autoInject };
   }
 
+  setPort(nextPort: number): number {
+    if (!Number.isInteger(nextPort) || nextPort < 1 || nextPort > 65535) {
+      throw new Error('端口号必须在 1–65535 之间');
+    }
+    this.config.port = nextPort;
+    if (this.persistConfig) saveConfig(this.config, this.configPath);
+    return this.config.port;
+  }
+
+  disconnectClients(clientId?: string): number {
+    let closed = 0;
+    for (const [ws, meta] of this.wsMeta.entries()) {
+      if (meta.internal) continue;
+      if (clientId && meta.id !== clientId) continue;
+      try {
+        ws.close(4002, 'Disconnected by desktop');
+      } catch {
+        // ignore
+      }
+      this.wsClients.delete(ws);
+      this.wsMeta.delete(ws);
+      closed += 1;
+    }
+    if (closed > 0) {
+      this.broadcast({
+        type: 'clients.updated',
+        connectedClients: this.getExternalClients().length,
+        timestamp: Date.now(),
+      });
+    }
+    return closed;
+  }
+
   rotateToken(): string {
     this.config.token = generateToken();
     if (this.persistConfig) saveConfig(this.config, this.configPath);
@@ -230,6 +315,7 @@ export class AeyeCoreServer {
       }
     }
     this.wsClients.clear();
+    this.wsMeta.clear();
     return this.config.token;
   }
 
@@ -264,6 +350,22 @@ export class AeyeCoreServer {
       }
     );
 
+    // Request logging (skip noisy polling/thumbnail 2xx routes; strip token query param)
+    app.addHook('onResponse', async (req, reply) => {
+      const pathOnly = req.url.split('?')[0];
+      const status = reply.statusCode;
+      if (
+        status < 400 &&
+        (pathOnly === '/api/health' ||
+          pathOnly === '/internal/status' ||
+          pathOnly.startsWith('/api/inbox/thumb/'))
+      ) {
+        return;
+      }
+      const ms = Math.round(reply.elapsedTime);
+      console.log(`[HTTP] ${req.method} ${pathOnly} -> ${status} (${ms}ms)`);
+    });
+
     // Auth hook for all /api/* and /internal/* routes
     app.addHook('preHandler', async (req, reply) => {
       if (req.url.startsWith('/api/')) {
@@ -293,6 +395,21 @@ export class AeyeCoreServer {
         return reply.code(400).send({ ok: false, error: 'inboxDir is required' });
       }
       this.setInboxDir(nextDir.trim());
+      return await this.getStatusSnapshot();
+    });
+
+    app.post<{ Body: { port?: number } }>('/internal/set-port', async (req, reply) => {
+      const nextPort = Number(req.body?.port);
+      if (!Number.isInteger(nextPort) || nextPort < 1 || nextPort > 65535) {
+        return reply.code(400).send({ ok: false, error: 'Invalid port number (1-65535)' });
+      }
+      this.setPort(nextPort);
+      return await this.getStatusSnapshot();
+    });
+
+    app.post<{ Body: { id?: string } }>('/internal/disconnect-client', async (req) => {
+      const id = typeof req.body?.id === 'string' && req.body.id.trim() ? req.body.id.trim() : undefined;
+      this.disconnectClients(id);
       return await this.getStatusSnapshot();
     });
 
@@ -336,6 +453,29 @@ export class AeyeCoreServer {
         Number.isFinite(limit) ? limit : 20
       );
       const res: AgentSessionsResponse = { ok: true, agentId, sessions };
+      return res;
+    });
+
+    app.get<{
+      Params: { id: string; sessionId: string };
+      Querystring: { limit?: string };
+    }>('/api/agents/:id/sessions/:sessionId/messages', async (req, reply) => {
+      const agentId = req.params.id as AgentId;
+      if (!this.agents.getAdapter(agentId)) {
+        return reply.code(404).send({ ok: false, error: `Unknown agent: ${agentId}` });
+      }
+      const limit = req.query.limit ? Number(req.query.limit) : 60;
+      const messages = await this.agents.getSessionMessages(
+        agentId,
+        req.params.sessionId,
+        Number.isFinite(limit) ? limit : 60
+      );
+      const res: AgentSessionMessagesResponse = {
+        ok: true,
+        agentId,
+        sessionId: req.params.sessionId,
+        messages,
+      };
       return res;
     });
 
@@ -525,7 +665,7 @@ export class AeyeCoreServer {
 
     // 7. Thumbnail & raw file download
     app.get<{ Params: { id: string } }>('/api/inbox/thumb/:id', async (req, reply) => {
-      const thumbPath = this.inbox.getThumbPath(req.params.id);
+      const thumbPath = await this.inbox.resolveThumbPath(req.params.id);
       if (!thumbPath || !fs.existsSync(thumbPath)) {
         return reply.code(404).send({ ok: false, error: 'Image not found' });
       }
@@ -614,6 +754,20 @@ export class AeyeCoreServer {
       return { ok: true, task };
     });
 
+    app.post<{ Params: { taskId: string } }>('/api/tasks/:taskId/stop', async (req, reply) => {
+      const task = this.agents.getTask(req.params.taskId);
+      if (!task) {
+        return reply.code(404).send({ ok: false, error: 'Task not found' });
+      }
+      const stopped = this.agents.stopTask(req.params.taskId, (event) => this.broadcast(event));
+      const res: StopTaskResponse = {
+        ok: true,
+        taskId: req.params.taskId,
+        stopped,
+      };
+      return res;
+    });
+
     await app.listen({ host: this.host, port: this.config.port });
 
     // Capture ephemeral port if caller requested port 0 (e.g., unit tests)
@@ -653,8 +807,23 @@ export class AeyeCoreServer {
       }
     });
 
-    wss.on('connection', (ws) => {
+    wss.on('connection', (ws, request) => {
       this.wsClients.add(ws);
+      const parsed = new URL(request.url ?? '/', `http://${request.headers.host ?? 'localhost'}`);
+      const role = parsed.searchParams.get('role');
+      const isInternal = role === 'desktop';
+      const meta: WsClientRecord = {
+        id: crypto.randomBytes(6).toString('hex'),
+        ip: normalizeIp(request.socket.remoteAddress),
+        name: inferDeviceName(
+          typeof request.headers['user-agent'] === 'string' ? request.headers['user-agent'] : undefined,
+          parsed.searchParams.get('device')
+        ),
+        connectedAt: Date.now(),
+        internal: isInternal,
+      };
+      this.wsMeta.set(ws, meta);
+
       const hello: ServerEvent = {
         type: 'connected',
         deviceName: this.config.deviceName,
@@ -662,6 +831,15 @@ export class AeyeCoreServer {
         timestamp: Date.now(),
       };
       ws.send(JSON.stringify(hello));
+
+      if (!isInternal) {
+        console.log(`[WS] connected ${meta.name} (${meta.ip}) id=${meta.id}`);
+        this.broadcast({
+          type: 'clients.updated',
+          connectedClients: this.getExternalClients().length,
+          timestamp: Date.now(),
+        });
+      }
 
       ws.on('message', (raw) => {
         try {
@@ -676,7 +854,17 @@ export class AeyeCoreServer {
       });
 
       ws.on('close', () => {
+        const prev = this.wsMeta.get(ws);
         this.wsClients.delete(ws);
+        this.wsMeta.delete(ws);
+        if (prev && !prev.internal) {
+          console.log(`[WS] disconnected ${prev.name} (${prev.ip}) id=${prev.id}`);
+          this.broadcast({
+            type: 'clients.updated',
+            connectedClients: this.getExternalClients().length,
+            timestamp: Date.now(),
+          });
+        }
       });
     });
 
@@ -706,6 +894,7 @@ export class AeyeCoreServer {
       this.wss.close();
       this.wss = null;
     }
+    this.wsMeta.clear();
 
     if (this.app) {
       await this.app.close();

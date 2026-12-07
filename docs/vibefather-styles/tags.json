@@ -1,0 +1,1546 @@
+{
+  "source": "raw/llms.txt",
+  "declared_total": 254,
+  "total_tags": 254,
+  "facet_count": 7,
+  "facets": {
+    "Type": [
+      {
+        "name": "Landing Page",
+        "slug": "landing-page",
+        "url": "https://vibefather.ai/tags/landing-page",
+        "count": 191
+      },
+      {
+        "name": "E-commerce",
+        "slug": "ecommerce",
+        "url": "https://vibefather.ai/tags/ecommerce",
+        "count": 70
+      },
+      {
+        "name": "Slide Deck",
+        "slug": "slides",
+        "url": "https://vibefather.ai/tags/slides",
+        "count": 63
+      },
+      {
+        "name": "Portfolio",
+        "slug": "portfolio",
+        "url": "https://vibefather.ai/tags/portfolio",
+        "count": 53
+      },
+      {
+        "name": "SaaS",
+        "slug": "saas",
+        "url": "https://vibefather.ai/tags/saas",
+        "count": 49
+      },
+      {
+        "name": "Mobile App",
+        "slug": "mobile-app",
+        "url": "https://vibefather.ai/tags/mobile-app",
+        "count": 41
+      },
+      {
+        "name": "Dashboard",
+        "slug": "dashboard",
+        "url": "https://vibefather.ai/tags/dashboard",
+        "count": 35
+      },
+      {
+        "name": "Interactive Explainer",
+        "slug": "explainer",
+        "url": "https://vibefather.ai/tags/explainer",
+        "count": 33
+      },
+      {
+        "name": "Interactive Toy",
+        "slug": "toy",
+        "url": "https://vibefather.ai/tags/toy",
+        "count": 29
+      },
+      {
+        "name": "Personal Site",
+        "slug": "personal",
+        "url": "https://vibefather.ai/tags/personal",
+        "count": 26
+      },
+      {
+        "name": "Browser Game",
+        "slug": "game",
+        "url": "https://vibefather.ai/tags/game",
+        "count": 25
+      },
+      {
+        "name": "Visual Generator",
+        "slug": "visual-asset",
+        "url": "https://vibefather.ai/tags/visual-asset",
+        "count": 22
+      },
+      {
+        "name": "Resume & CV",
+        "slug": "resume",
+        "url": "https://vibefather.ai/tags/resume",
+        "count": 21
+      },
+      {
+        "name": "Product",
+        "slug": "product",
+        "url": "https://vibefather.ai/tags/product",
+        "count": 19
+      },
+      {
+        "name": "Ppt",
+        "slug": "ppt",
+        "url": "https://vibefather.ai/tags/ppt",
+        "count": 18
+      },
+      {
+        "name": "Tactile Ui",
+        "slug": "tactile-ui",
+        "url": "https://vibefather.ai/tags/tactile-ui",
+        "count": 18
+      },
+      {
+        "name": "Webapp Saas",
+        "slug": "webapp-saas",
+        "url": "https://vibefather.ai/tags/webapp-saas",
+        "count": 16
+      },
+      {
+        "name": "Agency",
+        "slug": "agency",
+        "url": "https://vibefather.ai/tags/agency",
+        "count": 15
+      },
+      {
+        "name": "Web App",
+        "slug": "web-app",
+        "url": "https://vibefather.ai/tags/web-app",
+        "count": 14
+      },
+      {
+        "name": "Tool",
+        "slug": "tool",
+        "url": "https://vibefather.ai/tags/tool",
+        "count": 13
+      },
+      {
+        "name": "Blog",
+        "slug": "blog",
+        "url": "https://vibefather.ai/tags/blog",
+        "count": 12
+      },
+      {
+        "name": "Restaurant",
+        "slug": "restaurant",
+        "url": "https://vibefather.ai/tags/restaurant",
+        "count": 12
+      },
+      {
+        "name": "App",
+        "slug": "app",
+        "url": "https://vibefather.ai/tags/app",
+        "count": 11
+      },
+      {
+        "name": "App Landing",
+        "slug": "app-landing",
+        "url": "https://vibefather.ai/tags/app-landing",
+        "count": 11
+      },
+      {
+        "name": "Docs",
+        "slug": "docs",
+        "url": "https://vibefather.ai/tags/docs",
+        "count": 11
+      },
+      {
+        "name": "Event",
+        "slug": "event",
+        "url": "https://vibefather.ai/tags/event",
+        "count": 10
+      },
+      {
+        "name": "Industry",
+        "slug": "industry",
+        "url": "https://vibefather.ai/tags/industry",
+        "count": 10
+      },
+      {
+        "name": "Real Estate",
+        "slug": "real-estate",
+        "url": "https://vibefather.ai/tags/real-estate",
+        "count": 10
+      },
+      {
+        "name": "Webapp",
+        "slug": "webapp",
+        "url": "https://vibefather.ai/tags/webapp",
+        "count": 6
+      },
+      {
+        "name": "Business",
+        "slug": "business",
+        "url": "https://vibefather.ai/tags/business",
+        "count": 3
+      },
+      {
+        "name": "Directory",
+        "slug": "directory",
+        "url": "https://vibefather.ai/tags/directory",
+        "count": 3
+      },
+      {
+        "name": "Hotel",
+        "slug": "hotel",
+        "url": "https://vibefather.ai/tags/hotel",
+        "count": 3
+      },
+      {
+        "name": "Interactive",
+        "slug": "interactive",
+        "url": "https://vibefather.ai/tags/interactive",
+        "count": 3
+      },
+      {
+        "name": "3d Experience",
+        "slug": "3d-experience",
+        "url": "https://vibefather.ai/tags/3d-experience",
+        "count": 2
+      },
+      {
+        "name": "Company Site",
+        "slug": "company-site",
+        "url": "https://vibefather.ai/tags/company-site",
+        "count": 2
+      },
+      {
+        "name": "Generator",
+        "slug": "generator",
+        "url": "https://vibefather.ai/tags/generator",
+        "count": 2
+      }
+    ],
+    "Use case": [
+      {
+        "name": "Lead Generation",
+        "slug": "lead-generation",
+        "url": "https://vibefather.ai/tags/lead-generation",
+        "count": 132
+      },
+      {
+        "name": "Showcasing Work",
+        "slug": "showcase-work",
+        "url": "https://vibefather.ai/tags/showcase-work",
+        "count": 118
+      },
+      {
+        "name": "Bookings & Reservations",
+        "slug": "bookings",
+        "url": "https://vibefather.ai/tags/bookings",
+        "count": 104
+      },
+      {
+        "name": "Product Launches",
+        "slug": "product-launch",
+        "url": "https://vibefather.ai/tags/product-launch",
+        "count": 78
+      },
+      {
+        "name": "Selling Online",
+        "slug": "sell-online",
+        "url": "https://vibefather.ai/tags/sell-online",
+        "count": 67
+      },
+      {
+        "name": "Fun & Play",
+        "slug": "for-fun",
+        "url": "https://vibefather.ai/tags/for-fun",
+        "count": 64
+      },
+      {
+        "name": "Teaching & Explaining",
+        "slug": "teach",
+        "url": "https://vibefather.ai/tags/teach",
+        "count": 56
+      },
+      {
+        "name": "Data & Metrics",
+        "slug": "data-metrics",
+        "url": "https://vibefather.ai/tags/data-metrics",
+        "count": 48
+      },
+      {
+        "name": "Personal Branding",
+        "slug": "personal-brand",
+        "url": "https://vibefather.ai/tags/personal-brand",
+        "count": 47
+      },
+      {
+        "name": "Pitch Deck",
+        "slug": "pitch-deck",
+        "url": "https://vibefather.ai/tags/pitch-deck",
+        "count": 45
+      },
+      {
+        "name": "Investor",
+        "slug": "investor",
+        "url": "https://vibefather.ai/tags/investor",
+        "count": 27
+      },
+      {
+        "name": "Fundraising & Pitches",
+        "slug": "fundraising",
+        "url": "https://vibefather.ai/tags/fundraising",
+        "count": 21
+      },
+      {
+        "name": "Productivity",
+        "slug": "productivity",
+        "url": "https://vibefather.ai/tags/productivity",
+        "count": 21
+      },
+      {
+        "name": "Devtools",
+        "slug": "devtools",
+        "url": "https://vibefather.ai/tags/devtools",
+        "count": 15
+      },
+      {
+        "name": "Interactive Demo",
+        "slug": "interactive-demo",
+        "url": "https://vibefather.ai/tags/interactive-demo",
+        "count": 14
+      },
+      {
+        "name": "Waitlists & Signups",
+        "slug": "waitlist",
+        "url": "https://vibefather.ai/tags/waitlist",
+        "count": 14
+      },
+      {
+        "name": "Showcase",
+        "slug": "showcase",
+        "url": "https://vibefather.ai/tags/showcase",
+        "count": 10
+      },
+      {
+        "name": "Sell Products",
+        "slug": "sell-products",
+        "url": "https://vibefather.ai/tags/sell-products",
+        "count": 9
+      },
+      {
+        "name": "Job Search",
+        "slug": "job-search",
+        "url": "https://vibefather.ai/tags/job-search",
+        "count": 8
+      },
+      {
+        "name": "Developer Tool",
+        "slug": "developer-tool",
+        "url": "https://vibefather.ai/tags/developer-tool",
+        "count": 7
+      },
+      {
+        "name": "Luxury Craft",
+        "slug": "luxury-craft",
+        "url": "https://vibefather.ai/tags/luxury-craft",
+        "count": 7
+      },
+      {
+        "name": "Music Tool",
+        "slug": "music-tool",
+        "url": "https://vibefather.ai/tags/music-tool",
+        "count": 6
+      },
+      {
+        "name": "Publish Content",
+        "slug": "publish-content",
+        "url": "https://vibefather.ai/tags/publish-content",
+        "count": 6
+      },
+      {
+        "name": "Creative Tool",
+        "slug": "creative-tool",
+        "url": "https://vibefather.ai/tags/creative-tool",
+        "count": 5
+      },
+      {
+        "name": "Dev Tool",
+        "slug": "dev-tool",
+        "url": "https://vibefather.ai/tags/dev-tool",
+        "count": 5
+      },
+      {
+        "name": "Enterprise",
+        "slug": "enterprise",
+        "url": "https://vibefather.ai/tags/enterprise",
+        "count": 5
+      },
+      {
+        "name": "Entertainment",
+        "slug": "entertainment",
+        "url": "https://vibefather.ai/tags/entertainment",
+        "count": 5
+      },
+      {
+        "name": "Job Hunt",
+        "slug": "job-hunt",
+        "url": "https://vibefather.ai/tags/job-hunt",
+        "count": 5
+      },
+      {
+        "name": "Promote Brand",
+        "slug": "promote-brand",
+        "url": "https://vibefather.ai/tags/promote-brand",
+        "count": 5
+      },
+      {
+        "name": "Utility",
+        "slug": "utility",
+        "url": "https://vibefather.ai/tags/utility",
+        "count": 5
+      },
+      {
+        "name": "Analytics",
+        "slug": "analytics",
+        "url": "https://vibefather.ai/tags/analytics",
+        "count": 4
+      },
+      {
+        "name": "Book Appointments",
+        "slug": "book-appointments",
+        "url": "https://vibefather.ai/tags/book-appointments",
+        "count": 4
+      },
+      {
+        "name": "Design Tool",
+        "slug": "design-tool",
+        "url": "https://vibefather.ai/tags/design-tool",
+        "count": 4
+      },
+      {
+        "name": "Habit Tracker",
+        "slug": "habit-tracker",
+        "url": "https://vibefather.ai/tags/habit-tracker",
+        "count": 4
+      },
+      {
+        "name": "Interactive Lab",
+        "slug": "interactive-lab",
+        "url": "https://vibefather.ai/tags/interactive-lab",
+        "count": 4
+      },
+      {
+        "name": "Internal Tools",
+        "slug": "internal-tools",
+        "url": "https://vibefather.ai/tags/internal-tools",
+        "count": 4
+      },
+      {
+        "name": "Launch",
+        "slug": "launch",
+        "url": "https://vibefather.ai/tags/launch",
+        "count": 4
+      },
+      {
+        "name": "Play Game",
+        "slug": "play-game",
+        "url": "https://vibefather.ai/tags/play-game",
+        "count": 4
+      },
+      {
+        "name": "Climate Tech",
+        "slug": "climate-tech",
+        "url": "https://vibefather.ai/tags/climate-tech",
+        "count": 3
+      },
+      {
+        "name": "Commission",
+        "slug": "commission",
+        "url": "https://vibefather.ai/tags/commission",
+        "count": 3
+      },
+      {
+        "name": "Craft Atelier",
+        "slug": "craft-atelier",
+        "url": "https://vibefather.ai/tags/craft-atelier",
+        "count": 3
+      },
+      {
+        "name": "Deep Tech",
+        "slug": "deep-tech",
+        "url": "https://vibefather.ai/tags/deep-tech",
+        "count": 3
+      },
+      {
+        "name": "Events",
+        "slug": "events",
+        "url": "https://vibefather.ai/tags/events",
+        "count": 3
+      },
+      {
+        "name": "Social Media",
+        "slug": "social-media",
+        "url": "https://vibefather.ai/tags/social-media",
+        "count": 3
+      },
+      {
+        "name": "Academic Cv",
+        "slug": "academic-cv",
+        "url": "https://vibefather.ai/tags/academic-cv",
+        "count": 2
+      },
+      {
+        "name": "Automation",
+        "slug": "automation",
+        "url": "https://vibefather.ai/tags/automation",
+        "count": 2
+      },
+      {
+        "name": "Brand Showcase",
+        "slug": "brand-showcase",
+        "url": "https://vibefather.ai/tags/brand-showcase",
+        "count": 2
+      },
+      {
+        "name": "Convert Leads",
+        "slug": "convert-leads",
+        "url": "https://vibefather.ai/tags/convert-leads",
+        "count": 2
+      },
+      {
+        "name": "Creator Tools",
+        "slug": "creator-tools",
+        "url": "https://vibefather.ai/tags/creator-tools",
+        "count": 2
+      },
+      {
+        "name": "Dev Tools",
+        "slug": "dev-tools",
+        "url": "https://vibefather.ai/tags/dev-tools",
+        "count": 2
+      },
+      {
+        "name": "Finance Tool",
+        "slug": "finance-tool",
+        "url": "https://vibefather.ai/tags/finance-tool",
+        "count": 2
+      },
+      {
+        "name": "Freelance",
+        "slug": "freelance",
+        "url": "https://vibefather.ai/tags/freelance",
+        "count": 2
+      },
+      {
+        "name": "Generate Leads",
+        "slug": "generate-leads",
+        "url": "https://vibefather.ai/tags/generate-leads",
+        "count": 2
+      },
+      {
+        "name": "Graphic Design",
+        "slug": "graphic-design",
+        "url": "https://vibefather.ai/tags/graphic-design",
+        "count": 2
+      },
+      {
+        "name": "Marketing",
+        "slug": "marketing",
+        "url": "https://vibefather.ai/tags/marketing",
+        "count": 2
+      },
+      {
+        "name": "Marketing Assets",
+        "slug": "marketing-assets",
+        "url": "https://vibefather.ai/tags/marketing-assets",
+        "count": 2
+      },
+      {
+        "name": "Monitoring",
+        "slug": "monitoring",
+        "url": "https://vibefather.ai/tags/monitoring",
+        "count": 2
+      },
+      {
+        "name": "Music Synth",
+        "slug": "music-synth",
+        "url": "https://vibefather.ai/tags/music-synth",
+        "count": 2
+      },
+      {
+        "name": "Online Store",
+        "slug": "online-store",
+        "url": "https://vibefather.ai/tags/online-store",
+        "count": 2
+      },
+      {
+        "name": "Track Habits",
+        "slug": "track-habits",
+        "url": "https://vibefather.ai/tags/track-habits",
+        "count": 2
+      }
+    ],
+    "Role": [
+      {
+        "name": "Small Businesses",
+        "slug": "small-business",
+        "url": "https://vibefather.ai/tags/small-business",
+        "count": 193
+      },
+      {
+        "name": "Startup Founders",
+        "slug": "founders",
+        "url": "https://vibefather.ai/tags/founders",
+        "count": 185
+      },
+      {
+        "name": "Designers",
+        "slug": "designers",
+        "url": "https://vibefather.ai/tags/designers",
+        "count": 146
+      },
+      {
+        "name": "Creators",
+        "slug": "creators",
+        "url": "https://vibefather.ai/tags/creators",
+        "count": 140
+      },
+      {
+        "name": "Developers",
+        "slug": "developers",
+        "url": "https://vibefather.ai/tags/developers",
+        "count": 123
+      },
+      {
+        "name": "Indie Hackers",
+        "slug": "indie-hackers",
+        "url": "https://vibefather.ai/tags/indie-hackers",
+        "count": 58
+      },
+      {
+        "name": "Educators",
+        "slug": "educators",
+        "url": "https://vibefather.ai/tags/educators",
+        "count": 45
+      },
+      {
+        "name": "Freelancers",
+        "slug": "freelancers",
+        "url": "https://vibefather.ai/tags/freelancers",
+        "count": 41
+      },
+      {
+        "name": "Marketers",
+        "slug": "marketers",
+        "url": "https://vibefather.ai/tags/marketers",
+        "count": 38
+      },
+      {
+        "name": "Students",
+        "slug": "students",
+        "url": "https://vibefather.ai/tags/students",
+        "count": 23
+      },
+      {
+        "name": "Consumers",
+        "slug": "consumers",
+        "url": "https://vibefather.ai/tags/consumers",
+        "count": 9
+      },
+      {
+        "name": "Job Seekers",
+        "slug": "job-seekers",
+        "url": "https://vibefather.ai/tags/job-seekers",
+        "count": 9
+      },
+      {
+        "name": "Architect",
+        "slug": "architect",
+        "url": "https://vibefather.ai/tags/architect",
+        "count": 8
+      },
+      {
+        "name": "Learner",
+        "slug": "learner",
+        "url": "https://vibefather.ai/tags/learner",
+        "count": 7
+      },
+      {
+        "name": "Musician",
+        "slug": "musician",
+        "url": "https://vibefather.ai/tags/musician",
+        "count": 7
+      },
+      {
+        "name": "Engineer",
+        "slug": "engineer",
+        "url": "https://vibefather.ai/tags/engineer",
+        "count": 6
+      },
+      {
+        "name": "Executive",
+        "slug": "executive",
+        "url": "https://vibefather.ai/tags/executive",
+        "count": 6
+      },
+      {
+        "name": "Operators",
+        "slug": "operators",
+        "url": "https://vibefather.ai/tags/operators",
+        "count": 4
+      },
+      {
+        "name": "Artisan",
+        "slug": "artisan",
+        "url": "https://vibefather.ai/tags/artisan",
+        "count": 3
+      },
+      {
+        "name": "Casual Player",
+        "slug": "casual-player",
+        "url": "https://vibefather.ai/tags/casual-player",
+        "count": 3
+      },
+      {
+        "name": "Consultants",
+        "slug": "consultants",
+        "url": "https://vibefather.ai/tags/consultants",
+        "count": 3
+      },
+      {
+        "name": "Devops",
+        "slug": "devops",
+        "url": "https://vibefather.ai/tags/devops",
+        "count": 3
+      },
+      {
+        "name": "Product Designer",
+        "slug": "product-designer",
+        "url": "https://vibefather.ai/tags/product-designer",
+        "count": 3
+      },
+      {
+        "name": "Product Manager",
+        "slug": "product-manager",
+        "url": "https://vibefather.ai/tags/product-manager",
+        "count": 3
+      },
+      {
+        "name": "Business Owner",
+        "slug": "business-owner",
+        "url": "https://vibefather.ai/tags/business-owner",
+        "count": 2
+      },
+      {
+        "name": "Chef",
+        "slug": "chef",
+        "url": "https://vibefather.ai/tags/chef",
+        "count": 2
+      },
+      {
+        "name": "Creative Coder",
+        "slug": "creative-coder",
+        "url": "https://vibefather.ai/tags/creative-coder",
+        "count": 2
+      },
+      {
+        "name": "Enthusiast",
+        "slug": "enthusiast",
+        "url": "https://vibefather.ai/tags/enthusiast",
+        "count": 2
+      },
+      {
+        "name": "Event Organizer",
+        "slug": "event-organizer",
+        "url": "https://vibefather.ai/tags/event-organizer",
+        "count": 2
+      },
+      {
+        "name": "Executives",
+        "slug": "executives",
+        "url": "https://vibefather.ai/tags/executives",
+        "count": 2
+      },
+      {
+        "name": "Makers",
+        "slug": "makers",
+        "url": "https://vibefather.ai/tags/makers",
+        "count": 2
+      },
+      {
+        "name": "Marketer",
+        "slug": "marketer",
+        "url": "https://vibefather.ai/tags/marketer",
+        "count": 2
+      },
+      {
+        "name": "Mobile Developer",
+        "slug": "mobile-developer",
+        "url": "https://vibefather.ai/tags/mobile-developer",
+        "count": 2
+      },
+      {
+        "name": "Sre",
+        "slug": "sre",
+        "url": "https://vibefather.ai/tags/sre",
+        "count": 2
+      },
+      {
+        "name": "Teams",
+        "slug": "teams",
+        "url": "https://vibefather.ai/tags/teams",
+        "count": 2
+      },
+      {
+        "name": "Writer",
+        "slug": "writer",
+        "url": "https://vibefather.ai/tags/writer",
+        "count": 2
+      }
+    ],
+    "Style": [
+      {
+        "name": "Minimal",
+        "slug": "minimal",
+        "url": "https://vibefather.ai/tags/minimal",
+        "count": 378
+      },
+      {
+        "name": "Editorial",
+        "slug": "editorial",
+        "url": "https://vibefather.ai/tags/editorial",
+        "count": 313
+      },
+      {
+        "name": "Dark",
+        "slug": "dark",
+        "url": "https://vibefather.ai/tags/dark",
+        "count": 161
+      },
+      {
+        "name": "Playful",
+        "slug": "playful",
+        "url": "https://vibefather.ai/tags/playful",
+        "count": 98
+      },
+      {
+        "name": "Swiss",
+        "slug": "swiss",
+        "url": "https://vibefather.ai/tags/swiss",
+        "count": 96
+      },
+      {
+        "name": "Luxury",
+        "slug": "luxury",
+        "url": "https://vibefather.ai/tags/luxury",
+        "count": 93
+      },
+      {
+        "name": "Warm",
+        "slug": "warm",
+        "url": "https://vibefather.ai/tags/warm",
+        "count": 33
+      },
+      {
+        "name": "Light",
+        "slug": "light",
+        "url": "https://vibefather.ai/tags/light",
+        "count": 28
+      },
+      {
+        "name": "Tactile",
+        "slug": "tactile",
+        "url": "https://vibefather.ai/tags/tactile",
+        "count": 28
+      },
+      {
+        "name": "Clean",
+        "slug": "clean",
+        "url": "https://vibefather.ai/tags/clean",
+        "count": 24
+      },
+      {
+        "name": "Retro",
+        "slug": "retro",
+        "url": "https://vibefather.ai/tags/retro",
+        "count": 21
+      },
+      {
+        "name": "Bento Grid",
+        "slug": "bento",
+        "url": "https://vibefather.ai/tags/bento",
+        "count": 20
+      },
+      {
+        "name": "Brutalist",
+        "slug": "brutalist",
+        "url": "https://vibefather.ai/tags/brutalist",
+        "count": 17
+      },
+      {
+        "name": "Technical",
+        "slug": "technical",
+        "url": "https://vibefather.ai/tags/technical",
+        "count": 17
+      },
+      {
+        "name": "Bold",
+        "slug": "bold",
+        "url": "https://vibefather.ai/tags/bold",
+        "count": 16
+      },
+      {
+        "name": "Industrial",
+        "slug": "industrial",
+        "url": "https://vibefather.ai/tags/industrial",
+        "count": 15
+      },
+      {
+        "name": "Glass",
+        "slug": "glass",
+        "url": "https://vibefather.ai/tags/glass",
+        "count": 14
+      },
+      {
+        "name": "Hand-drawn",
+        "slug": "hand-drawn",
+        "url": "https://vibefather.ai/tags/hand-drawn",
+        "count": 13
+      },
+      {
+        "name": "Terminal",
+        "slug": "terminal",
+        "url": "https://vibefather.ai/tags/terminal",
+        "count": 13
+      },
+      {
+        "name": "Aurora",
+        "slug": "aurora",
+        "url": "https://vibefather.ai/tags/aurora",
+        "count": 11
+      },
+      {
+        "name": "Dark Tech",
+        "slug": "dark-tech",
+        "url": "https://vibefather.ai/tags/dark-tech",
+        "count": 10
+      },
+      {
+        "name": "Earthy",
+        "slug": "earthy",
+        "url": "https://vibefather.ai/tags/earthy",
+        "count": 6
+      },
+      {
+        "name": "Colorful",
+        "slug": "colorful",
+        "url": "https://vibefather.ai/tags/colorful",
+        "count": 5
+      },
+      {
+        "name": "Modern",
+        "slug": "modern",
+        "url": "https://vibefather.ai/tags/modern",
+        "count": 5
+      },
+      {
+        "name": "Pixel Art",
+        "slug": "pixel",
+        "url": "https://vibefather.ai/tags/pixel",
+        "count": 4
+      },
+      {
+        "name": "Studio",
+        "slug": "studio",
+        "url": "https://vibefather.ai/tags/studio",
+        "count": 4
+      },
+      {
+        "name": "Daylight",
+        "slug": "daylight",
+        "url": "https://vibefather.ai/tags/daylight",
+        "count": 3
+      },
+      {
+        "name": "Futuristic",
+        "slug": "futuristic",
+        "url": "https://vibefather.ai/tags/futuristic",
+        "count": 3
+      },
+      {
+        "name": "Cinematic",
+        "slug": "cinematic",
+        "url": "https://vibefather.ai/tags/cinematic",
+        "count": 2
+      },
+      {
+        "name": "Glassmorphism",
+        "slug": "glassmorphism",
+        "url": "https://vibefather.ai/tags/glassmorphism",
+        "count": 2
+      },
+      {
+        "name": "Japanese",
+        "slug": "japanese",
+        "url": "https://vibefather.ai/tags/japanese",
+        "count": 2
+      },
+      {
+        "name": "Neon Dark",
+        "slug": "neon-dark",
+        "url": "https://vibefather.ai/tags/neon-dark",
+        "count": 2
+      },
+      {
+        "name": "Vibrant",
+        "slug": "vibrant",
+        "url": "https://vibefather.ai/tags/vibrant",
+        "count": 2
+      }
+    ],
+    "Effect": [
+      {
+        "name": "Micro-interactions",
+        "slug": "micro-interactions",
+        "url": "https://vibefather.ai/tags/micro-interactions",
+        "count": 472
+      },
+      {
+        "name": "Scroll Animation",
+        "slug": "scroll-animation",
+        "url": "https://vibefather.ai/tags/scroll-animation",
+        "count": 233
+      },
+      {
+        "name": "Page Transitions",
+        "slug": "page-transitions",
+        "url": "https://vibefather.ai/tags/page-transitions",
+        "count": 67
+      },
+      {
+        "name": "3D / WebGL",
+        "slug": "3d",
+        "url": "https://vibefather.ai/tags/3d",
+        "count": 54
+      },
+      {
+        "name": "Interactive Diagram",
+        "slug": "interactive-diagram",
+        "url": "https://vibefather.ai/tags/interactive-diagram",
+        "count": 54
+      },
+      {
+        "name": "Drag & Physics",
+        "slug": "drag",
+        "url": "https://vibefather.ai/tags/drag",
+        "count": 43
+      },
+      {
+        "name": "Generative / Canvas",
+        "slug": "generative",
+        "url": "https://vibefather.ai/tags/generative",
+        "count": 35
+      },
+      {
+        "name": "Tactile Sound",
+        "slug": "web-audio",
+        "url": "https://vibefather.ai/tags/web-audio",
+        "count": 30
+      },
+      {
+        "name": "Data Viz",
+        "slug": "data-viz",
+        "url": "https://vibefather.ai/tags/data-viz",
+        "count": 29
+      },
+      {
+        "name": "Text Animation",
+        "slug": "text-animation",
+        "url": "https://vibefather.ai/tags/text-animation",
+        "count": 27
+      },
+      {
+        "name": "Local Storage",
+        "slug": "local-storage",
+        "url": "https://vibefather.ai/tags/local-storage",
+        "count": 25
+      },
+      {
+        "name": "Parallax",
+        "slug": "parallax",
+        "url": "https://vibefather.ai/tags/parallax",
+        "count": 22
+      },
+      {
+        "name": "Keyboard Nav",
+        "slug": "keyboard-nav",
+        "url": "https://vibefather.ai/tags/keyboard-nav",
+        "count": 19
+      },
+      {
+        "name": "Interactive Chart",
+        "slug": "interactive-chart",
+        "url": "https://vibefather.ai/tags/interactive-chart",
+        "count": 18
+      },
+      {
+        "name": "Marquee",
+        "slug": "marquee",
+        "url": "https://vibefather.ai/tags/marquee",
+        "count": 18
+      },
+      {
+        "name": "Live Preview",
+        "slug": "live-preview",
+        "url": "https://vibefather.ai/tags/live-preview",
+        "count": 17
+      },
+      {
+        "name": "Custom Svg",
+        "slug": "custom-svg",
+        "url": "https://vibefather.ai/tags/custom-svg",
+        "count": 13
+      },
+      {
+        "name": "Keyboard Navigation",
+        "slug": "keyboard-navigation",
+        "url": "https://vibefather.ai/tags/keyboard-navigation",
+        "count": 13
+      },
+      {
+        "name": "Canvas Animation",
+        "slug": "canvas-animation",
+        "url": "https://vibefather.ai/tags/canvas-animation",
+        "count": 10
+      },
+      {
+        "name": "Cursor Effects",
+        "slug": "cursor",
+        "url": "https://vibefather.ai/tags/cursor",
+        "count": 10
+      },
+      {
+        "name": "Interactive Configurator",
+        "slug": "interactive-configurator",
+        "url": "https://vibefather.ai/tags/interactive-configurator",
+        "count": 9
+      },
+      {
+        "name": "Svg Data Viz",
+        "slug": "svg-data-viz",
+        "url": "https://vibefather.ai/tags/svg-data-viz",
+        "count": 9
+      },
+      {
+        "name": "Interactive Controls",
+        "slug": "interactive-controls",
+        "url": "https://vibefather.ai/tags/interactive-controls",
+        "count": 8
+      },
+      {
+        "name": "Export Png",
+        "slug": "export-png",
+        "url": "https://vibefather.ai/tags/export-png",
+        "count": 7
+      },
+      {
+        "name": "Print Pdf",
+        "slug": "print-pdf",
+        "url": "https://vibefather.ai/tags/print-pdf",
+        "count": 7
+      },
+      {
+        "name": "Dual Mode",
+        "slug": "dual-mode",
+        "url": "https://vibefather.ai/tags/dual-mode",
+        "count": 6
+      },
+      {
+        "name": "Interactive Slides",
+        "slug": "interactive-slides",
+        "url": "https://vibefather.ai/tags/interactive-slides",
+        "count": 5
+      },
+      {
+        "name": "Print Ready",
+        "slug": "print-ready",
+        "url": "https://vibefather.ai/tags/print-ready",
+        "count": 5
+      },
+      {
+        "name": "Audio",
+        "slug": "audio",
+        "url": "https://vibefather.ai/tags/audio",
+        "count": 4
+      },
+      {
+        "name": "Calculator",
+        "slug": "calculator",
+        "url": "https://vibefather.ai/tags/calculator",
+        "count": 4
+      },
+      {
+        "name": "Canvas Export",
+        "slug": "canvas-export",
+        "url": "https://vibefather.ai/tags/canvas-export",
+        "count": 4
+      },
+      {
+        "name": "Live Calculator",
+        "slug": "live-calculator",
+        "url": "https://vibefather.ai/tags/live-calculator",
+        "count": 4
+      },
+      {
+        "name": "Offline Pwa",
+        "slug": "offline-pwa",
+        "url": "https://vibefather.ai/tags/offline-pwa",
+        "count": 4
+      },
+      {
+        "name": "Png Export",
+        "slug": "png-export",
+        "url": "https://vibefather.ai/tags/png-export",
+        "count": 4
+      },
+      {
+        "name": "Tabs",
+        "slug": "tabs",
+        "url": "https://vibefather.ai/tags/tabs",
+        "count": 4
+      },
+      {
+        "name": "Countdown",
+        "slug": "countdown",
+        "url": "https://vibefather.ai/tags/countdown",
+        "count": 3
+      },
+      {
+        "name": "Live Simulation",
+        "slug": "live-simulation",
+        "url": "https://vibefather.ai/tags/live-simulation",
+        "count": 3
+      },
+      {
+        "name": "Mobile Pwa",
+        "slug": "mobile-pwa",
+        "url": "https://vibefather.ai/tags/mobile-pwa",
+        "count": 3
+      },
+      {
+        "name": "Simulation",
+        "slug": "simulation",
+        "url": "https://vibefather.ai/tags/simulation",
+        "count": 3
+      },
+      {
+        "name": "Canvas Physics",
+        "slug": "canvas-physics",
+        "url": "https://vibefather.ai/tags/canvas-physics",
+        "count": 2
+      },
+      {
+        "name": "Code Editor",
+        "slug": "code-editor",
+        "url": "https://vibefather.ai/tags/code-editor",
+        "count": 2
+      },
+      {
+        "name": "Interactive Canvas",
+        "slug": "interactive-canvas",
+        "url": "https://vibefather.ai/tags/interactive-canvas",
+        "count": 2
+      },
+      {
+        "name": "Interactive Map",
+        "slug": "interactive-map",
+        "url": "https://vibefather.ai/tags/interactive-map",
+        "count": 2
+      },
+      {
+        "name": "Keyboard",
+        "slug": "keyboard",
+        "url": "https://vibefather.ai/tags/keyboard",
+        "count": 2
+      },
+      {
+        "name": "Responsive Pwa",
+        "slug": "responsive-pwa",
+        "url": "https://vibefather.ai/tags/responsive-pwa",
+        "count": 2
+      }
+    ],
+    "Stack": [
+      {
+        "name": "React",
+        "slug": "react",
+        "url": "https://vibefather.ai/tags/react",
+        "count": 564
+      },
+      {
+        "name": "Tailwind CSS",
+        "slug": "tailwind",
+        "url": "https://vibefather.ai/tags/tailwind",
+        "count": 536
+      },
+      {
+        "name": "Motion",
+        "slug": "motion",
+        "url": "https://vibefather.ai/tags/motion",
+        "count": 191
+      },
+      {
+        "name": "Vite",
+        "slug": "vite",
+        "url": "https://vibefather.ai/tags/vite",
+        "count": 154
+      },
+      {
+        "name": "Three.js",
+        "slug": "threejs",
+        "url": "https://vibefather.ai/tags/threejs",
+        "count": 50
+      },
+      {
+        "name": "Plain HTML",
+        "slug": "html",
+        "url": "https://vibefather.ai/tags/html",
+        "count": 35
+      },
+      {
+        "name": "GSAP",
+        "slug": "gsap",
+        "url": "https://vibefather.ai/tags/gsap",
+        "count": 18
+      },
+      {
+        "name": "Canvas",
+        "slug": "canvas",
+        "url": "https://vibefather.ai/tags/canvas",
+        "count": 12
+      },
+      {
+        "name": "Typescript",
+        "slug": "typescript",
+        "url": "https://vibefather.ai/tags/typescript",
+        "count": 6
+      },
+      {
+        "name": "Webgl",
+        "slug": "webgl",
+        "url": "https://vibefather.ai/tags/webgl",
+        "count": 5
+      }
+    ],
+    "Industry": [
+      {
+        "name": "Creative",
+        "slug": "creative",
+        "url": "https://vibefather.ai/tags/creative",
+        "count": 135
+      },
+      {
+        "name": "Education",
+        "slug": "education",
+        "url": "https://vibefather.ai/tags/education",
+        "count": 50
+      },
+      {
+        "name": "Developer Tools",
+        "slug": "developer-tools",
+        "url": "https://vibefather.ai/tags/developer-tools",
+        "count": 35
+      },
+      {
+        "name": "Finance",
+        "slug": "finance",
+        "url": "https://vibefather.ai/tags/finance",
+        "count": 35
+      },
+      {
+        "name": "Health",
+        "slug": "health",
+        "url": "https://vibefather.ai/tags/health",
+        "count": 25
+      },
+      {
+        "name": "AI",
+        "slug": "ai",
+        "url": "https://vibefather.ai/tags/ai",
+        "count": 19
+      },
+      {
+        "name": "Food Drink",
+        "slug": "food-drink",
+        "url": "https://vibefather.ai/tags/food-drink",
+        "count": 17
+      },
+      {
+        "name": "Hospitality",
+        "slug": "hospitality",
+        "url": "https://vibefather.ai/tags/hospitality",
+        "count": 17
+      },
+      {
+        "name": "Media",
+        "slug": "media",
+        "url": "https://vibefather.ai/tags/media",
+        "count": 13
+      },
+      {
+        "name": "Hardware",
+        "slug": "hardware",
+        "url": "https://vibefather.ai/tags/hardware",
+        "count": 12
+      },
+      {
+        "name": "Travel",
+        "slug": "travel",
+        "url": "https://vibefather.ai/tags/travel",
+        "count": 12
+      },
+      {
+        "name": "Climate",
+        "slug": "climate",
+        "url": "https://vibefather.ai/tags/climate",
+        "count": 9
+      },
+      {
+        "name": "Home Services",
+        "slug": "home-services",
+        "url": "https://vibefather.ai/tags/home-services",
+        "count": 7
+      },
+      {
+        "name": "Music",
+        "slug": "music",
+        "url": "https://vibefather.ai/tags/music",
+        "count": 7
+      },
+      {
+        "name": "Gaming",
+        "slug": "gaming",
+        "url": "https://vibefather.ai/tags/gaming",
+        "count": 6
+      },
+      {
+        "name": "Science",
+        "slug": "science",
+        "url": "https://vibefather.ai/tags/science",
+        "count": 6
+      },
+      {
+        "name": "Architecture",
+        "slug": "architecture",
+        "url": "https://vibefather.ai/tags/architecture",
+        "count": 5
+      },
+      {
+        "name": "Design",
+        "slug": "design",
+        "url": "https://vibefather.ai/tags/design",
+        "count": 5
+      },
+      {
+        "name": "Beauty",
+        "slug": "beauty",
+        "url": "https://vibefather.ai/tags/beauty",
+        "count": 4
+      },
+      {
+        "name": "Energy",
+        "slug": "energy",
+        "url": "https://vibefather.ai/tags/energy",
+        "count": 4
+      },
+      {
+        "name": "Fintech",
+        "slug": "fintech",
+        "url": "https://vibefather.ai/tags/fintech",
+        "count": 4
+      },
+      {
+        "name": "Health Wellness",
+        "slug": "health-wellness",
+        "url": "https://vibefather.ai/tags/health-wellness",
+        "count": 4
+      },
+      {
+        "name": "Aerospace",
+        "slug": "aerospace",
+        "url": "https://vibefather.ai/tags/aerospace",
+        "count": 3
+      },
+      {
+        "name": "Lifestyle",
+        "slug": "lifestyle",
+        "url": "https://vibefather.ai/tags/lifestyle",
+        "count": 3
+      },
+      {
+        "name": "Weddings",
+        "slug": "weddings",
+        "url": "https://vibefather.ai/tags/weddings",
+        "count": 3
+      },
+      {
+        "name": "Automotive",
+        "slug": "automotive",
+        "url": "https://vibefather.ai/tags/automotive",
+        "count": 2
+      },
+      {
+        "name": "Career",
+        "slug": "career",
+        "url": "https://vibefather.ai/tags/career",
+        "count": 2
+      },
+      {
+        "name": "Fashion",
+        "slug": "fashion",
+        "url": "https://vibefather.ai/tags/fashion",
+        "count": 2
+      },
+      {
+        "name": "Fitness",
+        "slug": "fitness",
+        "url": "https://vibefather.ai/tags/fitness",
+        "count": 2
+      },
+      {
+        "name": "Mobility",
+        "slug": "mobility",
+        "url": "https://vibefather.ai/tags/mobility",
+        "count": 2
+      },
+      {
+        "name": "Publishing",
+        "slug": "publishing",
+        "url": "https://vibefather.ai/tags/publishing",
+        "count": 2
+      },
+      {
+        "name": "Semiconductors",
+        "slug": "semiconductors",
+        "url": "https://vibefather.ai/tags/semiconductors",
+        "count": 2
+      },
+      {
+        "name": "Software",
+        "slug": "software",
+        "url": "https://vibefather.ai/tags/software",
+        "count": 2
+      },
+      {
+        "name": "Sports",
+        "slug": "sports",
+        "url": "https://vibefather.ai/tags/sports",
+        "count": 2
+      }
+    ]
+  }
+}

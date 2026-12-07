@@ -1,0 +1,2657 @@
+{
+  "total_catalog_templates": 611,
+  "downloaded_design_count": 30,
+  "with_design_system_count": 28,
+  "benchmark_without_design_count": 2,
+  "missing_design_count": 581,
+  "templates": [
+    {
+      "slug": "3d-cathedral-light-tour",
+      "title": "3D Cathedral Light Tour",
+      "tagline": "Walk through a procedural Gothic nave and reshape its colored daylight, one architectural stop at a time.",
+      "tags": [
+        "Interactive Explainer",
+        "Teaching & Explaining",
+        "Fun & Play",
+        "Students",
+        "Educators",
+        "Editorial",
+        "Dark",
+        "Scroll Animation",
+        "3D / WebGL",
+        "Micro-interactions",
+        "Three.js",
+        "Education"
+      ],
+      "stack": "Vite 6 + TypeScript + Vanilla CSS + three + lucide",
+      "demo_url": "https://demo.vibefather.ai/a8823f9c-6399-48c1-89ab-f800529f6b71/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/3d-cathedral-light-tour",
+      "has_design_system": true,
+      "name": "3D Cathedral Light Tour",
+      "colors": {
+        "umber_black": "#12110F",
+        "walnut_panel": "#1B1916",
+        "ivory": "#F2ECE1",
+        "limestone": "#B8AA93",
+        "dust_gray": "#A69B8B",
+        "aged_gold": "#D8B26E",
+        "ruby_glass": "#A83B4B",
+        "cobalt_glass": "#3D628E",
+        "teal_glass": "#4C8078",
+        "amber_glass": "#D9A44A"
+      },
+      "typography": {
+        "hero_architectural_stop_titles_and_section_headings": {
+          "family": "Newsreader Variable",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        },
+        "body_copy_buttons_captions_and_controls": {
+          "family": "Inter Variable",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        },
+        "stop_numbers_time_readouts_dimensions_and_diagram_labels": {
+          "family": "IBM Plex Mono",
+          "weights": [
+            400,
+            500
+          ]
+        }
+      },
+      "fonts": [
+        {
+          "role": "hero_architectural_stop_titles_and_section_headings",
+          "family": "Newsreader Variable",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        },
+        {
+          "role": "body_copy_buttons_captions_and_controls",
+          "family": "Inter Variable",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        },
+        {
+          "role": "stop_numbers_time_readouts_dimensions_and_diagram_labels",
+          "family": "IBM Plex Mono",
+          "weights": [
+            400,
+            500
+          ]
+        }
+      ],
+      "spacing": "Use an 8px base unit, a maximum content width of 1440px, 40px desktop gutters, and 20px mobile gutters. Ordinary sections use 112px desktop and 76px mobile vertical padding with a 12-column grid and 24px gaps. Keep body measure between 50 and 66 characters. Caption padding is 28px desktop and 20px mobile; light-control gaps are 12–16px. Preserve 72px desktop and 64px mobile header clearance.",
+      "radius": "Use 2px on buttons and range controls, 6px on captions and the light console, and no rounding on major sections or field-note rows. Avoid generic floating glass-card grids. Circles are reserved for progress dots and the sun-symbol control.",
+      "sections": {
+        "Colors": "- **Umber black** `#12110F` — Page background, deepest architectural shadows, and canvas clear color.\n- **Walnut panel** `#1B1916` — Header, caption, light-console, and mobile-menu surfaces at 92–96% opacity.\n- **Ivory** `#F2ECE1` — Primary headings, active labels, and high-contrast body copy.\n- **Limestone** `#B8AA93` — Procedural stone, secondary headings, and architectural diagrams.\n- **Dust gray** `#A69B8B` — Secondary copy and inactive labels at no smaller than 13px.\n- **Aged gold** `#D8B26E` — Active stop, range thumb, focus outline, key sun rays, and primary action only.\n- **Ruby glass** `#A83B4B` — One abstract stained-glass family and its matching floor projection.\n- **Cobalt glass** `#3D628E` — A second abstract stained-glass family and its matching floor projection.\n- **Teal glass** `#4C8078` — A third abstract stained-glass family and its matching floor projection.\n- **Amber glass** `#D9A44A` — A fourth abstract stained-glass family and warm transmitted-light accents.",
+        "Typography": "- **Hero, architectural stop titles, and section headings** — Newsreader Variable (OFL), weights 400/500/600. Self-host the font files.\n- **Body copy, buttons, captions, and controls** — Inter Variable (OFL), weights 400/500/600. Self-host the font files.\n- **Stop numbers, time readouts, dimensions, and diagram labels** — IBM Plex Mono (OFL), weights 400/500. Self-host the font files.",
+        "Spacing & shape": "- Spacing: Use an 8px base unit, a maximum content width of 1440px, 40px desktop gutters, and 20px mobile gutters. Ordinary sections use 112px desktop and 76px mobile vertical padding with a 12-column grid and 24px gaps. Keep body measure between 50 and 66 characters. Caption padding is 28px desktop and 20px mobile; light-control gaps are 12–16px. Preserve 72px desktop and 64px mobile header clearance.\n- Radius: Use 2px on buttons and range controls, 6px on captions and the light console, and no rounding on major sections or field-note rows. Avoid generic floating glass-card grids. Circles are reserved for progress dots and the sun-symbol control.",
+        "Motion": "- On first entry, reveal the hero copy with a 16px rise over 550ms and ease the threshold camera from z=9 to z=7 over 900ms. After entry the camera is controlled only by scroll and deliberate look input; remove both entrance movements when reduced motion is requested.\n- Map normalized tour progress 0,0.2,0.4,0.6,0.8,1 directly to the six camera keyframes. Interpolate camera position and look target with smoothstep, then call lookAt; never use time-based triggers that can drift from scroll. Do not hijack the wheel, snap the page, or block native scrolling.\n- At each stop, allow horizontal drag to add at most ±30° yaw and vertical drag or pointer movement to add at most ±18° pitch around the current look target. Reset view removes only these offsets. On touchscreens horizontal drag looks around while vertical touch movement continues to scroll the document.\n- Time-of-day changes update sun, hemisphere light, glass emissive intensity, spotlights, projection geometry, SVG diagram, and readouts from one timeMinutes value. Smooth visual lighting changes over 180ms unless reduced motion is requested; the displayed numeric value updates immediately and there is no automatic day cycle.\n- Use 160–220ms opacity and at most 6px translation for captions, menus, preset buttons, and field-note return links. Active-stop changes must not wait for a long stagger, and all text remains present in the DOM for assistive technology.\n- A restrained field of 180 desktop or 60 mobile dust motes may drift slowly inside the light shafts. Stop dust, entrance easing, look smoothing, and lighting interpolation under prefers-reduced-motion; scroll then selects discrete camera states instantly while every stop and manual control remains available.",
+        "Imagery": "The only hero visual is an original high-craft procedural Three.js [ARCHITECTURE] interior seen from first-person eye level. The default scene must immediately read as a Gothic nave through repeated clustered piers, pointed arcades, ribbed vaults, tall abstract stained-glass lancets, warm limestone, and colored light across a stone floor. All geometry, glass designs, material variation, dust, and projections are generated in code. No photographs, AI-generated images, downloaded models, HDRIs, texture maps, religious figures, recognizable landmarks, people, or logos are used. Original inline SVG supplies the architectural section and no-WebGL fallback; Lucide supplies only interface icons.",
+        "Tone": "Contemplative, precise, welcoming, and visually cinematic. Use short declarative explanations and clearly labeled illustrative dimensions. The experience should feel like an intimate architecture exhibit, not a horror scene, fantasy game, religious service, real-estate listing, or generic landing page."
+      },
+      "design_file": "design/3d-cathedral-light-tour.md"
+    },
+    {
+      "slug": "3d-colosseum-history-explorer",
+      "title": "3D Colosseum History Explorer",
+      "tagline": "Explore an ancient amphitheater through arches, cutaways and changing construction states.",
+      "tags": [
+        "Interactive Explainer",
+        "Teaching & Explaining",
+        "Designers",
+        "Educators",
+        "Editorial",
+        "Minimal",
+        "Drag & Physics",
+        "3D / WebGL",
+        "Micro-interactions",
+        "Three.js",
+        "Plain HTML",
+        "Education"
+      ],
+      "stack": "Vite + TypeScript + Vanilla CSS + three",
+      "demo_url": "https://demo.vibefather.ai/09136cc4-8a8c-4406-9fa3-b303960cdc35/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/3d-colosseum-history-explorer",
+      "has_design_system": true,
+      "name": "3D Colosseum History Explorer",
+      "colors": {
+        "parchment": "#EEEAE0",
+        "stone": "#C7B79B",
+        "deep_stone": "#8F8068",
+        "ink": "#303B38",
+        "accent": "[ACCENT]",
+        "rule": "#CFC9BA"
+      },
+      "typography": {
+        "exhibit_titles": {
+          "family": "Newsreader",
+          "weights": [
+            400,
+            500
+          ]
+        },
+        "body_and_interface": {
+          "family": "DM Sans",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        }
+      },
+      "fonts": [
+        {
+          "role": "exhibit_titles",
+          "family": "Newsreader",
+          "weights": [
+            400,
+            500
+          ]
+        },
+        {
+          "role": "body_and_interface",
+          "family": "DM Sans",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        }
+      ],
+      "spacing": "8px unit; 24px outer desktop gutters, 20px mobile; 24px panel gaps. Stage gets most space. Header 72px; notes rail 300px. Body 15–17px with 1.5 line-height. Avoid tiny legend text.",
+      "radius": "2–4px controls; stage has clean square edges and fine border; notes are a rail, not pill cards.",
+      "sections": {
+        "Colors": "- **Parchment** `#EEEAE0` — Canvas and page ground\n- **Stone** `#C7B79B` — Limestone model\n- **Deep stone** `#8F8068` — Crevices and weathered masonry\n- **Ink** `#303B38` — Readable text\n- **Accent** `[ACCENT]` — Active features and section cut\n- **Rule** `#CFC9BA` — Technical dividers",
+        "Typography": "- **Exhibit titles** — Newsreader (OFL), weights 400/500. Self-host the font files.\n- **Body and interface** — DM Sans (OFL), weights 400/500/600. Self-host the font files.",
+        "Spacing & shape": "- Spacing: 8px unit; 24px outer desktop gutters, 20px mobile; 24px panel gaps. Stage gets most space. Header 72px; notes rail 300px. Body 15–17px with 1.5 line-height. Avoid tiny legend text.\n- Radius: 2–4px controls; stage has clean square edges and fine border; notes are a rail, not pill cards.",
+        "Motion": "- Orbit and pinch zoom follow direct input with gently damped controls. No automatic orbit on load.\n- State changes interpolate structure and materials over 350–600ms; slider follows user continuously.\n- Hotspot/tour camera movement is 900ms smooth and cancelable. Reduced motion uses immediate updates and user-advanced tour stops.",
+        "Imagery": "All imagery is original code: layered elliptical masonry, true open arcades, stepped seating, arena planks, below-floor corridor network, canopy panels/masts and procedural limestone grain. No photography or downloaded models. Clear warm daylight, subtle shadows and grounded geometry must supply a high-craft visual anchor on the first screen.",
+        "Tone": "Precise, curious, readable US English; distinguish observation from interpretation and label figures approximate."
+      },
+      "design_file": "design/3d-colosseum-history-explorer.md"
+    },
+    {
+      "slug": "3d-flower-garden-toy",
+      "title": "3D Flower Garden Toy",
+      "tagline": "Plant a living 3D meadow, tune the wind, and save your garden as a snapshot.",
+      "tags": [
+        "Interactive Toy",
+        "Fun & Play",
+        "Designers",
+        "Creators",
+        "Playful",
+        "Generative / Canvas",
+        "3D / WebGL",
+        "Micro-interactions",
+        "Three.js",
+        "Plain HTML",
+        "Creative"
+      ],
+      "stack": "Vite 5 + TypeScript 5 + Vanilla CSS + three + lucide",
+      "demo_url": "https://demo.vibefather.ai/d0526e1a-69f1-4981-b059-1708f3d15e54/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/3d-flower-garden-toy",
+      "has_design_system": true,
+      "name": "3D Flower Garden Toy",
+      "colors": {
+        "sky": "#DDEDE6",
+        "cream": "#FFFDF4",
+        "ink": "#1F342B",
+        "moss": "#526C59",
+        "meadow": "#84A96B",
+        "soil": "#8A6A4F",
+        "sun": "#F2C14E",
+        "coral": "#E78072",
+        "lavender": "#9B8AC4",
+        "petal_blue": "#82B6C9"
+      },
+      "typography": {
+        "display_wordmark_welcome_headline_and_dialog_title_use_fraunces_variable_with_soft_optical_character_not_italics": {
+          "family": "Fraunces",
+          "weights": [
+            600,
+            700
+          ]
+        },
+        "interface_and_instructions_buttons_wind_values_flower_names_help_and_toasts_use_dm_sans_variable_with_tabular_numerals_for_the_bloom_count": {
+          "family": "DM Sans",
+          "weights": [
+            400,
+            500,
+            600,
+            700
+          ]
+        }
+      },
+      "fonts": [
+        {
+          "role": "display_wordmark_welcome_headline_and_dialog_title_use_fraunces_variable_with_soft_optical_character_not_italics",
+          "family": "Fraunces",
+          "weights": [
+            600,
+            700
+          ]
+        },
+        {
+          "role": "interface_and_instructions_buttons_wind_values_flower_names_help_and_toasts_use_dm_sans_variable_with_tabular_numerals_for_the_bloom_count",
+          "family": "DM Sans",
+          "weights": [
+            400,
+            500,
+            600,
+            700
+          ]
+        }
+      ],
+      "spacing": "Use an 8px base unit. Desktop top bar is 72px high with 32px horizontal padding; intro sits 28px below it at left 32px and is at most 350px wide. Bottom dock is centered 24px above the viewport edge, maximum width 880px, 16px padding and 12px gaps. At 390px, top bar is 60px with 16px padding, intro is left/right 16px and at most 300px wide, and the dock is 12px above the safe-area-aware bottom edge with two compact rows. Headline uses clamp(36px, 4.4vw, 62px) at 0.98 line height; wordmark 22px; intro body 15px/1.55; controls 13–14px; mobile headline 36px. Every interactive target is at least 44 by 44px.",
+      "radius": "18px on the dock and dialogs, 12px on flower buttons and the reset popover, 10px on small icon buttons, and 999px on the bloom counter and toast. Use 1px Ink at 12% opacity borders and broad soft shadows; avoid glassmorphism-heavy blur stacks.",
+      "sections": {
+        "Colors": "- **Sky** `#DDEDE6` — Page and renderer clear color; pale eucalyptus daylight.\n- **Cream** `#FFFDF4` — Control panels, dialogs, primary text fields and daisy petals.\n- **Ink** `#1F342B` — Headings, body text, icons and dark UI details.\n- **Moss** `#526C59` — Secondary copy, inactive icons, stems and muted labels.\n- **Meadow** `#84A96B` — Main grass top with subtle procedural value variation.\n- **Soil** `#8A6A4F` — Cut-earth side of the floating garden island.\n- **Sun** `#F2C14E` — Selected flower background, focus rings and flower centers; always pair with Ink text.\n- **Coral** `#E78072` — Default cup-flower petals and its selector swatch.\n- **Lavender** `#9B8AC4` — Default bell-flower petals and its selector swatch.\n- **Petal Blue** `#82B6C9` — Default star-flower petals and its selector swatch.",
+        "Typography": "- **Display: wordmark, welcome headline and dialog title; use Fraunces Variable with soft optical character, not italics** — Fraunces (OFL), weights 600/700. Self-host the font files.\n- **Interface and instructions: buttons, wind values, flower names, help and toasts; use DM Sans Variable with tabular numerals for the bloom count** — DM Sans (OFL), weights 400/500/600/700. Self-host the font files.",
+        "Spacing & shape": "- Spacing: Use an 8px base unit. Desktop top bar is 72px high with 32px horizontal padding; intro sits 28px below it at left 32px and is at most 350px wide. Bottom dock is centered 24px above the viewport edge, maximum width 880px, 16px padding and 12px gaps. At 390px, top bar is 60px with 16px padding, intro is left/right 16px and at most 300px wide, and the dock is 12px above the safe-area-aware bottom edge with two compact rows. Headline uses clamp(36px, 4.4vw, 62px) at 0.98 line height; wordmark 22px; intro body 15px/1.55; controls 13–14px; mobile headline 36px. Every interactive target is at least 44 by 44px.\n- Radius: 18px on the dock and dialogs, 12px on flower buttons and the reset popover, 10px on small icon buttons, and 999px on the bloom counter and toast. Use 1px Ink at 12% opacity borders and broad soft shadows; avoid glassmorphism-heavy blur stacks.",
+        "Motion": "- Initial meadow is already present on first render; do not hide it behind a loading screen or long intro. UI panels fade in over 180ms without translating the 3D scene.\n- Plant growth follows the two-stage 480ms stem and 360ms petal sequence with 55ms per-flower stagger defined in Setup.\n- Wind is continuous but subtle: at 35% the tips lean and recover by roughly 0.08–0.16 world units using two sine frequencies and per-instance phase, never a synchronized side-to-side rocking of the whole island.\n- Selected flower buttons fill Sun and their tiny SVG bloom turns 6 degrees over 140ms; hover raises buttons at most 1px.\n- The planting cursor is a thin Cream-and-Ink ring projected onto the ground; valid placement shows a small six-dot clump preview, invalid placement dims the ring without planting.\n- Dialogs fade with a 120ms scrim and 160ms scale from 0.98 to 1; toasts fade and rise 4px for 160ms, remain for 2.4 seconds, then fade.\n- Camera damping is limited to OrbitControls; there is no autoplay rotation, scroll-jacking, parallax page, confetti or celebratory particle burst.\n- Reduced motion freezes idle sway and makes growth immediate as defined in Setup; functionality and visible state feedback remain intact.",
+        "Imagery": "No photographs, raster textures, downloaded models or generated-image files. The high-craft first-screen anchor is the interactive Three.js botanical diorama itself: asymmetric cut-earth island, four original procedural flower families, instanced grass, soft shadows and a warm sky. Use original inline SVG for the four selector glyphs and favicon, and locally bundled Lucide for utility icons. No people, characters, landmarks or branded objects.",
+        "Tone": "Quietly joyful and observant, like a one-page field notebook. Use short, plain instructions and gentle feedback; no scores, streaks, currency, competitive mechanics, or exaggerated claims."
+      },
+      "design_file": "design/3d-flower-garden-toy.md"
+    },
+    {
+      "slug": "3d-photo-gallery",
+      "title": "3D Photo Gallery",
+      "tagline": "An endless 3D corridor of framed photographs you walk through, with rooms, a lightbox and full credits.",
+      "tags": [
+        "Portfolio",
+        "Showcasing Work",
+        "Creators",
+        "Small Businesses",
+        "Editorial",
+        "Minimal",
+        "Dark",
+        "Drag & Physics",
+        "Cursor Effects",
+        "3D / WebGL",
+        "Three.js",
+        "Plain HTML",
+        "Creative"
+      ],
+      "stack": "Vite 5 + TypeScript + three.js + Plain CSS, custom properties + three",
+      "demo_url": "https://demo.vibefather.ai/dc09a434-d7f5-413a-b789-1f40dd8a8342/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/3d-photo-gallery",
+      "has_design_system": true,
+      "name": "3D Photo Gallery",
+      "colors": {
+        "void": "#0b0a09",
+        "soot": "#15130f",
+        "frame": "#2a241d",
+        "bone": "#ece4d6",
+        "ash": "#8f877a",
+        "hairline": "rgba(236,228,214,0.14)",
+        "albumen": "#c99a5b",
+        "letterbox": "#000000"
+      },
+      "typography": {
+        "display_wordmark_room_titles_work_titles": {
+          "family": "Cormorant Garamond",
+          "weights": [
+            400,
+            500
+          ]
+        },
+        "text_captions_panels_buttons": {
+          "family": "Hanken Grotesk",
+          "weights": [
+            400,
+            500
+          ]
+        },
+        "mono_micro_labels_counters_room_labels_hints_credits": {
+          "family": "IBM Plex Mono",
+          "weights": [
+            400,
+            500
+          ]
+        }
+      },
+      "fonts": [
+        {
+          "role": "display_wordmark_room_titles_work_titles",
+          "family": "Cormorant Garamond",
+          "weights": [
+            400,
+            500
+          ]
+        },
+        {
+          "role": "text_captions_panels_buttons",
+          "family": "Hanken Grotesk",
+          "weights": [
+            400,
+            500
+          ]
+        },
+        {
+          "role": "mono_micro_labels_counters_room_labels_hints_credits",
+          "family": "IBM Plex Mono",
+          "weights": [
+            400,
+            500
+          ]
+        }
+      ],
+      "spacing": "HUD sits on a fixed inset frame: 28px from each edge at ≥ 900px wide, 18px below. Panels use 40px padding (24px mobile). Mono labels are 11px uppercase with 0.16em letter-spacing. Detail text column starts at 6vw from the left, max-width 520px. Vertical rhythm in text blocks is 8px multiples (8, 16, 24, 40).",
+      "radius": "0 everywhere (frames, panels, images, lightbox). Only pill buttons use 999px, and the cursor ring is a circle.",
+      "sections": {
+        "Colors": "- **Void** `#0b0a09` — Page and scene background, fog color, loader background\n- **Soot** `#15130f` — Index and About panels, mobile detail sheet, fallback page\n- **Frame** `#2a241d` — Thin frame plane behind every photograph\n- **Bone** `#ece4d6` — Primary text, room titles, cursor ring, dust particles\n- **Ash** `#8f877a` — Secondary text, mono labels, dates, inactive controls\n- **Hairline** `rgba(236,228,214,0.14)` — 1px dividers, progress track, panel borders\n- **Albumen** `#c99a5b` — The only accent: progress fill, cursor dot, active index number, focus rings, the small dot in buttons. Never for large fills or body text.\n- **Letterbox** `#000000` — Detail-view letterbox bars and the lightbox backdrop (at 96% opacity)",
+        "Typography": "- **Display (wordmark, room titles, work titles)** — Cormorant Garamond (OFL), weights 400/500. Self-host the font files.\n- **Text (captions, panels, buttons)** — Hanken Grotesk (OFL), weights 400/500. Self-host the font files.\n- **Mono micro-labels (counters, room labels, hints, credits)** — IBM Plex Mono (OFL), weights 400/500. Self-host the font files.",
+        "Spacing & shape": "- Spacing: HUD sits on a fixed inset frame: 28px from each edge at ≥ 900px wide, 18px below. Panels use 40px padding (24px mobile). Mono labels are 11px uppercase with 0.16em letter-spacing. Detail text column starts at 6vw from the left, max-width 520px. Vertical rhythm in text blocks is 8px multiples (8, 16, 24, 40).\n- Radius: 0 everywhere (frames, panels, images, lightbox). Only pill buttons use 999px, and the cursor ring is a circle.",
+        "Motion": "- Easing: entrances cubic-bezier(.2,.8,.2,1); panels and letterbox cubic-bezier(.7,0,.2,1); camera flights easeInOutCubic. Damping helper damp(a, b, λ, dt) = a + (b − a)·(1 − e^(−λ·dt)) drives every continuous value.\n- Inertial walk: wheel, drag and swipe write to a scroll target; the camera chases it with damp λ 5 and keeps momentum after release (velocity decays by e^(−3.5·dt)).\n- Velocity bend: photograph planes curve slightly along their width while the camera moves (uBend = clamp(speed × 0.02, −0.35, 0.35)) and flatten when it stops.\n- Pointer parallax: camera offsets up to 0.25 units in x and 0.15 in y and rotates up to 0.04 rad toward the pointer, damped λ 3.\n- Camera flight to a photograph in 1.2 s with a FOV kick (+8° at the midpoint), other works dimming to 12% brightness in 0.6 s.\n- Rolling digits: each digit is a masked vertical 0–9 strip that slides to the new value in 0.6 s; room names slide up out and in through a mask in 0.5 s.\n- Loader shutter: the loader splits into a top and bottom half that slide off-screen in 0.9 s, then HUD items rise 12px and fade in with an 80ms stagger and the works reveal nearest-first.\n- Film grain overlay steps through 8 offsets per second; dust drifts slowly. prefers-reduced-motion: no inertia (λ 14, no momentum), no bend, no FOV kick, no auto-walk, static grain and dust, camera jumps replaced by 0.35 s crossfades, rolling digits switch instantly.",
+        "Imagery": "Real nineteenth-century photographs only: 24 CC0 images from The Cleveland Museum of Art Open Access, kept in their original warm albumen, salted-paper, cyanotype and photochrom tones. No color grading, no filters, no crops: each plane uses the image's natural aspect ratio. Everything else (frames, labels, room titles, dust, grain, vignette, cursor, favicon) is drawn in code. No portraits and no logos.",
+        "Tone": "Quiet, exact and curatorial. Short factual captions, no exclamation marks, no marketing language. Labels read like museum wall text."
+      },
+      "design_file": "design/3d-photo-gallery.md"
+    },
+    {
+      "slug": "3d-wooden-fish-tapping-toy",
+      "title": "3D Wooden Fish Tapping Toy",
+      "tagline": "Tap a sculpted wooden fish and settle into a small, resonant ritual.",
+      "tags": [
+        "Interactive Toy",
+        "Fun & Play",
+        "Creators",
+        "Developers",
+        "Minimal",
+        "Dark",
+        "Generative / Canvas",
+        "3D / WebGL",
+        "Micro-interactions",
+        "Three.js",
+        "Plain HTML",
+        "Creative"
+      ],
+      "stack": "Vite + TypeScript + Three.js + Vanilla CSS + three",
+      "demo_url": "https://demo.vibefather.ai/d3bc2f9f-cb50-4ade-8588-14b00d133402/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/3d-wooden-fish-tapping-toy",
+      "has_design_system": true,
+      "name": "3D Wooden Fish Tapping Toy",
+      "colors": {
+        "room": "#151915",
+        "panel": "#20251F",
+        "ivory": "#EEE8D8",
+        "muted": "#B2B8A6",
+        "amber": "#D8AD64",
+        "walnut": "#8D542F"
+      },
+      "typography": {
+        "display_invitation_and_brand": {
+          "family": "Instrument Serif",
+          "weights": [
+            400
+          ]
+        },
+        "body_controls_and_counters": {
+          "family": "DM Sans",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        }
+      },
+      "fonts": [
+        {
+          "role": "display_invitation_and_brand",
+          "family": "Instrument Serif",
+          "weights": [
+            400
+          ]
+        },
+        {
+          "role": "body_controls_and_counters",
+          "family": "DM Sans",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        }
+      ],
+      "spacing": "Desktop composition fits 1440×900 with 40px outer inset, 64px top identity rail, 112px bottom utility area, and the instrument centered in the remaining stage. Use an 8px spacing unit. A 270px left caption rail and 160px right metric rail flank the roughly 760px-wide scene; keep the 3D object unobstructed. At 390×844 use 20px side insets, a 54px top rail, a compact 34px two-line invitation, 330px-high scene, a two-column metric row, a 52px strike button, and a wrapping two-row settings dock. Allow ordinary vertical scrolling on short screens; never clip controls or horizontally scroll.",
+      "radius": "Use 10px control dock radius, 6px secondary controls, a 28px capsule for the primary strike button, and hairline #3D4438 dividers. Avoid a grid of floating glass cards.",
+      "sections": {
+        "Colors": "- **Room** `#151915` — Deep green charcoal background and atmospheric room.\n- **Panel** `#20251F` — Low-contrast control dock and inset fields.\n- **Ivory** `#EEE8D8` — Primary typography and readable controls.\n- **Muted** `#B2B8A6` — Secondary labels with strong contrast.\n- **Amber** `#D8AD64` — Active controls, impact ripples, fine accents.\n- **Walnut** `#8D542F` — Default instrument base, with procedural darker grain.",
+        "Typography": "- **Display invitation and brand** — Instrument Serif (OFL), weights 400. Self-host the font files.\n- **Body, controls and counters** — DM Sans (OFL), weights 400/500/600. Self-host the font files.",
+        "Spacing & shape": "- Spacing: Desktop composition fits 1440×900 with 40px outer inset, 64px top identity rail, 112px bottom utility area, and the instrument centered in the remaining stage. Use an 8px spacing unit. A 270px left caption rail and 160px right metric rail flank the roughly 760px-wide scene; keep the 3D object unobstructed. At 390×844 use 20px side insets, a 54px top rail, a compact 34px two-line invitation, 330px-high scene, a two-column metric row, a 52px strike button, and a wrapping two-row settings dock. Allow ordinary vertical scrolling on short screens; never clip controls or horizontally scroll.\n- Radius: Use 10px control dock radius, 6px secondary controls, a 28px capsule for the primary strike button, and hairline #3D4438 dividers. Avoid a grid of floating glass cards.",
+        "Motion": "- Keep scene ready at first paint; no splash screen, loading overlay or entrance sequence that blocks play.\n- Idle drift is a 0.035-unit vertical sine over 5 seconds. Strike animation: mallet swings from the upper right into the sound slit in 85ms, body dips 0.12 units and tilts 0.06 radians, and a damped spring returns it over about 500ms. A new strike restarts from the current physical state.\n- Each strike emits one thin amber ground ripple expanding from radius 0.4 to 2.3 over 700ms, no more than 18 small warm particles, and one screen-space [CALM_MESSAGE] drifting upward 30px over 900ms. Pool and cap effects.\n- Reduced motion disables idle movement, floating messages and particle travel; retain a small 120ms material highlight and immediate counter updates. Automatic mode still advances counts at its slow pace with restrained feedback.",
+        "Imagery": "Use only original procedural Three.js geometry, Canvas-generated grain and hand-authored SVG icons. The wooden fish must read as a crafted percussion instrument, not a plain sphere: a flattened rounded oval body about 2.5×1.7×1.8 units, two softly raised face lobes, a narrow dark carved sound slit, a small scalloped tail, subtle routed ridges around its sides, a tiny inset eye detail on each front lobe, and polished bevel-like highlights. Generate coherent longitudinal wood grain with a canvas texture or shader and subtle roughness variation. Model a separate wooden mallet with a slim handle and wrapped cream padded head. Float the instrument just above a broad stone plinth with a soft contact shadow. Create an architectural alcove with tall dim vertical fins, a warm side light, a sparse dust field and slight depth fog. Keep architecture subdued, without religious symbols, figures or copied decorations. For [ROOM_SETTING] adapt the atmospheric light and short caption; for Rainlit pavilion use a cooler side window light with abstract static rain-like vertical traces, still inside the same composition. No downloaded images or generated bitmaps.",
+        "Tone": "Quiet, tactile, humane and precise. Write all interface copy in US English. Keep all content in src/content.ts and rewrite finish descriptions and setting copy when variables change."
+      },
+      "design_file": "design/3d-wooden-fish-tapping-toy.md"
+    },
+    {
+      "slug": "animated-pelican-riding-a-bicycle",
+      "title": "Animated Pelican Riding a Bicycle",
+      "tagline": "The moving version of the pelican test: each AI model writes an animated SVG where the wheels spin and the pelican pedals, shown exactly as it answered.",
+      "tags": [
+        "Fun & Play",
+        "Developers",
+        "Playful"
+      ],
+      "stack": "SVG",
+      "demo_url": "https://demo.vibefather.ai/14d5b9cc-8331-46b2-a833-ec7fce447d5f/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/animated-pelican-riding-a-bicycle",
+      "has_design_system": false,
+      "name": "Animated Pelican Riding a Bicycle",
+      "colors": {},
+      "typography": {},
+      "fonts": [],
+      "spacing": null,
+      "radius": null,
+      "sections": {},
+      "design_file": "design/animated-pelican-riding-a-bicycle.md"
+    },
+    {
+      "slug": "aquarium-exhibits-and-tickets-website",
+      "title": "Aquarium Exhibits and Tickets Website",
+      "tagline": "A deep-blue aquarium site with drifting caustic light, zone exhibits, a feeding schedule and timed tickets.",
+      "tags": [
+        "Landing Page",
+        "Bookings & Reservations",
+        "Small Businesses",
+        "Glass",
+        "Dark",
+        "Scroll Animation",
+        "Micro-interactions",
+        "Tailwind CSS",
+        "React",
+        "Motion",
+        "Education"
+      ],
+      "stack": "Vite 5 + React 18 + TypeScript + Tailwind CSS 3.4 + motion + lucide-react",
+      "demo_url": "https://demo.vibefather.ai/6daee0bb-3e30-46a2-b6af-73c69965aa0b/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/aquarium-exhibits-and-tickets-website",
+      "has_design_system": true,
+      "name": "Aquarium Exhibits and Tickets Website",
+      "colors": {
+        "abyss": "#041220",
+        "deep": "#0B2740",
+        "line": "#16405E",
+        "foam": "#E8F4F8",
+        "mist": "#9DB9C9",
+        "glow": "#5FE9D6",
+        "zone_hues": "#FF9A62 #5FE9D6 #A8D46F #7C8CFF #F2C14E"
+      },
+      "typography": {
+        "display_headlines": {
+          "family": "Outfit",
+          "weights": [
+            300,
+            600
+          ]
+        },
+        "body": {
+          "family": "Inter",
+          "weights": [
+            400,
+            500
+          ]
+        },
+        "mono_times_depths_chips_captions": {
+          "family": "IBM Plex Mono",
+          "weights": [
+            400,
+            500
+          ]
+        }
+      },
+      "fonts": [
+        {
+          "role": "display_headlines",
+          "family": "Outfit",
+          "weights": [
+            300,
+            600
+          ]
+        },
+        {
+          "role": "body",
+          "family": "Inter",
+          "weights": [
+            400,
+            500
+          ]
+        },
+        {
+          "role": "mono_times_depths_chips_captions",
+          "family": "IBM Plex Mono",
+          "weights": [
+            400,
+            500
+          ]
+        }
+      ],
+      "spacing": "Section padding py-24 desktop / py-16 mobile; container max-w-[1160px] px-6; cards p-6 to p-8; hero min-h-[92vh]; vertical rhythm in multiples of 8px.",
+      "radius": "Cards and the portrait frame rounded-2xl (16px); day chips and slot buttons rounded-full; stepper inputs rounded-[10px].",
+      "sections": {
+        "Colors": "- **abyss** `#041220` — Page ground, midnight navy water\n- **deep** `#0B2740` — Cards, picker panel, caption plates\n- **line** `#16405E` — Hairlines, card borders, header rule\n- **foam** `#E8F4F8` — Primary text and headlines\n- **mist** `#9DB9C9` — Muted text, captions, footnotes\n- **glow** `#5FE9D6` — Bioluminescent cyan accent: links, chips, slot states, focus rings\n- **zone hues** `#FF9A62 #5FE9D6 #A8D46F #7C8CFF #F2C14E` — Zone markers only: reef / gardens / kelp / twilight / shore, used as 3px card borders, dots and 8-22% map fills",
+        "Typography": "- **Display / headlines** — Outfit (OFL), weights 300/600. Self-host the font files.\n- **Body** — Inter (OFL), weights 400/500. Self-host the font files.\n- **Mono / times, depths, chips, captions** — IBM Plex Mono (OFL), weights 400/500. Self-host the font files.",
+        "Spacing & shape": "- Spacing: Section padding py-24 desktop / py-16 mobile; container max-w-[1160px] px-6; cards p-6 to p-8; hero min-h-[92vh]; vertical rhythm in multiples of 8px.\n- Radius: Cards and the portrait frame rounded-2xl (16px); day chips and slot buttons rounded-full; stepper inputs rounded-[10px].",
+        "Motion": "- Caustic layers drift continuously and very slowly (90s and 70s loops, opposite directions, translate ±4%, rotate ±2deg); they never pulse, strobe or exceed opacity 0.16.\n- The hero portrait floats ±6px on a 9s ease-in-out loop beneath its caustic layer.\n- Scroll reveals: sections fade up 24px over 500ms with a 60ms stagger between siblings (Motion whileInView, once).\n- Day-filter and slot clicks cross-fade lists in 200ms; all buttons press to scale 0.96.\n- prefers-reduced-motion: caustics and float stop on a static gradient, reveals appear instantly, click states remain.",
+        "Imagery": "Underwater photography from inside dark tanks: one subject per frame lit by a single spotlight from above, deep navy water, faint cyan rim light, drifting particles, animals treated like portraits. No people, no divers, no hands, no readable signage, no logos. Six generated images (see assets); no stock photos.",
+        "Tone": "Hushed and precise, like a night dive with a good guide: short sentences, concrete animals and depths, no nature-documentary grandstanding."
+      },
+      "design_file": "design/aquarium-exhibits-and-tickets-website.md"
+    },
+    {
+      "slug": "black-hole-interactive-explainer",
+      "title": "Black Hole Interactive Explainer",
+      "tagline": "Orbit a real-time ray-marched black hole with gravitational lensing, then explore event horizons, time dilation clocks, and cosmic scales.",
+      "tags": [
+        "Interactive Explainer",
+        "Landing Page",
+        "Teaching & Explaining",
+        "Showcasing Work",
+        "Students",
+        "Educators",
+        "Editorial",
+        "Dark",
+        "Scroll Animation",
+        "3D / WebGL",
+        "Tailwind CSS",
+        "Three.js",
+        "React",
+        "Webgl",
+        "Education"
+      ],
+      "stack": "Vite 6 + React 18 + TypeScript + Tailwind CSS 4 + three + lucide-react",
+      "demo_url": "https://demo.vibefather.ai/e08ad67c-5e56-4f03-b4a3-5cd6879e1641/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/black-hole-interactive-explainer",
+      "has_design_system": true,
+      "name": "Black Hole Interactive Explainer",
+      "colors": {
+        "deep_space": "#050508",
+        "obsidian_instrument": "#0E1019",
+        "hot_disk_orange": "#FF8A2A",
+        "incandescent_gold": "#FFD27A",
+        "cool_starlight_blue": "#9DB8FF"
+      },
+      "typography": {
+        "display_title_chapter_headings": {
+          "family": "Space Grotesk",
+          "weights": [
+            500,
+            600,
+            700
+          ]
+        },
+        "explanatory_prose": {
+          "family": "Inter",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        },
+        "equations_clocks_telemetry": {
+          "family": "JetBrains Mono",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        }
+      },
+      "fonts": [
+        {
+          "role": "display_title_chapter_headings",
+          "family": "Space Grotesk",
+          "weights": [
+            500,
+            600,
+            700
+          ]
+        },
+        {
+          "role": "explanatory_prose",
+          "family": "Inter",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        },
+        {
+          "role": "equations_clocks_telemetry",
+          "family": "JetBrains Mono",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        }
+      ],
+      "spacing": "Full-bleed interactive ray-marched WebGL hero with docked glass HUD, followed by centered 1152px max-width alternating chapter sections with generous vertical rhythm.",
+      "radius": "16px precision obsidian instrument panels with 1px starlight-tinted borders.",
+      "sections": {
+        "Colors": "- **Deep Space** `#050508` — Primary background canvas\n- **Obsidian Instrument** `#0E1019` — Lab cards and telemetry panels\n- **Hot Disk Orange** `#FF8A2A` — Accretion plasma and primary interactive accent\n- **Incandescent Gold** `#FFD27A` — Innermost stable orbit photon ring highlight\n- **Cool Starlight Blue** `#9DB8FF` — Relativistic Doppler approach shift and data metrics",
+        "Typography": "- **Display Title & Chapter Headings** — Space Grotesk (OFL), weights 500/600/700. Self-host the font files.\n- **Explanatory Prose** — Inter (OFL), weights 400/500/600. Self-host the font files.\n- **Equations, Clocks & Telemetry** — JetBrains Mono (OFL), weights 400/500/600. Self-host the font files.",
+        "Spacing & shape": "- Spacing: Full-bleed interactive ray-marched WebGL hero with docked glass HUD, followed by centered 1152px max-width alternating chapter sections with generous vertical rhythm.\n- Radius: 16px precision obsidian instrument panels with 1px starlight-tinted borders.",
+        "Motion": "- Continuous real-time ray-marched swirling accretion plasma and relativistic Doppler glow with 360° drag orbit.\n- Live ticking dual clocks driven by gravitational time dilation sqrt(1 - rs/r).\n- Smooth interactive sliders for light-ray impact parameter, infall tidal gradient, VLBI dish toggling, and cosmic mass scale.\n- Respect prefers-reduced-motion by pausing auto-orbit rotation while keeping drag orbit and all lab sliders fully responsive.",
+        "Imagery": "100% procedural GLSL fragment shader black hole, starfield, and code-drawn interactive SVG/Canvas physics instruments.",
+        "Tone": "Awe-inspired scientific clarity—precise observatory instrumentation paired with lucid plain-English explanations."
+      },
+      "design_file": "design/black-hole-interactive-explainer.md"
+    },
+    {
+      "slug": "browser-flight-simulator-game",
+      "title": "Browser Flight Simulator Game",
+      "tagline": "An instant-play low-poly Three.js island flight game with ring courses, mail drops, scored landings, and ghost replay.",
+      "tags": [
+        "Interactive Toy",
+        "Browser Game",
+        "Showcasing Work",
+        "Fun & Play",
+        "Creators",
+        "Developers",
+        "Minimal",
+        "Playful",
+        "Generative / Canvas",
+        "3D / WebGL",
+        "Micro-interactions",
+        "Tailwind CSS",
+        "Three.js",
+        "React",
+        "Creative"
+      ],
+      "stack": "Vite 6 + React 18 + TypeScript + Tailwind CSS 4 + three + lucide-react",
+      "demo_url": "https://demo.vibefather.ai/7d56e1cc-5ba7-408f-91f4-4c3fe212eccd/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/browser-flight-simulator-game",
+      "has_design_system": true,
+      "name": "Browser Flight Simulator Game",
+      "colors": {
+        "golden_horizon": "#FF9E5E",
+        "coastal_sky": "#3B7DD8",
+        "lagoon_teal": "#1C8C9E",
+        "terracotta_roof": "#E05A47",
+        "sunlit_sand": "#F2D7A0",
+        "pine_forest": "#2E6F52",
+        "hud_slate": "#0D1524"
+      },
+      "typography": {
+        "hud_titles_badges": {
+          "family": "Space Grotesk",
+          "weights": [
+            600,
+            700
+          ]
+        },
+        "aviation_instruments_telemetry": {
+          "family": "JetBrains Mono",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        }
+      },
+      "fonts": [
+        {
+          "role": "hud_titles_badges",
+          "family": "Space Grotesk",
+          "weights": [
+            600,
+            700
+          ]
+        },
+        {
+          "role": "aviation_instruments_telemetry",
+          "family": "JetBrains Mono",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        }
+      ],
+      "spacing": "Full-bleed 100vw × 100dvh 3D canvas with restrained 16px edge-inset HUD clusters leaving >=75% of the viewport clear sky and archipelago.",
+      "radius": "8px for translucent HUD instrument pills, activity switcher, and touch control pads.",
+      "sections": {
+        "Colors": "- **Golden Horizon** `#FF9E5E` — Default golden-hour sky horizon glow and sunlit aircraft accents\n- **Coastal Sky** `#3B7DD8` — Upper sky dome and daytime atmosphere gradient\n- **Lagoon Teal** `#1C8C9E` — Custom animated ocean shader with white shoreline wave foam\n- **Terracotta Roof** `#E05A47` — Aircraft wing stripes, lighthouse bands, and harbor town roofs\n- **Sunlit Sand** `#F2D7A0` — Procedural island beaches and ring-course gates\n- **Pine Forest** `#2E6F52` — Instanced low-poly island cedar and pine clusters\n- **HUD Slate** `#0D1524` — Translucent aviation HUD cards (rgba(13,21,36,0.78)) with #F4F7FC crisp text and #FFB547 amber gauges",
+        "Typography": "- **HUD Titles & Badges** — Space Grotesk (OFL), weights 600/700. Self-host the font files.\n- **Aviation Instruments & Telemetry** — JetBrains Mono (OFL), weights 400/500/600. Self-host the font files.",
+        "Spacing & shape": "- Spacing: Full-bleed 100vw × 100dvh 3D canvas with restrained 16px edge-inset HUD clusters leaving >=75% of the viewport clear sky and archipelago.\n- Radius: 8px for translucent HUD instrument pills, activity switcher, and touch control pads.",
+        "Motion": "- 60fps smooth arcade aerodynamics with banking camera spring lag, spinning propeller disc, rolling sea shader waves, and drifting cloud clusters.\n- Immediate golden-hour autopilot flight orbit on first frame so the scene looks alive before any input.\n- Respect prefers-reduced-motion by damping camera shake and cloud drift speed.",
+        "Imagery": "100% procedural Three.js low-poly 3D world with custom GLSL ocean wave & shoreline foam shader, faceted island heightfields, instanced pine trees, painted harbor cottages, striped lighthouse, tarmac runway, sky gradient dome, and bright terracotta-and-cream twin-float aircraft.",
+        "Tone": "Breezy, adventurous coastal aviation—crisp instrument readouts, playful low-poly warmth, and zero clutter."
+      },
+      "design_file": "design/browser-flight-simulator-game.md"
+    },
+    {
+      "slug": "cinematic-scroll-product-story",
+      "title": "Cinematic Scroll Product Story",
+      "tagline": "A film-style scroll story for a hardware launch: pinned scenes, typed captions, counting specs and preorder.",
+      "tags": [
+        "E-commerce",
+        "Landing Page",
+        "Product Launches",
+        "Selling Online",
+        "Designers",
+        "Startup Founders",
+        "Editorial",
+        "Dark",
+        "Text Animation",
+        "Parallax",
+        "Scroll Animation",
+        "GSAP",
+        "Tailwind CSS",
+        "Plain HTML"
+      ],
+      "stack": "Vite 5 + vanilla TypeScript + Tailwind CSS 3.4 + gsap + lenis + lucide",
+      "demo_url": "https://demo.vibefather.ai/4a1b05a9-8953-4ec9-b7c3-ee56ab3ac47d/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/cinematic-scroll-product-story",
+      "has_design_system": true,
+      "name": "Cinematic Scroll Product Story",
+      "colors": {
+        "night": "#0A0B0D",
+        "charcoal": "#16181C",
+        "ash": "#24272D",
+        "bone": "#ECE6DC",
+        "haze": "#9A958C",
+        "dusk": "#E8894A",
+        "ember": "#B8532A",
+        "volt": "#C8FF2E",
+        "letterbox": "#000000"
+      },
+      "typography": {
+        "display_h1_h2_the_wordmark_spec_numbers_price_buttons_always_uppercase_condensed_tight_line_height": {
+          "family": "Barlow Condensed",
+          "weights": [
+            600,
+            800
+          ]
+        },
+        "text_lead_captions_body_faq_panel_copy": {
+          "family": "Manrope",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        },
+        "mono_eyebrows_scene_labels_timecode_stat_labels_rail_labels_uppercase_letter_spacing_0_18_0_24em": {
+          "family": "IBM Plex Mono",
+          "weights": [
+            400,
+            500
+          ]
+        }
+      },
+      "fonts": [
+        {
+          "role": "display_h1_h2_the_wordmark_spec_numbers_price_buttons_always_uppercase_condensed_tight_line_height",
+          "family": "Barlow Condensed",
+          "weights": [
+            600,
+            800
+          ]
+        },
+        {
+          "role": "text_lead_captions_body_faq_panel_copy",
+          "family": "Manrope",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        },
+        {
+          "role": "mono_eyebrows_scene_labels_timecode_stat_labels_rail_labels_uppercase_letter_spacing_0_18_0_24em",
+          "family": "IBM Plex Mono",
+          "weights": [
+            400,
+            500
+          ]
+        }
+      ],
+      "spacing": "8px base unit. Container max-width 1320px, side padding 48px desktop, 32px tablet, 20px under 640px, 12-column grid with 32px gaps. Inside the film everything sits between the letterbox bars (clamp(44px, 9vh, 96px) each) and above the 120px caption band. Normal sections use 120px vertical padding (80px under 640px). Spec number + suffix + label are a tight unit: 4px between number and label.",
+      "radius": "Film scenes and images are square-edged (0). Callout cards and the preorder stage and panel 24px (callout 16px). Buttons and swatches are pills or circles (999px). Focus ring: 2px Volt outline with 3px offset.",
+      "sections": {
+        "Colors": "- **Night** `#0A0B0D` — Page and stage background, text on Volt buttons.\n- **Charcoal** `#16181C` — Preorder stage and panel, callout cards, accordion surfaces.\n- **Ash** `#24272D` — Giant footer wordmark, inactive tracks, subtle fills.\n- **Bone** `#ECE6DC` — Headlines, body text, captions, icons, selected size fill; at 6–18% for hairlines, contours and tracks.\n- **Haze** `#9A958C` — Secondary text, mono labels, timecode, FAQ answers.\n- **Dusk** `#E8894A` — Warm highlight: scene labels, haze glow, light streaks. Never on numbers or CTAs.\n- **Ember** `#B8532A` — Deep warm glow at the bottom of scenes and behind the product.\n- **Volt** `#C8FF2E` — The single electric accent, used only for spec numbers, progress fills (header, route, rail, climbing dot), the price and the CTA.\n- **Letterbox** `#000000` — Top and bottom film bars.",
+        "Typography": "- **Display: H1, H2, the wordmark, spec numbers, price, buttons — always uppercase, condensed, tight line-height** — Barlow Condensed (OFL), weights 600/800. Self-host the font files.\n- **Text: lead, captions, body, FAQ, panel copy** — Manrope (OFL), weights 400/500/600. Self-host the font files.\n- **Mono: eyebrows, scene labels, timecode, stat labels, rail labels (uppercase, letter-spacing 0.18–0.24em)** — IBM Plex Mono (OFL), weights 400/500. Self-host the font files.",
+        "Spacing & shape": "- Spacing: 8px base unit. Container max-width 1320px, side padding 48px desktop, 32px tablet, 20px under 640px, 12-column grid with 32px gaps. Inside the film everything sits between the letterbox bars (clamp(44px, 9vh, 96px) each) and above the 120px caption band. Normal sections use 120px vertical padding (80px under 640px). Spec number + suffix + label are a tight unit: 4px between number and label.\n- Radius: Film scenes and images are square-edged (0). Callout cards and the preorder stage and panel 24px (callout 16px). Buttons and swatches are pills or circles (999px). Focus ring: 2px Volt outline with 3px offset.",
+        "Motion": "- One master GSAP timeline scrubbed by ScrollTrigger (scrub 0.8) over 1380 units pins the stage and drives every crossfade, parallax layer, route draw, climbing dot and angle swap.\n- Crossfades between scenes overlap 40 units: incoming autoAlpha 0 → 1 and scale 1.04 → 1, outgoing to 0 and 0.98.\n- Parallax depth: back layer moves least (yPercent -6, scale 1.15 → 1.05), mid -14, front -28 or faster, so every scene feels three-deep.\n- Captions type at 32ms per character with a blinking block cursor, hold 1.6s, replay when you scroll back into a scene.\n- Spec numbers count from 0 in 1.4s (power2.out) when their scene becomes active and reset when it leaves.\n- Lenis smooth scrolling (lerp 0.1) wired to ScrollTrigger and the GSAP ticker.\n- prefers-reduced-motion: no Lenis, no pinning, no typing or counting — scenes stack statically with final values.",
+        "Imagery": "Cinematic and dark: two dusk film stills (ridge road, wet city) and four studio renders of the same ember-orange bike on near-black with amber rim light, all from one generated set. Everything else is drawn in code (haze, ridges, rain, contour map, route, elevation profile, light streaks, grain). Riders are distant faceless silhouettes; no text or logos in any image.",
+        "Tone": "Cinematic, quiet and confident. Short declarative captions like film subtitles, concrete times and distances, no exclamation marks, no buzzwords."
+      },
+      "design_file": "design/cinematic-scroll-product-story.md"
+    },
+    {
+      "slug": "e-commerce-admin-dashboard",
+      "title": "E-commerce Admin Dashboard",
+      "tagline": "Clean store-admin app: KPI cards, a hand-rolled revenue chart, orders table with filters, product editor and inventory alerts.",
+      "tags": [
+        "Dashboard",
+        "E-commerce",
+        "App",
+        "Showcasing Work",
+        "Internal Tools",
+        "Developers",
+        "Small Businesses",
+        "Swiss",
+        "Minimal",
+        "Micro-interactions",
+        "Tailwind CSS",
+        "React",
+        "Motion"
+      ],
+      "stack": "Vite 5 + React 18 + TypeScript + Tailwind CSS 3.4 + motion + lucide-react",
+      "demo_url": "https://demo.vibefather.ai/d3aabe35-2a58-4f81-b9a3-f1740abf3e05/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/e-commerce-admin-dashboard",
+      "has_design_system": true,
+      "name": "E-commerce Admin Dashboard",
+      "colors": {
+        "ground": "#F4F5F7",
+        "panel": "#FFFFFF",
+        "panel_2": "#F7F8FA",
+        "line": "#E3E5EA",
+        "ink": "#171A20",
+        "soft_ink": "#5F6570",
+        "indigo": "#4F46E5",
+        "indigo_deep": "#3B34B8",
+        "indigo_mist": "#EEEDFC",
+        "mint": "#2F9E6E",
+        "amber": "#C77E1D",
+        "ruby": "#C24141",
+        "slate_ink": "#12131A",
+        "good": "#2F9E6E"
+      },
+      "typography": {
+        "text_and_display_headings_labels_table_text_instrument_sans_workaday_grotesque": {
+          "family": "Instrument Sans",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        },
+        "mono_money_skus_order_ids_axis_labels_tabular_everywhere": {
+          "family": "JetBrains Mono",
+          "weights": [
+            400,
+            500
+          ]
+        }
+      },
+      "fonts": [
+        {
+          "role": "text_and_display_headings_labels_table_text_instrument_sans_workaday_grotesque",
+          "family": "Instrument Sans",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        },
+        {
+          "role": "mono_money_skus_order_ids_axis_labels_tabular_everywhere",
+          "family": "JetBrains Mono",
+          "weights": [
+            400,
+            500
+          ]
+        }
+      ],
+      "spacing": "8px base unit. Shell: fixed sidebar 232px (collapses to 64px icon rail with a toggle, remembered in localStorage), content max-width 1480px with 32px padding (20px under 900px). Panels: 20px inner padding, 10px radius, 1px Line border. View header rows 48px tall. Table rows 52px, 12px cell padding, mono numerals right-aligned. Type scale: view titles 24px 600; KPI figures JetBrains 600 28px tabular; table and body 14px / 1.5; captions 12.5px Soft Ink; sidebar items 14px 500 with 36px rows. Buttons: height 38px, Instrument 600 13.5px; primary Indigo fill with white text, ghost 1px Line border. Inputs: height 38px, Panel fill, 1px Line border, focus Indigo border + 2px offset ring. Focus everywhere: 2px Indigo outline, 3px offset.",
+      "radius": "10px on panels and drawers; 8px on buttons, inputs, chips; 999px for status chips and toasts.",
+      "sections": {
+        "Colors": "- **Ground** `#F4F5F7` — App background.\n- **Panel** `#FFFFFF` — Cards, table, drawer, sidebar.\n- **Panel 2** `#F7F8FA` — Table header rows, hover fill, sidebar footer.\n- **Line** `#E3E5EA` — 1px hairlines: borders, table rows, dividers.\n- **Ink** `#171A20` — Headings, body, icons.\n- **Soft Ink** `#5F6570` — Secondary text, captions, axis labels.\n- **Indigo** `#4F46E5` — The one accent: active nav, links, primary buttons, chart line, focus ring, selected rows.\n- **Indigo Deep** `#3B34B8` — Hover and pressed primary.\n- **Indigo Mist** `#EEEDFC` — Selected fills, chip backgrounds, chart gradient base.\n- **Mint** `#2F9E6E` — Positive deltas, paid/packed/shipped chips, success toasts.\n- **Amber** `#C77E1D` — Pending chips, restock hints.\n- **Ruby** `#C24141` — Refunded chips, validation errors, overdue alerts.\n- **Slate Ink** `#12131A` — Text on indigo fills.\n- **Good** `#2F9E6E` — Alias kept for success semantics.",
+        "Typography": "- **Text and display: headings, labels, table text — Instrument Sans, workaday grotesque** — Instrument Sans (OFL), weights 400/500/600. Self-host the font files.\n- **Mono: money, SKUs, order ids, axis labels — tabular everywhere** — JetBrains Mono (OFL), weights 400/500. Self-host the font files.",
+        "Spacing & shape": "- Spacing: 8px base unit. Shell: fixed sidebar 232px (collapses to 64px icon rail with a toggle, remembered in localStorage), content max-width 1480px with 32px padding (20px under 900px). Panels: 20px inner padding, 10px radius, 1px Line border. View header rows 48px tall. Table rows 52px, 12px cell padding, mono numerals right-aligned. Type scale: view titles 24px 600; KPI figures JetBrains 600 28px tabular; table and body 14px / 1.5; captions 12.5px Soft Ink; sidebar items 14px 500 with 36px rows. Buttons: height 38px, Instrument 600 13.5px; primary Indigo fill with white text, ghost 1px Line border. Inputs: height 38px, Panel fill, 1px Line border, focus Indigo border + 2px offset ring. Focus everywhere: 2px Indigo outline, 3px offset.\n- Radius: 10px on panels and drawers; 8px on buttons, inputs, chips; 999px for status chips and toasts.",
+        "Motion": "- Easing: --ease-io cubic-bezier(0.65, 0, 0.35, 1) for drawers; --ease-out cubic-bezier(0.22, 0.61, 0.36, 1) for the rest. Office-hours quick: nothing over 320ms.\n- View swap: panels fade 6px up over 240ms; the sidebar's active item swaps a 2px Indigo rail instantly.\n- KPI deltas: the arrows and +/− colors set immediately; figures count to value over 500ms on first view of Overview.\n- RevenueChart: the area path draws once on view (clip-path reveal 700ms); the crosshair bubble follows pointer with no easing lag.\n- Orders table: filter changes reflow with a 140ms fade on rows (no layout animation); the selected row holds an Indigo Mist fill.\n- OrderDrawer / editor panel: slide 320ms --ease-io with a Line-left border and soft shadow; scrim at 24% Ink.\n- Toasts: rise 8px and fade in 180ms, auto-dismiss 2.8s with a thin progress bar, exit fade 160ms.\n- Restock steppers: qty changes pop the figure 1→1.15→1 (120ms); the stock cell flashes Mint once.\n- prefers-reduced-motion: reduce — no counting, no chart reveal (final state), no row fades; drawers still slide (they are navigation, capped at 150ms) or fade if the UA prefers. Use CSS @media in index.css plus Motion's useReducedMotion.",
+        "Imagery": "No photographs, no logos, no avatars: products render as MonogramTiles (two-letter tiles on Indigo Mist with Ink initials), orders carry customer initials dots, and every chart is inline SVG. Icons: lucide-react only, stroke width 1.75. The favicon is drawn SVG.",
+        "Tone": "Back-office calm: exact numbers, short labels, no motivational copy. One dry joke in the empty-state row."
+      },
+      "design_file": "design/e-commerce-admin-dashboard.md"
+    },
+    {
+      "slug": "fashion-lookbook-website",
+      "title": "Fashion Lookbook Website",
+      "tagline": "A monochrome fashion lookbook with vertical-scroll horizontal chapters and spec-card look overlays.",
+      "tags": [
+        "Landing Page",
+        "Portfolio",
+        "Product Launches",
+        "Showcasing Work",
+        "Designers",
+        "Creators",
+        "Brutalist",
+        "Editorial",
+        "Minimal",
+        "Parallax",
+        "Scroll Animation",
+        "Micro-interactions",
+        "Tailwind CSS",
+        "React",
+        "Motion",
+        "Creative"
+      ],
+      "stack": "Vite 5 + React 18 + TypeScript + Tailwind CSS 3.4 + motion + lucide-react",
+      "demo_url": "https://demo.vibefather.ai/25707fc6-d3ec-4db2-a842-199a79db9b8d/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/fashion-lookbook-website",
+      "has_design_system": true,
+      "name": "Fashion Lookbook Website",
+      "colors": {
+        "ink": "#111214",
+        "graphite": "#1B1D21",
+        "fog_line": "#2E3136",
+        "bone": "#EDEDEA",
+        "ash": "#6E7176",
+        "accent": "var(--accent) #D8461F"
+      },
+      "typography": {
+        "display_cover_title_chapter_titles_look_numbers_oversized_condensed_uppercase_tight_tracking": {
+          "family": "Oswald",
+          "weights": [
+            500,
+            600,
+            700
+          ]
+        },
+        "text_captions_spec_cards_notes_stockists_quiet_sans_labels_uppercase_tracked_0_14em": {
+          "family": "Manrope",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        }
+      },
+      "fonts": [
+        {
+          "role": "display_cover_title_chapter_titles_look_numbers_oversized_condensed_uppercase_tight_tracking",
+          "family": "Oswald",
+          "weights": [
+            500,
+            600,
+            700
+          ]
+        },
+        {
+          "role": "text_captions_spec_cards_notes_stockists_quiet_sans_labels_uppercase_tracked_0_14em",
+          "family": "Manrope",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        }
+      ],
+      "spacing": "Editorial and architectural: content max-w-[1600px] px-6/px-10; the lookbook track pads x 8vw with 6vw gaps between frames; chapter interludes take 40vw of track; notes and stockists py-36; captions sit 16px beneath frames with a fogline rule.",
+      "radius": "Zero everywhere — frames, cards, buttons, overlays; the only geometry is the accent play triangle.",
+      "sections": {
+        "Colors": "- **Ink** `#111214` — Page ground everywhere — near-black neutral, the paper of the issue.\n- **Graphite** `#1B1D21` — Overlay and spec-card ground, film placeholder, footer band.\n- **Fog line** `#2E3136` — Hairlines, spec-card rules, caption underlines — the only borders.\n- **Bone** `#EDEDEA` — Primary text: oversized titles, captions, credits.\n- **Ash** `#6E7176` — Muted text: sub-captions, stockist meta, sample-copy notes.\n- **Accent** `var(--accent) #D8461F` — The single collection accent from [ACCENT]: chapter numbers, progress line, play glyph, look tags, link hovers.",
+        "Typography": "- **Display — cover title, chapter titles, look numbers (oversized condensed, uppercase, tight tracking)** — Oswald (OFL), weights 500/600/700. Self-host the font files.\n- **Text — captions, spec cards, notes, stockists (quiet sans; labels uppercase tracked 0.14em)** — Manrope (OFL), weights 400/500/600. Self-host the font files.",
+        "Spacing & shape": "- Spacing: Editorial and architectural: content max-w-[1600px] px-6/px-10; the lookbook track pads x 8vw with 6vw gaps between frames; chapter interludes take 40vw of track; notes and stockists py-36; captions sit 16px beneath frames with a fogline rule.\n- Radius: Zero everywhere — frames, cards, buttons, overlays; the only geometry is the accent play triangle.",
+        "Motion": "- Horizontal chapters: vertical scroll drives the pinned track's translateX linearly (no spring); wrapper height = 100vh + the track's scrollable width, so the scrub is exactly 1:1 with the wheel.\n- Chapter titles drift at 0.6 of the track's speed, so type lags behind photographs as they pass.\n- Inner parallax: each frame's image slides -6%→6% inside its frame across its chapter's progress, images slightly larger than their masks (scale 1.12).\n- Progress line: a 2px accent line across the top of the pinned viewport fills with scrollYProgress; the current chapter number ('01 / 02') in accent updates as chapters change.\n- Cover: the photograph scales 1.05→1 over 3s on load; the collection title rises 40px once; the scroll cue line loops 3s.\n- Look overlays: fade in 300ms with the photograph sliding 24px into place; Escape and backdrop close.\n- Reveals: notes and stockists fade up (y 30→0, 900ms) with 120ms stagger via Motion whileInView, once.\n- prefers-reduced-motion: no pinning and no transforms — chapters render as a vertical stack of frames and titles; the cover and overlays become plain fades; the progress line is static at full.",
+        "Imagery": "One campaign shoot in one light: high-fashion editorial photography, near-monochrome — charcoal, bone and ink grays with at most one muted accent tone — hard directional side light carving sculptural silhouettes, deep shadows, subtle film grain, medium-format look, full-length compositions with generous negative space. Faces are never identifiable: models are turned away, in shadow, or cropped above the shoulders — silhouette over portrait. No readable text, no logos anywhere in frame. The six photographs are generated by VibeFather and downloaded into public/images.",
+        "Tone": "austere, declarative, magazine-flat — captions like credits, notes like manifestos; no exclamation, no softness in the words."
+      },
+      "design_file": "design/fashion-lookbook-website.md"
+    },
+    {
+      "slug": "harbor-town-delivery-game",
+      "title": "Harbor Town Delivery Game",
+      "tagline": "Drive a tiny van, follow the tram lines, and finish six cozy harbor deliveries before time runs out.",
+      "tags": [
+        "Browser Game",
+        "Fun & Play",
+        "Indie Hackers",
+        "Developers",
+        "Playful",
+        "3D / WebGL",
+        "Micro-interactions",
+        "Three.js"
+      ],
+      "stack": "Vite 6 + TypeScript 5 + Vanilla CSS + three + lucide",
+      "demo_url": "https://demo.vibefather.ai/ccba294f-395a-4fb1-82bb-c4ad9ef76a2c/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/harbor-town-delivery-game",
+      "has_design_system": true,
+      "name": "Harbor Town Delivery Game",
+      "colors": {
+        "harbor_ink": "#173647",
+        "deep_water": "#397F8C",
+        "shallow_water": "#69ADB0",
+        "mist": "#C7E4DF",
+        "sail_cloth": "#FFF8E8",
+        "warm_stone": "#D7C5A5",
+        "roof_coral": "#DF755C",
+        "parcel_gold": "#F5BE55",
+        "garden_green": "#668C68",
+        "timer_alert": "#C94B45"
+      },
+      "typography": {
+        "game_title_place_names_score_and_large_results": {
+          "family": "Fredoka Variable",
+          "weights": [
+            600,
+            700
+          ]
+        },
+        "hud_labels_instructions_buttons_and_body_copy": {
+          "family": "DM Sans Variable",
+          "weights": [
+            400,
+            500,
+            600,
+            700
+          ]
+        }
+      },
+      "fonts": [
+        {
+          "role": "game_title_place_names_score_and_large_results",
+          "family": "Fredoka Variable",
+          "weights": [
+            600,
+            700
+          ]
+        },
+        {
+          "role": "hud_labels_instructions_buttons_and_body_copy",
+          "family": "DM Sans Variable",
+          "weights": [
+            400,
+            500,
+            600,
+            700
+          ]
+        }
+      ],
+      "spacing": "Use a 4 px base unit. Desktop HUD outer gutters are 20 px and panel gaps 12 px; mobile gutters are 10 px and gaps 8 px. Panel padding is 14–18 px, buttons are at least 48 px high, and coarse-pointer controls are at least 64 px. Respect safe-area insets and keep the central driving view unobstructed.",
+      "radius": "Use 16 px for HUD and minimap panels, 14 px for modal cards, 12 px for buttons, and fully rounded small badges. The 3D world uses crisp faceted geometry rather than rounded UI-like forms; only the van body gets modest bevels.",
+      "sections": {
+        "Colors": "- **Harbor ink** `#173647` — Top HUD, primary text on pale panels, van tires, and dark UI controls\n- **Deep water** `#397F8C` — Main sea plane and minimap water\n- **Shallow water** `#69ADB0` — Low-poly water facets, harbor shallows, and pickup markers\n- **Mist** `#C7E4DF` — Sky, scene fog, and pale blue UI accents\n- **Sail cloth** `#FFF8E8` — HUD cards, modal surfaces, lane marks, and light text on Harbor ink\n- **Warm stone** `#D7C5A5` — Island ground, curbs, and dock timbers\n- **Roof coral** `#DF755C` — Selected roofs, van cargo box, and primary start button\n- **Parcel gold** `#F5BE55` — Delivery-door glow, active route, score highlights, and action button\n- **Garden green** `#668C68` — Trees, shrubs, grassy plots, and success accents\n- **Timer alert** `#C94B45` — Final 30-second timer state and timeout messaging, always paired with text",
+        "Typography": "- **Game title, place names, score, and large results** — Fredoka Variable (OFL), weights 600/700. Self-host the font files.\n- **HUD labels, instructions, buttons, and body copy** — DM Sans Variable (OFL), weights 400/500/600/700. Self-host the font files.",
+        "Spacing & shape": "- Spacing: Use a 4 px base unit. Desktop HUD outer gutters are 20 px and panel gaps 12 px; mobile gutters are 10 px and gaps 8 px. Panel padding is 14–18 px, buttons are at least 48 px high, and coarse-pointer controls are at least 64 px. Respect safe-area insets and keep the central driving view unobstructed.\n- Radius: Use 16 px for HUD and minimap panels, 14 px for modal cards, 12 px for buttons, and fully rounded small badges. The 3D world uses crisp faceted geometry rather than rounded UI-like forms; only the van body gets modest bevels.",
+        "Motion": "- Run gameplay with a fixed 1/60-second simulation step and capped frame delta. Rotate wheels with actual speed, steer front wheels visually, lean the cargo body up to 4 degrees into turns, and add only a tiny suspension settle after collisions; never use camera shake.\n- Damp the follow camera with frame-rate-independent exponential smoothing. Keep the van framed just below center and look 4 world units ahead so corners remain readable.\n- Animate low-poly water facets, tiny foam strips, flags, and boats subtly. Pickup and destination rings breathe between 1.0 and 1.08 scale over 1.4 seconds; delivery confetti uses 18 small paper rectangles for 700 ms.\n- Use 160–240 ms fades and 8 px translations for panels and toasts. During the final 30 seconds, change the timer label and color and pulse it gently once per second rather than flashing the whole screen.\n- With prefers-reduced-motion, stop decorative water, flags, boats, idle pulses, camera bob, and confetti; use instant panel changes and static route markers. Essential vehicle and camera movement remains direct and restrained because it is required to play.",
+        "Imagery": "Create every visible world element from original Three.js primitives, extruded shapes, and BufferGeometry: the van, island, roads, tram rails, houses, depot, lighthouse-like harbor beacon, piers, boats, shrubs, signs, and markers. Use flat shading, visible low-poly facets, soft shadows, and a warm morning light setup. No photographs, downloaded models, HDRIs, image textures, recognizable landmarks, vehicle designs, characters, or logos. The live 3D scene itself is the visual anchor; the minimap and street signs are drawn locally on canvas.",
+        "Tone": "Cozy, coastal, playful, legible, and gently energetic. Use specific local place names and friendly delivery language, with no combat, pedestrians in danger, fail-shaming, real brands, or references to the inspiration."
+      },
+      "design_file": "design/harbor-town-delivery-game.md"
+    },
+    {
+      "slug": "home-energy-dashboard",
+      "title": "Home Energy Dashboard",
+      "tagline": "A dark home-energy dashboard with hand-built SVG charts, a range switcher and live device toggles.",
+      "tags": [
+        "Dashboard",
+        "Data & Metrics",
+        "Developers",
+        "Minimal",
+        "Dark",
+        "Scroll Animation",
+        "Micro-interactions",
+        "Tailwind CSS",
+        "React",
+        "Energy"
+      ],
+      "stack": "Vite 5 + React 18 + TypeScript + Tailwind CSS 3.4 + lucide-react",
+      "demo_url": "https://demo.vibefather.ai/8582df9a-5a8e-42b4-adad-913ec0b7c6a0/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/home-energy-dashboard",
+      "has_design_system": true,
+      "name": "Home Energy Dashboard",
+      "colors": {
+        "ink": "#0B0F14",
+        "panel": "#11161D",
+        "raised": "#161D26",
+        "line": "#1F2833",
+        "line_strong": "#2A3542",
+        "text": "#E6EDF3",
+        "muted": "#8B98A8",
+        "faint": "#5A6675",
+        "lime": "#C6FF3D",
+        "lime_deep": "#8FBF1F",
+        "amber": "#FFB547",
+        "lime_glow": "rgba(198,255,61,0.10)",
+        "amber_glow": "rgba(255,181,71,0.12)"
+      },
+      "typography": {
+        "display_greeting_brand_wordmark_kpi_and_gauge_numbers_card_titles_on_mobile": {
+          "family": "Space Grotesk Variable (@fontsource-variable/space-grotesk)",
+          "weights": [
+            500,
+            600
+          ]
+        },
+        "ui_text_nav_labels_body_buttons": {
+          "family": "Inter Variable (@fontsource-variable/inter)",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        },
+        "data_axis_labels_timestamps_wattage_readouts_tooltip_values_chips": {
+          "family": "JetBrains Mono (@fontsource/jetbrains-mono)",
+          "weights": [
+            400,
+            500
+          ]
+        }
+      },
+      "fonts": [
+        {
+          "role": "display_greeting_brand_wordmark_kpi_and_gauge_numbers_card_titles_on_mobile",
+          "family": "Space Grotesk Variable (@fontsource-variable/space-grotesk)",
+          "weights": [
+            500,
+            600
+          ]
+        },
+        {
+          "role": "ui_text_nav_labels_body_buttons",
+          "family": "Inter Variable (@fontsource-variable/inter)",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        },
+        {
+          "role": "data_axis_labels_timestamps_wattage_readouts_tooltip_values_chips",
+          "family": "JetBrains Mono (@fontsource/jetbrains-mono)",
+          "weights": [
+            400,
+            500
+          ]
+        }
+      ],
+      "spacing": "4px base unit. Desktop main area: padding 28px top, 32px sides, 40px bottom, max-width 1320px. 12-column grid with a 20px gap. Card padding 20px, card header to content gap 16px. Mobile (<768px): padding 16px, grid gap 12px, card padding 16px, and 88px bottom padding to clear the tab bar. All numbers use tabular figures (.num).",
+      "radius": "Cards 16px. Buttons, inputs, icon tiles and nav items 10px. Segmented controls 12px outer, 9px inner pill. Chips and switches fully rounded. Bars 6px top corners (rooms) and 3px (hours). Tooltips 10px.",
+      "sections": {
+        "Colors": "- **Ink** `#0B0F14` — App background, sidebar background, text on lime\n- **Panel** `#11161D` — Card surfaces, segmented-control track\n- **Raised** `#161D26` — Active nav item, icon tiles, tooltips, hover rows, drawers\n- **Line** `#1F2833` — 1px borders, dividers, chart gridlines, gauge track\n- **Line strong** `#2A3542` — Hover borders, inactive bars, switch-off track, crosshair\n- **Text** `#E6EDF3` — Primary text and numbers\n- **Muted** `#8B98A8` — Secondary text, nav labels, solar line\n- **Faint** `#5A6675` — Axis labels, captions, section labels, off-state icons\n- **Lime** `#C6FF3D` — The single accent: active range pill, usage line, on-state switches, good deltas, focus ring, live dot\n- **Lime deep** `#8FBF1F` — Start of the gauge arc gradient (to Lime)\n- **Amber** `#FFB547` — Peaks, peak-tariff band, bad deltas, peak-guard warning, notification dot\n- **Lime glow** `rgba(198,255,61,0.10)` — Radial glow behind charts, good-delta chip background, off-peak band at 0.14\n- **Amber glow** `rgba(255,181,71,0.12)` — Bad-delta chip background, peak band at 0.16",
+        "Typography": "- **Display: greeting, brand wordmark, KPI and gauge numbers, card titles on mobile** — Space Grotesk Variable (@fontsource-variable/space-grotesk) (OFL), weights 500/600. Self-host the font files.\n- **UI text: nav, labels, body, buttons** — Inter Variable (@fontsource-variable/inter) (OFL), weights 400/500/600. Self-host the font files.\n- **Data: axis labels, timestamps, wattage readouts, tooltip values, chips** — JetBrains Mono (@fontsource/jetbrains-mono) (OFL), weights 400/500. Self-host the font files.",
+        "Spacing & shape": "- Spacing: 4px base unit. Desktop main area: padding 28px top, 32px sides, 40px bottom, max-width 1320px. 12-column grid with a 20px gap. Card padding 20px, card header to content gap 16px. Mobile (<768px): padding 16px, grid gap 12px, card padding 16px, and 88px bottom padding to clear the tab bar. All numbers use tabular figures (.num).\n- Radius: Cards 16px. Buttons, inputs, icon tiles and nav items 10px. Segmented controls 12px outer, 9px inner pill. Chips and switches fully rounded. Bars 6px top corners (rooms) and 3px (hours). Tooltips 10px.",
+        "Motion": "- UI easing cubic-bezier(0.22,1,0.36,1). Data tweens use easeInOutCubic (morphs) or easeOutCubic (count-ups and grow-ins), driven by requestAnimationFrame.\n- On load, cards fade up 12px over 450ms, staggered 60ms in DOM order (KPI tiles first).\n- KPI values count up from the previous value to the new one over 900ms easeOutCubic. Delta chips cross-fade over 200ms.\n- Usage chart: on first view the usage line draws with stroke-dashoffset from full length to 0 over 1200ms, and the area fills from opacity 0 to 1 over 600ms after a 300ms delay. On range change, both series and the y-scale max morph over 700ms, and x labels fade out over 150ms and back in over 200ms.\n- Bars grow from scaleY(0) with transform-origin at the bottom over 600ms easeOutCubic, staggered 40ms, the first time the card is 30% in view. On range change their heights tween over 500ms. On mode switch the chart cross-fades over 150ms and the bars grow in again.\n- The range switcher pill slides with translateX over 320ms. The switch knob slides 16px over 180ms. The gauge arc and center number tween over 600ms. Device wattage counts to its new value over 400ms, and the toggled row flashes rgba(198,255,61,0.06) for 600ms.\n- The live dot (top-bar pill and tariff now-marker) loops the pulse-ring animation every 2s.\n- Drawers slide in over 280ms with a 200ms overlay fade. Toasts use toast-in and auto-dismiss after 3000ms.\n- prefers-reduced-motion: no draw-ins, morphs, staggers, pulses or slides. Values and positions change instantly, and the live numbers still update every 2s without tweening.",
+        "Imagery": "No photos or bitmaps. Everything visual is SVG or CSS drawn in code: charts, sparklines, gauge, tariff strip, the logo mark, and initials avatars on Raised circles. Lucide icons are used at 16–18px with a 1.75 stroke. Depth comes only from 1px borders, soft radial lime glows behind the chart cards (radial-gradient(600px circle at 30% 0%, rgba(198,255,61,0.08), transparent 60%)) and drop-shadow glows on active data points. Tooltips and drawers use the shadow 0 8px 24px rgba(0,0,0,0.4). No light theme.",
+        "Tone": "Calm, precise, quietly technical. Short labels, sentence case, numbers first. Friendly but never cute. No exclamation marks."
+      },
+      "design_file": "design/home-energy-dashboard.md"
+    },
+    {
+      "slug": "hot-air-balloon-rides-website",
+      "title": "Hot Air Balloon Rides Website",
+      "tagline": "A dawn-soft balloon ride site with a flight timeline, packages, gift vouchers, and a saved booking request.",
+      "tags": [
+        "Landing Page",
+        "Bookings & Reservations",
+        "Small Businesses",
+        "Aurora",
+        "Minimal",
+        "Scroll Animation",
+        "Micro-interactions",
+        "Tailwind CSS",
+        "React",
+        "Motion"
+      ],
+      "stack": "Vite 5 + React 18 + TypeScript + Tailwind CSS 3.4 + motion + lucide-react",
+      "demo_url": "https://demo.vibefather.ai/df560261-d0e6-4351-acab-f8d7c719fae6/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/hot-air-balloon-rides-website",
+      "has_design_system": true,
+      "name": "Hot Air Balloon Rides Website",
+      "colors": {
+        "dawn_peach": "#FFC9B3",
+        "dawn_lilac": "#C9A8E0",
+        "sky_cream": "#FFF9F3",
+        "dusk_plum": "#46365B",
+        "apricot": "#EE8A63",
+        "morning_gold": "#F2C94C"
+      },
+      "typography": {
+        "display_headlines": {
+          "family": "Cormorant Garamond",
+          "weights": [
+            300,
+            400,
+            500
+          ]
+        },
+        "body_ui_text": {
+          "family": "Jost Variable",
+          "weights": [
+            300,
+            400,
+            500
+          ]
+        }
+      },
+      "fonts": [
+        {
+          "role": "display_headlines",
+          "family": "Cormorant Garamond",
+          "weights": [
+            300,
+            400,
+            500
+          ]
+        },
+        {
+          "role": "body_ui_text",
+          "family": "Jost Variable",
+          "weights": [
+            300,
+            400,
+            500
+          ]
+        }
+      ],
+      "spacing": "Airy and light: 112px section padding on desktop and 64px on mobile, a 1160px container, 40px gaps, body line-height 1.8.",
+      "radius": "Soft throughout: 24px cards and photo frames, 999px pills and chips, 12px inputs.",
+      "sections": {
+        "Colors": "- **Dawn Peach** `#FFC9B3` — Top of the drifting gradient and hero washes.\n- **Dawn Lilac** `#C9A8E0` — Bottom of the gradient, accents and ribbons.\n- **Sky Cream** `#FFF9F3` — Page ground, cards and panels over the gradient.\n- **Dusk Plum** `#46365B` — Headlines, body text and hairlines.\n- **Apricot** `#EE8A63` — Primary CTA, focus rings and balloon motifs.\n- **Morning Gold** `#F2C94C` — Small highlights: stars, the voucher ribbon, step times.",
+        "Typography": "- **Display / headlines** — Cormorant Garamond (OFL), weights 300/400/500. Self-host the font files.\n- **Body / UI text** — Jost Variable (OFL), weights 300/400/500. Self-host the font files.",
+        "Spacing & shape": "- Spacing: Airy and light: 112px section padding on desktop and 64px on mobile, a 1160px container, 40px gaps, body line-height 1.8.\n- Radius: Soft throughout: 24px cards and photo frames, 999px pills and chips, 12px inputs.",
+        "Motion": "- The dawn gradient drifts: a fixed oversized peach-to-lilac layer animates background-position over 32s alternate; frozen to a static blend under prefers-reduced-motion.\n- Balloon motifs bob: small drawn SVG balloons float 8px up and down on 7-10s staggered loops; timeline photos shift 6px with scroll parallax.\n- Scroll reveals: sections fade and rise 24px over 0.6s with an 80ms stagger; the timeline hairline draws its length whileInView.\n- Micro-interactions: month chips glow softly on select, the party-size stepper counts with a 150ms slide, inputs glow Apricot on focus.",
+        "Imagery": "Golden-dawn photography in one warm grade — balloons over landscapes, a dewy meadow, the burner glow, a landing toast — with passengers only as distant, unidentifiable figures and balloon envelopes plain or gently striped, never marked. Weather icons and balloon motifs are delicate line-drawn SVG in Dusk Plum with Apricot highlights.",
+        "Tone": "Light, calm, a little poetic; specifics do the dreaming — dew, the burner roar, first light. Never over-promise: weather is explained, not forecast. Rewrite all copy to fit the supplied variables."
+      },
+      "design_file": "design/hot-air-balloon-rides-website.md"
+    },
+    {
+      "slug": "indie-game-launch-page",
+      "title": "Indie Game Launch Page",
+      "tagline": "A painterly indie game launch page with parallax scenes, a world map teaser and a wishlist close.",
+      "tags": [
+        "Landing Page",
+        "Browser Game",
+        "Waitlists & Signups",
+        "Product Launches",
+        "Indie Hackers",
+        "Creators",
+        "Hand-drawn",
+        "Dark",
+        "Parallax",
+        "Scroll Animation",
+        "Micro-interactions",
+        "Tailwind CSS",
+        "React",
+        "Motion",
+        "Creative"
+      ],
+      "stack": "Vite 5 + React 18 + TypeScript + Tailwind CSS 3.4 + motion + lucide-react",
+      "demo_url": "https://demo.vibefather.ai/15fce2de-5687-400e-ad3a-217beead5860/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/indie-game-launch-page",
+      "has_design_system": true,
+      "name": "Indie Game Launch Page",
+      "colors": {
+        "dusk": "#141019",
+        "dusk_raised": "#1E1822",
+        "ash_line": "#3A2F33",
+        "ember": "#E86A33",
+        "ember_deep": "#B34A22",
+        "parchment": "#F2E6D4",
+        "ash_rose": "#A89599"
+      },
+      "typography": {
+        "display_masthead_beat_titles_release_window_inscription_cut_serif_with_a_slightly_runic_character_tracked_wide": {
+          "family": "Cinzel",
+          "weights": [
+            600,
+            700
+          ]
+        },
+        "text_body_captions_form_labels_bookish_serif_italics_for_flavor_lines": {
+          "family": "Alegreya",
+          "weights": [
+            400,
+            500
+          ]
+        }
+      },
+      "fonts": [
+        {
+          "role": "display_masthead_beat_titles_release_window_inscription_cut_serif_with_a_slightly_runic_character_tracked_wide",
+          "family": "Cinzel",
+          "weights": [
+            600,
+            700
+          ]
+        },
+        {
+          "role": "text_body_captions_form_labels_bookish_serif_italics_for_flavor_lines",
+          "family": "Alegreya",
+          "weights": [
+            400,
+            500
+          ]
+        }
+      ],
+      "spacing": "Breathing room between set pieces: sections py-32 (128px) desktop / py-20 mobile; content max-w-5xl px-6/px-10; paintings bleed full-bleed or sit in 6px frames with 32px gutters; beats alternate sides with 96px between rows.",
+      "radius": "Softly worn: 6px on framed scenes, panels and inputs; 999px pills on CTAs and chips; key art bleeds edge-to-edge at 0 radius.",
+      "sections": {
+        "Colors": "- **Dusk** `#141019` — Page ground everywhere — deep violet-black night, never pure #000.\n- **Dusk raised** `#1E1822` — Panels, form fields, store buttons, footer band.\n- **Ash line** `#3A2F33` — Hairlines, borders, rules — structure instead of shadows.\n- **Ember** `#E86A33` — The one accent: CTAs, map dots, play glyph, beat numbers, links, ember motes.\n- **Ember deep** `#B34A22` — Pressed and hover-deep states on ember.\n- **Parchment** `#F2E6D4` — Primary text — warm candle-lit off-white for the masthead, headings and body.\n- **Ash rose** `#A89599` — Secondary text: captions, meta lines, placeholder honesty notes.",
+        "Typography": "- **Display — masthead, beat titles, release window (inscription-cut serif with a slightly runic character, tracked wide)** — Cinzel (OFL), weights 600/700. Self-host the font files.\n- **Text — body, captions, form labels (bookish serif; italics for flavor lines)** — Alegreya (OFL), weights 400/500. Self-host the font files.",
+        "Spacing & shape": "- Spacing: Breathing room between set pieces: sections py-32 (128px) desktop / py-20 mobile; content max-w-5xl px-6/px-10; paintings bleed full-bleed or sit in 6px frames with 32px gutters; beats alternate sides with 96px between rows.\n- Radius: Softly worn: 6px on framed scenes, panels and inputs; 999px pills on CTAs and chips; key art bleeds edge-to-edge at 0 radius.",
+        "Motion": "- Hero: the key art settles from scale 1.04→1 over 4s on load, then parallaxes at 0.1 of scroll; the masthead fades up 500ms after; twelve ember motes rise on 8–14s loops.\n- Beat scenes: each painting drifts ±2.5% toward the pointer (fine pointers only, lerped) and ±4% with scroll, inside its overflow-hidden frame.\n- Map chips: each location dot pulses scale 1→1.3 on a 3s loop, staggered; hovering a chip brightens its label to parchment.\n- Trailer placeholder: the ember circle and play glyph breathe subtly (scale 1→1.04, 4s); a click nudges the glyph 2px — deliberately nothing more.\n- Reveals: sections and beats fade up (y 26→0, 800ms cubic-bezier(0.16,1,0.3,1)) with 110ms stagger via Motion whileInView, once.\n- Wishlist form: the ember button presses to emberdeep; the saved note fades in 300ms.\n- prefers-reduced-motion: the key art is static, parallax and drift off, motes and pulses stop, every reveal becomes a plain 200ms opacity fade.",
+        "Imagery": "One painter, one dusk: hand-painted oil-painting-style illustrations — deep violet-indigo nights warmed by ember-orange light sources, visible expressive brushwork and palette-knife texture, soft glows, atmospheric haze, painterly edges. Figures appear only as distant silhouettes with no readable faces. No readable text, no logos, no watermarks anywhere in the paintings. Six pieces are generated by VibeFather and downloaded into public/images.",
+        "Tone": "Hushed and literary, like a note pinned inside a lantern: short evocative lines, warm and slightly solemn; the trailer and store rows speak plainly about being placeholders."
+      },
+      "design_file": "design/indie-game-launch-page.md"
+    },
+    {
+      "slug": "industrial-manufacturing-company-website",
+      "title": "Industrial Manufacturing Company Website",
+      "tagline": "A precision machine-shop site with spec-sheet capabilities, an equipment table and an RFQ flow that estimates lead time.",
+      "tags": [
+        "Landing Page",
+        "Bookings & Reservations",
+        "Lead Generation",
+        "Small Businesses",
+        "Minimal",
+        "Industrial",
+        "Scroll Animation",
+        "Micro-interactions",
+        "Tailwind CSS",
+        "React",
+        "Motion",
+        "Manufacturing"
+      ],
+      "stack": "Vite 6 + React 18 + TypeScript + Tailwind CSS 3.4 + motion + lucide-react",
+      "demo_url": "https://demo.vibefather.ai/894325ce-528f-4333-b4dc-1b3436bef02e/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/industrial-manufacturing-company-website",
+      "has_design_system": true,
+      "name": "Industrial Manufacturing Company Website",
+      "colors": {
+        "machined_steel": "#3A4048",
+        "steel_deep": "#2C3138",
+        "electric_blue": "#1F6FFF",
+        "blue_tint": "#E9F1FE",
+        "hazard_yellow": "#FFC400",
+        "light_steel": "#F3F4F6",
+        "white": "#FFFFFF",
+        "ink": "#1B1F24",
+        "steel_text": "#566069",
+        "hairline": "#DFE3E8"
+      },
+      "typography": {
+        "display_and_body_headlines_paragraphs_controls": {
+          "family": "Archivo",
+          "weights": [
+            500,
+            600,
+            700
+          ]
+        },
+        "spec_numerals_tolerances_table_figures_prices": {
+          "family": "IBM Plex Mono",
+          "weights": [
+            400,
+            500
+          ]
+        }
+      },
+      "fonts": [
+        {
+          "role": "display_and_body_headlines_paragraphs_controls",
+          "family": "Archivo",
+          "weights": [
+            500,
+            600,
+            700
+          ]
+        },
+        {
+          "role": "spec_numerals_tolerances_table_figures_prices",
+          "family": "IBM Plex Mono",
+          "weights": [
+            400,
+            500
+          ]
+        }
+      ],
+      "spacing": "Sections separated by 88px desktop / 60px mobile; section headers sit under a 4px hazard diagonal-stripe rule with a 13px letter-spaced steel eyebrow and an Archivo 700 title at clamp(28px, 3.2vw, 44px); cards 24px padding, 20px gaps; tables 12px cell padding.",
+      "radius": "Machined edges: 2px on cards, chips and tables, 0 on buttons — square is the identity; photos 4px.",
+      "sections": {
+        "Colors": "- **Machined steel** `#3A4048` — Hero ground, dark bands, header\n- **Steel deep** `#2C3138` — Footer ground and darkest panels\n- **Electric blue** `#1F6FFF` — CTAs, links, active states, data highlights\n- **Blue tint** `#E9F1FE` — Selected chips and info panels\n- **Hazard yellow** `#FFC400` — Thin diagonal-stripe section rules and key tags only — never large fills\n- **Light steel** `#F3F4F6` — Light section ground\n- **White** `#FFFFFF` — Cards and panels\n- **Ink** `#1B1F24` — Headings and body on light\n- **Steel text** `#566069` — Secondary text on light; #A6AFB8 on dark\n- **Hairline** `#DFE3E8` — Hairline rules, table borders, blueprint grid",
+        "Typography": "- **Display and body: headlines, paragraphs, controls** — Archivo (OFL), weights 500/600/700. Self-host the font files.\n- **Spec numerals: tolerances, table figures, prices** — IBM Plex Mono (OFL), weights 400/500. Self-host the font files.",
+        "Spacing & shape": "- Spacing: Sections separated by 88px desktop / 60px mobile; section headers sit under a 4px hazard diagonal-stripe rule with a 13px letter-spaced steel eyebrow and an Archivo 700 title at clamp(28px, 3.2vw, 44px); cards 24px padding, 20px gaps; tables 12px cell padding.\n- Radius: Machined edges: 2px on cards, chips and tables, 0 on buttons — square is the identity; photos 4px.",
+        "Motion": "- Fade-rise reveals (12px, 450ms, 50ms stagger) via useInView, once — brisk, not bouncy.\n- Estimator outputs tween 180ms; the equipment table rows fade in 40ms apart.\n- The upload chip pop-in is a 150ms scale from 0.96; hazard stripes are static.\n- All motion disables instantly under prefers-reduced-motion; no parallax, no scroll-jacking, no autoplay media.",
+        "Imagery": "Cool industrial photography from one shoot: a clean CNC shop floor with machines in grey and blue accent light, macro shots of machined parts (aluminum manifold, titanium joint, stainless guide) on matte steel surfaces, a generic 5-axis machining center and a CMM inspection scene — no people, no faces, no readable nameplates or brand marks anywhere.",
+        "Tone": "Shop-talk English: short declarative sentences, numbers everywhere, zero marketing fluff. Reads like a seasoned estimator wrote it between jobs."
+      },
+      "design_file": "design/industrial-manufacturing-company-website.md"
+    },
+    {
+      "slug": "industrial-robotics-company-website",
+      "title": "Industrial Robotics Company Website",
+      "tagline": "A steel-and-safety-orange robotics site with spec tables, industry proof and a live local ROI calculator.",
+      "tags": [
+        "Landing Page",
+        "Data & Metrics",
+        "Lead Generation",
+        "Startup Founders",
+        "Small Businesses",
+        "Swiss",
+        "Minimal",
+        "Scroll Animation",
+        "Micro-interactions",
+        "Tailwind CSS",
+        "React",
+        "Motion"
+      ],
+      "stack": "Vite 5 + React 18 + TypeScript + Tailwind CSS 3.4 + motion + lucide-react",
+      "demo_url": "https://demo.vibefather.ai/167161bc-4088-416d-8e15-21ef596b31c1/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/industrial-robotics-company-website",
+      "has_design_system": true,
+      "name": "Industrial Robotics Company Website",
+      "colors": {
+        "steel": "#ECEEF0",
+        "panel": "#FFFFFF",
+        "panel_2": "#F6F7F8",
+        "line": "#D8DCE0",
+        "chip": "#F1F3F5",
+        "ink": "#1D2126",
+        "slate": "#4E565E",
+        "faint": "#8A939C",
+        "orange": "#E8590C",
+        "orange_deep": "#C44908",
+        "orange_tint": "#FCE9DF"
+      },
+      "typography": {
+        "display_h1_clamp_40px_5vw_64px_line_height_1_05_letter_spacing_0_01em_weight_700_h2_clamp_28px_3_4vw_42px_weight_700_card_and_arm_titles_20_22px_weight_600": {
+          "family": "Saira Variable",
+          "weights": [
+            600,
+            700
+          ]
+        },
+        "text_body_16px_1_6_subheads_17px_nav_14px_buttons_15px_weight_600": {
+          "family": "Barlow Variable",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        },
+        "mono_spec_chips_table_keys_calculator_values_section_labels_11_12px_letter_spacing_0_12em_uppercase_captions": {
+          "family": "IBM Plex Mono",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        }
+      },
+      "fonts": [
+        {
+          "role": "display_h1_clamp_40px_5vw_64px_line_height_1_05_letter_spacing_0_01em_weight_700_h2_clamp_28px_3_4vw_42px_weight_700_card_and_arm_titles_20_22px_weight_600",
+          "family": "Saira Variable",
+          "weights": [
+            600,
+            700
+          ]
+        },
+        {
+          "role": "text_body_16px_1_6_subheads_17px_nav_14px_buttons_15px_weight_600",
+          "family": "Barlow Variable",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        },
+        {
+          "role": "mono_spec_chips_table_keys_calculator_values_section_labels_11_12px_letter_spacing_0_12em_uppercase_captions",
+          "family": "IBM Plex Mono",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        }
+      ],
+      "spacing": "8px base. Container max-width 1180px with 24px side padding (20px below 640px). Sections 104px vertical padding on desktop, 76px on mobile. Section headers 48px below. Cards pad 24-28px; spec table rows 14px tall cells.",
+      "radius": "Sharp industrial: cards and photos 6px; chips 3px; buttons and inputs 4px; slider tracks square. No pills anywhere.",
+      "sections": {
+        "Colors": "- **steel** `#ECEEF0` — Page background, light steel grey\n- **panel** `#FFFFFF` — Cards, spec sheet, calculator, form\n- **panel-2** `#F6F7F8` — Inset areas, chips, footer base\n- **line** `#D8DCE0` — Hairline borders and table rules\n- **chip** `#F1F3F5` — Mono chip background\n- **ink** `#1D2126` — Headings, primary text, drawn arm strokes\n- **slate** `#4E565E` — Body copy\n- **faint** `#8A939C` — Captions, mono labels, footnotes\n- **orange** `#E8590C` — The safety accent: CTAs, active tab bar, joint rings, proof numbers, slider fills\n- **orange-deep** `#C44908` — Hover and pressed states\n- **orange-tint** `#FCE9DF` — Highlighted table rows, metric chips, focus tints",
+        "Typography": "- **Display: H1 clamp(40px, 5vw, 64px) line-height 1.05 letter-spacing -0.01em weight 700; H2 clamp(28px, 3.4vw, 42px) weight 700; card and arm titles 20-22px weight 600** — Saira Variable (OFL), weights 600/700. Self-host the font files.\n- **Text: body 16px/1.6, subheads 17px, nav 14px, buttons 15px weight 600** — Barlow Variable (OFL), weights 400/500/600. Self-host the font files.\n- **Mono: spec chips, table keys, calculator values, section labels (11-12px, letter-spacing 0.12em, uppercase), captions** — IBM Plex Mono (OFL), weights 400/500/600. Self-host the font files.",
+        "Spacing & shape": "- Spacing: 8px base. Container max-width 1180px with 24px side padding (20px below 640px). Sections 104px vertical padding on desktop, 76px on mobile. Section headers 48px below. Cards pad 24-28px; spec table rows 14px tall cells.\n- Radius: Sharp industrial: cards and photos 6px; chips 3px; buttons and inputs 4px; slider tracks square. No pills anywhere.",
+        "Motion": "- Arm tabs: the profile SVG and spec table crossfade (opacity 0 -> 1, 240ms) with the table rows staggering in 30ms apart; the active tab's orange left bar slides 200ms.\n- ROI calculator: outputs tween between values (Motion animate on a motion value, 300ms, rounded display) as sliders move; slider tracks fill orange to the knob.\n- Install band: the background photo translates 0 -> 6% over the band's scroll (parallax, transform only).\n- Scroll reveals: fade up 20px, 0.6s, ease [0.22, 1, 0.36, 1], once, stagger 0.06-0.08s.\n- prefers-reduced-motion: no crossfades (instant swap), no tweening (instant numbers), no parallax; sliders still work as direct manipulation.",
+        "Imagery": "Six generated photographs that read as one facility: clean modern factory bays, soft even daylight from skylights, polished concrete, cool grey and white machinery with small safety-orange accents; no people, no readable text, no logos anywhere in frame. The robot arms in photos are generic unbranded designs. On the page, the arms themselves are drawn as original SVG side profiles — capsule links, sphere joints, cream housing, orange joint rings — geometry invented for this template that deliberately resembles no real maker's arm.",
+        "Tone": "Industrial and precise. Short declarative sentences, engineering units, mono-labeled data. Confident without slogans; every claim is a labeled sample number."
+      },
+      "design_file": "design/industrial-robotics-company-website.md"
+    },
+    {
+      "slug": "interactive-3d-globe-travel-journal",
+      "title": "Interactive 3D Globe Travel Journal",
+      "tagline": "A travel writer's journal where routes arc across a dotted 3D globe as readers scroll from stop to stop.",
+      "tags": [
+        "Blog",
+        "Personal Site",
+        "Personal Branding",
+        "Showcasing Work",
+        "Creators",
+        "Developers",
+        "Editorial",
+        "Dark",
+        "Scroll Animation",
+        "3D / WebGL",
+        "Micro-interactions",
+        "GSAP",
+        "Tailwind CSS",
+        "Three.js",
+        "Travel"
+      ],
+      "stack": "Vite 5 + vanilla TypeScript + Tailwind CSS 3.4 + three + gsap + lenis",
+      "demo_url": "https://demo.vibefather.ai/88f653ff-2923-4a3a-8542-a9bbe3a3d703/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/interactive-3d-globe-travel-journal",
+      "has_design_system": true,
+      "name": "Interactive 3D Globe Travel Journal",
+      "colors": {
+        "ink": "#0A1220",
+        "navy": "#0F1B2D",
+        "panel": "#131F33",
+        "hairline": "#24324A",
+        "chalk": "#E8E2D4",
+        "muted": "#8E9AAE",
+        "amber": "#F2A541",
+        "amber_soft": "#FFD08A",
+        "atmosphere": "#7FA8D9",
+        "night": "#050A14"
+      },
+      "typography": {
+        "display_hero_h1_city_names_section_titles_wordmark_italic_hero_300_at_clamp_44px_6_2vw_96px_line_height_1_02_letter_spacing_0_02em_city_names_400_at_56px_desktop_38px_mobile_italics_carry_emphasis_words_in_amber": {
+          "family": "Fraunces",
+          "weights": [
+            300,
+            400,
+            600
+          ]
+        },
+        "text_body_17px_1_7_desktop_and_16px_mobile_ui_labels_14px_600_buttons_15px_600": {
+          "family": "Manrope",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        },
+        "mono_coordinates_trip_day_labels_kickers_stat_units_legend_chips_12px_uppercase_with_letter_spacing_0_12em": {
+          "family": "IBM Plex Mono",
+          "weights": [
+            400,
+            500
+          ]
+        }
+      },
+      "fonts": [
+        {
+          "role": "display_hero_h1_city_names_section_titles_wordmark_italic_hero_300_at_clamp_44px_6_2vw_96px_line_height_1_02_letter_spacing_0_02em_city_names_400_at_56px_desktop_38px_mobile_italics_carry_emphasis_words_in_amber",
+          "family": "Fraunces",
+          "weights": [
+            300,
+            400,
+            600
+          ]
+        },
+        {
+          "role": "text_body_17px_1_7_desktop_and_16px_mobile_ui_labels_14px_600_buttons_15px_600",
+          "family": "Manrope",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        },
+        {
+          "role": "mono_coordinates_trip_day_labels_kickers_stat_units_legend_chips_12px_uppercase_with_letter_spacing_0_12em",
+          "family": "IBM Plex Mono",
+          "weights": [
+            400,
+            500
+          ]
+        }
+      ],
+      "spacing": "8px base. Page container max-width 1360px with 40px side padding (20px mobile). Sections 120-140px vertical padding on desktop, 72-88px on mobile. Journal entries min-height 92vh desktop, 80vh mobile. Text measure 60-66ch.",
+      "radius": "Buttons and chips 999px; cards, dialog, thumbnails and portrait 10px (thumbnails 6px); inputs 8px. Everything else square.",
+      "sections": {
+        "Colors": "- **Ink** `#0A1220` — Page background and renderer clear color\n- **Navy** `#0F1B2D` — Ocean sphere day side, header when scrolled (at 78% with backdrop blur 14px)\n- **Panel** `#131F33` — Story card, entry cards, stats band, inputs\n- **Hairline** `#24324A` — 1px rules, card borders, inactive legend chips, flat-map graticule\n- **Chalk** `#E8E2D4` — Land dots, headlines and body text\n- **Muted** `#8E9AAE` — Secondary text, captions, coordinates, inactive pins\n- **Amber** `#F2A541` — The only accent: route arcs, pins, pulse rings, primary button, active legend chip, focus rings\n- **Amber Soft** `#FFD08A` — Arc light head, night-side city lights, hover on amber elements\n- **Atmosphere** `#7FA8D9` — Fresnel rim glow around the globe (additive, max 35% intensity)\n- **Night** `#050A14` — Night side of the ocean sphere and the flat-map night polygon (at 55%)",
+        "Typography": "- **Display: hero H1, city names, section titles, wordmark (italic). Hero 300 at clamp(44px, 6.2vw, 96px), line-height 1.02, letter-spacing -0.02em; city names 400 at 56px desktop / 38px mobile; italics carry emphasis words in Amber** — Fraunces (OFL), weights 300/400/600. Self-host the font files.\n- **Text: body 17px/1.7 desktop and 16px mobile, UI labels 14px 600, buttons 15px 600** — Manrope (OFL), weights 400/500/600. Self-host the font files.\n- **Mono: coordinates, trip-day labels, kickers, stat units, legend chips; 12px uppercase with letter-spacing 0.12em** — IBM Plex Mono (OFL), weights 400/500. Self-host the font files.",
+        "Spacing & shape": "- Spacing: 8px base. Page container max-width 1360px with 40px side padding (20px mobile). Sections 120-140px vertical padding on desktop, 72-88px on mobile. Journal entries min-height 92vh desktop, 80vh mobile. Text measure 60-66ch.\n- Radius: Buttons and chips 999px; cards, dialog, thumbnails and portrait 10px (thumbnails 6px); inputs 8px. Everything else square.",
+        "Motion": "- Easing: --ease-out cubic-bezier(0.22, 1, 0.36, 1) for reveals and cards; --ease-io cubic-bezier(0.65, 0, 0.35, 1) for globe turns. Motion is slow and cinematic; nothing bounces.\n- Hero intro: the globe fades in from opacity 0 and scale 0.92 to 1 over 1800ms; land dots appear in a latitude sweep (shader uniform uReveal 0 to 1 over 2200ms, dots below the threshold have alpha 0); H1 lines rise 24px with 120ms stagger; the scroll cue's chevron bobs 6px every 2.4s.\n- Idle spin: in the hero the globe rotates around Y at 0.045 rad/s with a 12deg X tilt; the spin eases out (600ms) as soon as the journal section starts.\n- Day/night: uniform uSunDir rotates around the Y axis once every 120 s (independent of the globe's rotation, in world space), with a fixed 18deg declination; the terminator is a soft band smoothstep(-0.12, 0.12, dot(normal, sunDir)).\n- Journal scroll (desktop): for each entry i >= 1, a ScrollTrigger (trigger the entry article, start 'top 80%', end 'top 30%', scrub 0.8) maps progress p to arcProgress[i-1] = p and to a globe rotation interpolated from stop i-1 to stop i with --ease-io applied to p; the light head sits at the arc tip while 0 < p < 1; when p reaches 1 the stop's pin switches from Muted to Amber and fires one 700ms ring burst. Entry 0 turns the globe from the idle spin to the first stop over the same scroll range. Scrolling back reverses everything exactly.\n- Globe layout: one fixed full-viewport canvas behind the content. In the hero the globe is centered at 62% of the viewport width with a radius of 40% of the viewport height; across the first 30% of the journal section (scrub) it slides to 70% of the width and shrinks to 34%; after the journal ends the canvas fades to 18% opacity under the stats band and to 0 before the about section.\n- Pins: amber disc 0.012 radius; active pins emit two rings (scale 1 to 2.6, opacity 0.8 to 0, 2.2s loop, offset 1.1s); hover scales the disc 1.4 and shows an HTML label (city, mono coordinates) projected next to it, cursor pointer.\n- Story card: opens with the backdrop fading to Ink at 72% (240ms) and the card rising 24px with opacity (420ms --ease-out); the globe tweens to the opened stop (1.2s --ease-io); prev/next crossfade the photo (300ms) and slide the text 16px in the travel direction.\n- Reveals: entry text blocks, stats and about content start at opacity 0, translateY(18px) and settle over 800ms --ease-out at 'top 85%' (once), siblings staggered 80ms. Stats numbers count up over 1400ms with tabular figures.\n- Flat map (mobile and reduced-motion): arcs draw by stroke-dashoffset over 1200ms --ease-out when their entry crosses 60% of the viewport; pins pulse with a CSS keyframe; the night polygon drifts 1deg of longitude per second. With prefers-reduced-motion: no Lenis, no pulses, no drift, no count-ups, no reveals; all arcs are drawn and all pins Amber from the start; card opens without movement.",
+        "Imagery": "Seven photographs, all treated as one set: six journey photos in a muted teal-and-amber 35mm film look (dusk, blue hour and warm low light, fine grain, no faces in close-up, no readable signs or logos) plus a fictional portrait of the writer in the same light. Every photo gets the same treatment in CSS: filter saturate(0.9) contrast(1.05), and a ::after film-grain overlay made from an inline SVG feTurbulence (baseFrequency 0.9, numOctaves 2) data URI at 14% opacity with mix-blend-mode overlay, plus a 1px inner border in Chalk at 8%. Everything else is drawn in code: the dotted globe, arcs, pins, atmosphere, stars, the flat SVG map, the favicon and the legend swatches. No map tiles, no Earth textures, no satellite imagery.",
+        "Tone": "Quiet, observant and warm; specific names, numbers and small human moments; never gushing travel-brochure language."
+      },
+      "design_file": "design/interactive-3d-globe-travel-journal.md"
+    },
+    {
+      "slug": "isometric-3d-room-portfolio",
+      "title": "Isometric 3D Room Portfolio",
+      "tagline": "A developer portfolio set in a cozy 3D room where each object opens a section and a lamp turns on night.",
+      "tags": [
+        "Personal Site",
+        "Portfolio",
+        "Personal Branding",
+        "Showcasing Work",
+        "Designers",
+        "Developers",
+        "Playful",
+        "Isometric",
+        "3D / WebGL",
+        "Micro-interactions",
+        "Tailwind CSS",
+        "Three.js",
+        "React",
+        "Creative"
+      ],
+      "stack": "Vite 5 + React 18 + TypeScript + Tailwind CSS 3.4 + three + @react-three/fiber + @react-three/drei",
+      "demo_url": "https://demo.vibefather.ai/b2acc2a0-84ad-4fc3-a6d3-85fe9f297357/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/isometric-3d-room-portfolio",
+      "has_design_system": true,
+      "name": "Isometric 3D Room Portfolio",
+      "colors": {
+        "day_backdrop_top": "#FDE8D7",
+        "day_backdrop_bottom": "#E4E0F6",
+        "night_backdrop_top": "#121836",
+        "night_backdrop_bottom": "#2B2459",
+        "wall_left_day_night": "#F6E6D3 / #3A3F6E",
+        "wall_right_day_night": "#EFD7C0 / #30355F",
+        "floor_day_night": "#D8B28C / #3C3452",
+        "rug": "#9DCBB6",
+        "wood": "#C98D5E",
+        "shelf_blue": "#8FA7D6",
+        "coral": "#F08A6B",
+        "butter": "#FFD27A",
+        "lilac": "#C8B6FF",
+        "guitar_amber": "#E9A23B",
+        "leaf": "#6FAF7E",
+        "screen_ink": "#1E2238",
+        "screen_glow": "#7CE0D3",
+        "lamp_light": "#FFC873",
+        "panel_day": "#FFF9F2",
+        "panel_night": "#1B2047",
+        "ink": "#2C2433",
+        "ink_muted": "#6E6475",
+        "night_text": "#F3EEFF",
+        "hairline": "#EADBCB"
+      },
+      "typography": {
+        "display_name_chip_panel_titles_hover_labels_intro_line": {
+          "family": "Fredoka (Fontsource variable)",
+          "weights": [
+            500,
+            600
+          ]
+        },
+        "text_bios_card_copy_buttons_nav": {
+          "family": "Figtree (Fontsource variable)",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        },
+        "mono_eyebrows_stack_chips_track_durations_contact_values": {
+          "family": "JetBrains Mono (Fontsource)",
+          "weights": [
+            400,
+            500
+          ]
+        }
+      },
+      "fonts": [
+        {
+          "role": "display_name_chip_panel_titles_hover_labels_intro_line",
+          "family": "Fredoka (Fontsource variable)",
+          "weights": [
+            500,
+            600
+          ]
+        },
+        {
+          "role": "text_bios_card_copy_buttons_nav",
+          "family": "Figtree (Fontsource variable)",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        },
+        {
+          "role": "mono_eyebrows_stack_chips_track_durations_contact_values",
+          "family": "JetBrains Mono (Fontsource)",
+          "weights": [
+            400,
+            500
+          ]
+        }
+      ],
+      "spacing": "Overlay inset 24px desktop / 16px mobile. Panel padding 28px desktop / 20px mobile, 20px gaps between panel blocks, 10–14px gaps inside lists. 4px base scale (4, 8, 10, 12, 14, 16, 20, 24, 28, 40).",
+      "radius": "Overlay pills 999px; panels 24px; cards and images 18px; thumbnails 12px; 3D RoundedBox radius 0.06–0.12 world units so everything looks soft and toy-like.",
+      "sections": {
+        "Colors": "- **Day backdrop top** `#FDE8D7` — Top stop of the daytime page gradient behind the canvas (peach).\n- **Day backdrop bottom** `#E4E0F6` — Bottom stop of the daytime page gradient (lavender).\n- **Night backdrop top** `#121836` — Top stop of the night gradient.\n- **Night backdrop bottom** `#2B2459` — Bottom stop of the night gradient.\n- **Wall left day / night** `#F6E6D3 / #3A3F6E` — Left wall (x = -5 plane) day and night colors.\n- **Wall right day / night** `#EFD7C0 / #30355F` — Right wall (z = -5 plane), slightly darker than the left wall.\n- **Floor day / night** `#D8B28C / #3C3452` — Floor slab top; floor edge/sides use #B98F69 / #2A2440.\n- **Rug** `#9DCBB6` — Round rug; night tone #4A6B78.\n- **Wood** `#C98D5E` — Desk top, bookshelf frame edges, picture frames, chair seat; darker wood #A26C43 for legs.\n- **Shelf blue** `#8FA7D6` — Bookshelf body and the mailbox body.\n- **Coral** `#F08A6B` — Primary accent: mailbox flag, active nav item, play button, CTA buttons, focus ring in day mode.\n- **Butter** `#FFD27A` — Lamp shade, book spines, music note particles.\n- **Lilac** `#C8B6FF` — Book spines, beanbag, project thumbnail tints.\n- **Guitar amber** `#E9A23B` — Guitar body top; sides and back #B86B2A, neck #7A4A2A.\n- **Leaf** `#6FAF7E` — Plant leaves; pot #E7C9B0.\n- **Screen ink** `#1E2238` — Monitor screen background and night panel text on light chips.\n- **Screen glow** `#7CE0D3` — Code bars on the monitor, monitor point light at night, night-mode focus ring.\n- **Lamp light** `#FFC873` — Lamp point light and fairy-light emissive color at night.\n- **Panel day** `#FFF9F2` — Panel and chip surfaces in day mode (at 94% opacity with 12px backdrop blur).\n- **Panel night** `#1B2047` — Panel and chip surfaces in night mode (at 92% opacity with 12px backdrop blur).\n- **Ink** `#2C2433` — Primary text in day mode.\n- **Ink muted** `#6E6475` — Secondary text in day mode; night secondary text is #A9A6CC.\n- **Night text** `#F3EEFF` — Primary text in night mode.\n- **Hairline** `#EADBCB` — Day borders and dividers; night borders #343B72.",
+        "Typography": "- **Display: name chip, panel titles, hover labels, intro line** — Fredoka (Fontsource variable) (OFL), weights 500/600. Self-host the font files.\n- **Text: bios, card copy, buttons, nav** — Figtree (Fontsource variable) (OFL), weights 400/500/600. Self-host the font files.\n- **Mono: eyebrows, stack chips, track durations, contact values** — JetBrains Mono (Fontsource) (OFL), weights 400/500. Self-host the font files.",
+        "Spacing & shape": "- Spacing: Overlay inset 24px desktop / 16px mobile. Panel padding 28px desktop / 20px mobile, 20px gaps between panel blocks, 10–14px gaps inside lists. 4px base scale (4, 8, 10, 12, 14, 16, 20, 24, 28, 40).\n- Radius: Overlay pills 999px; panels 24px; cards and images 18px; thumbnails 12px; 3D RoundedBox radius 0.06–0.12 world units so everything looks soft and toy-like.",
+        "Motion": "- One shared state store drives everything: { focus: null | 'about' | 'projects' | 'music' | 'contact', hovered: string | null, night: boolean, playing: boolean, trackIndex: number }. Hovering an HTML nav item sets hovered to the same id as hovering the 3D object, so both highlight together.\n- Easing: GSAP 'power3.inOut' for camera moves, 'power2.out' for hover lift, 'back.out(1.6)' for the intro drop-in. CSS transitions use cubic-bezier(0.22, 1, 0.36, 1).\n- Intro (once on load): the room group rises from y -1.2 to 0 and scales 0.92 to 1 over 1.2s power3.out; then the interactive objects (bookshelf, desk set, guitar, mailbox, lamp) drop from y +1.5 into place with a 70ms stagger, 0.6s back.out(1.6). The overlay chips fade in 300ms after.\n- Idle life: the room group bobs y ±0.06 on a 6s sine; the plant's leaf group sways ±0.05 rad on a 3.4s sine; 40 dust motes (drei Sparkles, size 2.5, speed 0.25, opacity 0.5, color #FFFFFF by day and #FFC873 by night) drift inside the room volume; the monitor cursor block toggles visibility every 530ms; by day two code-drawn clouds slide across the window sky plane (loop 40s), by night 30 star points twinkle.\n- Hover (pointer devices only): object group lifts y +0.15 over 0.25s power2.out, every mesh in it gets emissive #FFFFFF at intensity 0.16 (night: emissive #FFC873 at 0.22), cursor becomes pointer, and a drei <Html> label (pill, Fredoka 500 15px) appears 0.5 units above the object, fading and rising 6px over 180ms. The mailbox flag also rotates up 70 degrees; the guitar tilts 3 degrees.\n- Focus: GSAP tweens a proxy { px, py, pz, tx, ty, tz, zoom } over 1.1s power3.inOut; every frame the orthographic camera is placed at proxy position, looks at the proxy target and applies proxy zoom with updateProjectionMatrix(). The panel slides in from the right (desktop: translateX(100%) to 0 over 450ms, starting 350ms into the camera move) or up from the bottom (mobile). Back/close or Escape reverses both, panel first, then camera home.\n- Day/night: GSAP tweens a single nightMix value 0 to 1 (or back) over 0.9s power2.inOut; every frame each themed material lerps between its day and night color (THREE.Color.lerpColors), light intensities lerp between their day and night values, and the two backdrop gradient layers crossfade by opacity. The lamp head bulb's emissive intensity goes 0 to 2.5, the lamp point light 0 to 18, fairy lights 0 to 1.8. The UI switch thumb slides 24px and its icon swaps sun/moon with a 90-degree rotate.\n- Music playing: the record disc in the Music panel spins (360 degrees per 2.4s, linear), the progress bar advances in real time, and in the room three small butter-colored music notes (code-drawn planes) float up from the amp and fade over 2.2s, looping with 0.7s offsets.\n- prefers-reduced-motion: camera moves and the day/night change become instant (duration 0), no intro, no bob, no sway, no Sparkles, no floating notes, no record spin, panels appear without sliding (opacity only, 120ms). Hover keeps the emissive highlight and label but no lift.",
+        "Imagery": "The hero is the 3D room itself, a dense, polished diorama that fills the first screen, so there is no hero photo. Everything in the scene is modeled from code primitives (drei RoundedBox, boxes, cylinders, spheres, THREE.ExtrudeGeometry from 2D shapes) with flat meshStandardMaterial (roughness 0.85, metalness 0) and soft shadows. Wall art, the monitor screen and project thumbnails are code-drawn (CanvasTexture or inline SVG) as abstract shapes in the palette: no real posters, album covers, logos or readable brand marks anywhere. The only photographs are two AI-generated images of the fictional owner inside the About panel (a head-and-shoulders portrait and an over-the-shoulder desk shot), both in the same muted pastel peach-and-lavender grade as the room.",
+        "Tone": "Warm, playful and precise: a tidy toy diorama with honest, specific copy written in the first person. Short sentences, concrete numbers, no buzzwords."
+      },
+      "design_file": "design/isometric-3d-room-portfolio.md"
+    },
+    {
+      "slug": "kinetic-typography-portfolio",
+      "title": "Kinetic Typography Portfolio",
+      "tagline": "A motion designer portfolio where giant variable type splits, stretches and re-forms as you scroll.",
+      "tags": [
+        "Personal Site",
+        "Portfolio",
+        "Personal Branding",
+        "Showcasing Work",
+        "Designers",
+        "Freelancers",
+        "Editorial",
+        "Dark",
+        "Cursor Effects",
+        "Text Animation",
+        "Scroll Animation",
+        "GSAP",
+        "Tailwind CSS",
+        "Plain HTML",
+        "Creative"
+      ],
+      "stack": "Vite 5 + vanilla TypeScript, multi-page + Tailwind CSS 3.4 + gsap + lenis + lucide",
+      "demo_url": "https://demo.vibefather.ai/43aea4b9-161b-43f9-93dd-8f6354dc4a69/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/kinetic-typography-portfolio",
+      "has_design_system": true,
+      "name": "Kinetic Typography Portfolio",
+      "colors": {
+        "ink": "#0B0B0C",
+        "ink_2": "#141416",
+        "paper": "#F2EFE8",
+        "paper_dim": "#A9A59C",
+        "line": "#2A2A2D",
+        "hot": "#FF4A1C",
+        "hot_deep": "#C7330F"
+      },
+      "typography": {
+        "display_name_project_titles_giant_headings_transition_word_uppercase_with_tracking_0_02em_and_line_height_0_82_rest_state_wght_800_wdth_100_animated_across_wght_100_900_and_wdth_50_150_through_css_variables": {
+          "family": "Anybody Variable (@fontsource-variable/anybody, wdth axis file)",
+          "weights": [
+            100,
+            300,
+            500,
+            800,
+            900
+          ]
+        },
+        "body_copy_and_paragraphs_at_17px_desktop_16px_mobile_line_height_1_55_max_width_60ch": {
+          "family": "Inter Variable (@fontsource-variable/inter)",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        },
+        "labels_indexes_01_08_meta_keys_nav_buttons_uppercase_12px_letter_spacing_0_08em": {
+          "family": "JetBrains Mono Variable (@fontsource-variable/jetbrains-mono)",
+          "weights": [
+            400,
+            600
+          ]
+        }
+      },
+      "fonts": [
+        {
+          "role": "display_name_project_titles_giant_headings_transition_word_uppercase_with_tracking_0_02em_and_line_height_0_82_rest_state_wght_800_wdth_100_animated_across_wght_100_900_and_wdth_50_150_through_css_variables",
+          "family": "Anybody Variable (@fontsource-variable/anybody, wdth axis file)",
+          "weights": [
+            100,
+            300,
+            500,
+            800,
+            900
+          ]
+        },
+        {
+          "role": "body_copy_and_paragraphs_at_17px_desktop_16px_mobile_line_height_1_55_max_width_60ch",
+          "family": "Inter Variable (@fontsource-variable/inter)",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        },
+        {
+          "role": "labels_indexes_01_08_meta_keys_nav_buttons_uppercase_12px_letter_spacing_0_08em",
+          "family": "JetBrains Mono Variable (@fontsource-variable/jetbrains-mono)",
+          "weights": [
+            400,
+            600
+          ]
+        }
+      ],
+      "spacing": "12-column grid with 24px gutters and 40px outer margins on desktop (max width none; type runs edge to edge inside the margins). On mobile: 4 columns, 16px gutters, 16px margins. Section vertical padding is clamp(96px, 14vw, 200px). Leave a lot of negative space: text blocks sit on columns 7–12 or 2–7, never centered blocks of copy. Every list row is separated by a 1px #2A2A2D rule.",
+      "radius": "0 everywhere: sharp rectangles for images, cards, buttons and chips. The only round shapes are the rotating circular badge and the 8px status dot.",
+      "sections": {
+        "Colors": "- **Ink** `#0B0B0C` — Page background on every page\n- **Ink 2** `#141416` — Raised panels, project card backgrounds, menu overlay\n- **Paper** `#F2EFE8` — Primary text and giant display type\n- **Paper dim** `#A9A59C` — Secondary text, mono labels, meta values\n- **Line** `#2A2A2D` — 1px hairline rules between list rows and grid cells\n- **Hot** `#FF4A1C` — The single accent: badge, marquee band, transition panel, hover underline, focus rings and active filter chip\n- **Hot deep** `#C7330F` — Pressed and hover state of hot buttons, shadow tone inside the code-drawn stills",
+        "Typography": "- **Display: name, project titles, giant headings, transition word. Uppercase with tracking -0.02em and line-height 0.82. Rest state wght 800 / wdth 100; animated across wght 100–900 and wdth 50–150 through CSS variables** — Anybody Variable (@fontsource-variable/anybody, wdth axis file) (OFL), weights 100/300/500/800/900. Self-host the font files.\n- **Body copy and paragraphs at 17px desktop / 16px mobile, line-height 1.55, max width 60ch** — Inter Variable (@fontsource-variable/inter) (OFL), weights 400/500/600. Self-host the font files.\n- **Labels, indexes (01–08), meta keys, nav, buttons. Uppercase 12px, letter-spacing 0.08em** — JetBrains Mono Variable (@fontsource-variable/jetbrains-mono) (OFL), weights 400/600. Self-host the font files.",
+        "Spacing & shape": "- Spacing: 12-column grid with 24px gutters and 40px outer margins on desktop (max width none; type runs edge to edge inside the margins). On mobile: 4 columns, 16px gutters, 16px margins. Section vertical padding is clamp(96px, 14vw, 200px). Leave a lot of negative space: text blocks sit on columns 7–12 or 2–7, never centered blocks of copy. Every list row is separated by a 1px #2A2A2D rule.\n- Radius: 0 everywhere: sharp rectangles for images, cards, buttons and chips. The only round shapes are the rotating circular badge and the 8px status dot.",
+        "Motion": "- Default easing is 'expo.out' for reveals and 'power3.inOut' for transitions. Durations: 0.6s micro, 0.9s reveals, 1.2s transitions.\n- Hero split and re-form: the hero section is pinned for 180% of the viewport height with ScrollTrigger (scrub 0.8). For progress 0→0.5, each letter of the name moves on x by (index − center) × 6vw and on y by alternating ±18vh, rotates ±8deg, and --x goes from 100 to 50 on even letters and to 150 on odd letters. For progress 0.5→1, every letter returns to x 0, y 0, rotate 0 and --x 100 while --w sweeps 800→300→900. The photo inside the first line scales from 1.15 to 1.\n- Intro statement: each word starts at --w 200 and opacity 0.25, then moves to --w 700 and opacity 1, scrubbed word by word as the paragraph crosses from 80% to 30% of the viewport.\n- Project row hover (pointer devices only): on enter the title tweens --w 300→900 and --x 70→120 over 0.6s. While hovering, the pointer's x position across the row maps --x linearly from 60 at the left to 140 at the right with gsap.quickTo (duration 0.4). On leave it returns to --w 300 / --x 70. Siblings dim to opacity 0.35.\n- Cursor preview: a 360×240 canvas card follows the pointer with gsap.quickTo (x and y, duration 0.5, 'power3'). It reveals with clip-path inset(50% 50% 50% 50%) → inset(0) in 0.5s and rotates ±4deg with horizontal velocity. It swaps the project still as the hovered row changes. Hidden on touch devices.\n- Marquee bands: two copies of the content loop horizontally with gsap (xPercent −50, linear, 22s, repeat −1). ScrollTrigger velocity adds to timeScale (1 + |velocity| / 600, clamped at 5) and sets skewX to velocity / −300, clamped at ±12deg. Both ease back to 1 and 0 over 0.8s. Scrolling up reverses the direction.\n- Case transition: clicking any project link calls preventDefault and shows the overlay. A hot #FF4A1C panel wipes up from the bottom with clip-path inset(100% 0 0 0) → inset(0) over 0.5s 'power3.inOut'. The project title, set at 28vw in near-black, travels on x from 100vw to −100% of its width over 1.1s while --w goes 100→900 and --x goes 50→150. At 0.9s the page navigates to case.html?slug=…, after writing sessionStorage 'vf-transition' = slug inside try/catch. On case.html load, if the flag is present, the overlay starts fully covering the screen and the title freezes at --w 900. The panel then wipes up and out (inset(0) → inset(0 0 100% 0), 0.7s) as the case header letters rise. Without the flag the case page plays only its header reveal.\n- Next-project link: the giant title's --x follows pointer distance to its center, 60 when the pointer is 600px or more away and 150 when it is on top. It is computed every frame from a single pointermove listener and tweened with quickTo.\n- Reveal on scroll: images clip in with inset(0 0 100% 0) → inset(0) at 0.9s. Mono labels and paragraphs fade and rise 24px, staggered 0.06s. Each element triggers once at 'top 85%'.\n- Code-drawn stills animate slowly with requestAnimationFrame (t advances 0.004 per frame) only while visible, controlled by IntersectionObserver.\n- prefers-reduced-motion: reduce. Do not start Lenis, pin, scrub, marquee loops, still animation, the cursor preview or the overlay. Letters sit at rest (--w 800, --x 100), project titles at --w 500, and stills render one static frame. Links navigate immediately. Content appears without fades.",
+        "Imagery": "Five photographs of one fictional designer and their studio, all from the same shoot: dim concrete studio, warm tungsten light, one orange-red practical glow, deep shadows, fine film grain. They are generated for this template. Everything else is drawn in code. Each project has a unique canvas still built from the palette (ink, paper, hot, hot deep), so the work feels like frames pulled from a reel. Photos get a subtle CSS treatment: filter contrast(1.05) saturate(0.9), plus a 3% SVG noise overlay across the whole page (an inline feTurbulence SVG set as a fixed pointer-events-none layer at opacity 0.06). No icons beyond a handful of Lucide arrows, plus menu, close, copy and check.",
+        "Tone": "Confident, quiet and precise. Short declarative sentences, first person singular, no buzzwords. The type does the shouting and the copy stays calm. Credits and numbers are specific: real-sounding durations, team sizes and festival names, all invented."
+      },
+      "design_file": "design/kinetic-typography-portfolio.md"
+    },
+    {
+      "slug": "liquid-glass-product-page",
+      "title": "Liquid Glass Product Page",
+      "tagline": "A liquid-glass preorder page for premium hardware: refractive panels over product photos, specs and editions.",
+      "tags": [
+        "E-commerce",
+        "Landing Page",
+        "Product Launches",
+        "Selling Online",
+        "Designers",
+        "Startup Founders",
+        "Editorial",
+        "Glass",
+        "Minimal",
+        "Cursor Effects",
+        "Scroll Animation",
+        "Micro-interactions",
+        "Tailwind CSS",
+        "React",
+        "Motion",
+        "Hardware"
+      ],
+      "stack": "Vite 5 + React 18 + TypeScript + Tailwind CSS 3.4 + motion + lucide-react",
+      "demo_url": "https://demo.vibefather.ai/6645b66c-4c07-42a2-9872-e1ba2732fc0a/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/liquid-glass-product-page",
+      "has_design_system": true,
+      "name": "Liquid Glass Product Page",
+      "colors": {
+        "paper": "#f2f0eb",
+        "paper_deep": "#e8e5de",
+        "ink": "#141417",
+        "graphite": "#2b2b31",
+        "muted": "#6f6d69",
+        "line": "rgba(20,20,23,0.14)",
+        "glass_fill": "linear-gradient(135deg, rgba(255,255,255,0.34), rgba(255,255,255,0.12))",
+        "glass_rim": "rgba(255,255,255,0.62)",
+        "iris_peach": "#ffb8a3",
+        "iris_blue": "#b9c8ff",
+        "iris_mint": "#c9f2dc"
+      },
+      "typography": {
+        "display_headlines_wordmark_big_numerals_prices": {
+          "family": "Newsreader Variable (opsz axis, roman + italic)",
+          "weights": [
+            300,
+            400
+          ]
+        },
+        "text_body_buttons_nav": {
+          "family": "Geist Variable",
+          "weights": [
+            400,
+            500
+          ]
+        },
+        "mono_eyebrows_spec_labels_counters_chips": {
+          "family": "Geist Mono Variable",
+          "weights": [
+            400
+          ]
+        }
+      },
+      "fonts": [
+        {
+          "role": "display_headlines_wordmark_big_numerals_prices",
+          "family": "Newsreader Variable (opsz axis, roman + italic)",
+          "weights": [
+            300,
+            400
+          ]
+        },
+        {
+          "role": "text_body_buttons_nav",
+          "family": "Geist Variable",
+          "weights": [
+            400,
+            500
+          ]
+        },
+        {
+          "role": "mono_eyebrows_spec_labels_counters_chips",
+          "family": "Geist Mono Variable",
+          "weights": [
+            400
+          ]
+        }
+      ],
+      "spacing": "8px base unit. Container max-width 1280px with side gutter clamp(16px, 3.2vw, 48px). Section vertical padding clamp(96px, 14vh, 168px). H1 clamp(56px, 8.2vw, 132px) Newsreader 300, line-height 0.92, letter-spacing -0.03em. H2 clamp(44px, 6vw, 104px) Newsreader 300, line-height 0.95, letter-spacing -0.025em. The italic phrase in every heading is Newsreader 300 italic. Body Geist 400 16px / 1.6 (15px under 768px). Eyebrows Geist Mono 400 11px, uppercase, letter-spacing 0.16em, Muted, preceded by a 28px × 1px currentColor hairline at 60% opacity with a 12px gap.",
+      "radius": "Large glass panels 32px, cards and photo tiles 24px, chips, buttons, segmented controls and the nav bar fully rounded (999px), the lens is a circle. Primary buttons are 44px tall pills, padding 0 22px, Geist 500 13px.",
+      "sections": {
+        "Colors": "- **Paper** `#f2f0eb` — Page background, loader background, text on Ink buttons\n- **Paper Deep** `#e8e5de` — Alternating section background (Press, FAQ), image placeholders while loading\n- **Ink** `#141417` — Headlines, body text on glass, primary pill buttons, hairline fills, cursor dot\n- **Graphite** `#2b2b31` — Primary button hover\n- **Muted** `#6f6d69` — Body text on Paper, eyebrows, spec labels, captions\n- **Line** `rgba(20,20,23,0.14)` — Hairlines, spec row borders, ghost button border, FAQ dividers\n- **Glass Fill** `linear-gradient(135deg, rgba(255,255,255,0.34), rgba(255,255,255,0.12))` — Background of every .glass surface\n- **Glass Rim** `rgba(255,255,255,0.62)` — 1px border of glass surfaces and the inset top highlight\n- **Iris Peach** `#ffb8a3` — Dispersion tint, only inside the conic rim gradient\n- **Iris Blue** `#b9c8ff` — Dispersion tint, only inside the conic rim gradient\n- **Iris Mint** `#c9f2dc` — Dispersion tint, only inside the conic rim gradient",
+        "Typography": "- **Display (headlines, wordmark, big numerals, prices)** — Newsreader Variable (opsz axis, roman + italic) (OFL), weights 300/400. Self-host the font files.\n- **Text (body, buttons, nav)** — Geist Variable (OFL), weights 400/500. Self-host the font files.\n- **Mono (eyebrows, spec labels, counters, chips)** — Geist Mono Variable (OFL), weights 400. Self-host the font files.",
+        "Spacing & shape": "- Spacing: 8px base unit. Container max-width 1280px with side gutter clamp(16px, 3.2vw, 48px). Section vertical padding clamp(96px, 14vh, 168px). H1 clamp(56px, 8.2vw, 132px) Newsreader 300, line-height 0.92, letter-spacing -0.03em. H2 clamp(44px, 6vw, 104px) Newsreader 300, line-height 0.95, letter-spacing -0.025em. The italic phrase in every heading is Newsreader 300 italic. Body Geist 400 16px / 1.6 (15px under 768px). Eyebrows Geist Mono 400 11px, uppercase, letter-spacing 0.16em, Muted, preceded by a 28px × 1px currentColor hairline at 60% opacity with a 12px gap.\n- Radius: Large glass panels 32px, cards and photo tiles 24px, chips, buttons, segmented controls and the nav bar fully rounded (999px), the lens is a circle. Primary buttons are 44px tall pills, padding 0 22px, Geist 500 13px.",
+        "Motion": "- Easing: --ease-out cubic-bezier(0.16, 1, 0.3, 1) for reveals and springs back; --ease-io cubic-bezier(0.77, 0, 0.18, 1) for the loader exit and panel swaps.\n- Rise-in: elements marked data-rise start at opacity 0 and translateY(24px) and animate to rest over 900ms --ease-out when 20% visible (Motion whileInView, once). Siblings stagger by 80ms via a CSS variable --i.\n- Headline split: every H1/H2 is split into words, each word inside an overflow-hidden inline-block; words rise from translateY(105%) to 0 over 1000ms --ease-out with a 50ms stagger.\n- Glass specular: one shared window pointermove listener (throttled with requestAnimationFrame) writes --mx and --my (pointer position relative to each visible .glass element, in percent) and --rim (angle in degrees from the element center to the pointer). The highlight and the brightest rim point therefore always face the cursor. Elements more than 600px from the pointer ease back to --mx 30%, --my 0%, --rim -45deg over 600ms.\n- Magnetic buttons: elements with data-magnetic move up to 6px toward the pointer while it is within 24px of their box, using a Motion spring (stiffness 220, damping 18); they spring back on leave.\n- Custom cursor (pointer: fine only): an 8px Ink dot that tracks exactly and a 40px ring (1px Ink at 35%) that follows with a spring (stiffness 300, damping 28). Over elements with data-cursor='Label' the ring grows to 92px, becomes a .glass circle and shows the label in Geist Mono 10px uppercase. The native cursor is hidden (cursor: none on html) except over inputs, where the text cursor shows and the custom cursor hides.\n- Reduced motion (prefers-reduced-motion: reduce): no loader count (it fades out after 200ms), no headline split, rise-ins become 200ms fades, no parallax, no lens, no magnetic movement, no hotspot pulse, specular fixed at its rest position, the Story chapters switch with an opacity-only crossfade and the product image does not move.",
+        "Imagery": "Real photography of the product, its materials and the product in a room, warm and soft, always shown full-bleed or in 24px-radius tiles and never with drop shadows. Six product photos are made for this template and hosted by the template author; three CC0 photos (light through glass, a prism spectrum, window light on a white surface) add material context. All UI chrome over photos is glass. Everything else (favicon, the elevation drawing, icons, hotspot markers) is drawn in SVG or comes from lucide-react. No illustrations, gradients blobs or 3D scenes.",
+        "Tone": "Quiet, precise and tactile, like a maker's catalogue. Short sentences, real numbers, no hype words (no revolutionary, game-changing, next-level, unleash). One italic emphasis phrase per headline."
+      },
+      "design_file": "design/liquid-glass-product-page.md"
+    },
+    {
+      "slug": "luxury-watch-brand-website",
+      "title": "Luxury Watch Brand Website",
+      "tagline": "A quiet-luxury watch brand site with a craft scroll story and a dial-and-strap configurator.",
+      "tags": [
+        "Landing Page",
+        "Product Launches",
+        "Lead Generation",
+        "Designers",
+        "Startup Founders",
+        "Luxury",
+        "Minimal",
+        "Dark",
+        "Parallax",
+        "Scroll Animation",
+        "Micro-interactions",
+        "Tailwind CSS",
+        "React",
+        "Motion"
+      ],
+      "stack": "Vite 5 + React 18 + TypeScript + Tailwind CSS 3.4 + motion + lucide-react",
+      "demo_url": "https://demo.vibefather.ai/c05488a6-e54f-4cc4-9a4c-aab022919585/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/luxury-watch-brand-website",
+      "has_design_system": true,
+      "name": "Luxury Watch Brand Website",
+      "colors": {
+        "onyx": "#0A0A0B",
+        "graphite": "#151619",
+        "rhodium": "#2A2D33",
+        "steel": "#8A9096",
+        "champagne": "#C8A96A",
+        "champagne_light": "#E3CB96",
+        "porcelain": "#EDEDEA"
+      },
+      "typography": {
+        "display_wordmark_headlines_model_names_roman_inscription_serif_often_tracked": {
+          "family": "Marcellus",
+          "weights": [
+            400
+          ]
+        },
+        "text_body_copy_form_labels_buttons_quiet_geometric_sans": {
+          "family": "Jost",
+          "weights": [
+            300,
+            400,
+            500
+          ]
+        },
+        "mono_spec_labels_prices_annotation_tags_uppercase_tracked_0_14em": {
+          "family": "IBM Plex Mono",
+          "weights": [
+            400,
+            500
+          ]
+        }
+      },
+      "fonts": [
+        {
+          "role": "display_wordmark_headlines_model_names_roman_inscription_serif_often_tracked",
+          "family": "Marcellus",
+          "weights": [
+            400
+          ]
+        },
+        {
+          "role": "text_body_copy_form_labels_buttons_quiet_geometric_sans",
+          "family": "Jost",
+          "weights": [
+            300,
+            400,
+            500
+          ]
+        },
+        {
+          "role": "mono_spec_labels_prices_annotation_tags_uppercase_tracked_0_14em",
+          "family": "IBM Plex Mono",
+          "weights": [
+            400,
+            500
+          ]
+        }
+      ],
+      "spacing": "Generous and rectilinear: sections py-32 (128px) desktop / py-20 mobile; content max-w-6xl px-6/px-10; spec tables and facts rows live on 1px rhodium hairlines with 20px row padding; nothing is boxed unless it is a form panel.",
+      "radius": "Essentially zero: 0px on images, panels and tables; 2px on inputs and selects only; no pills, no rounded cards.",
+      "sections": {
+        "Colors": "- **Onyx** `#0A0A0B` — Page ground on both pages — deep neutral near-black.\n- **Graphite** `#151619` — Raised surfaces: form panels, footer band, configurator side.\n- **Rhodium** `#2A2D33` — Hairlines, table rules, leader lines, input borders — structure instead of cards.\n- **Steel** `#8A9096` — Secondary text: spec values, captions, nav links at rest; mid-tone of the drawn watch.\n- **Champagne** `#C8A96A` — The single accent: mono labels, prices, active chips, indices, second hand, underlines.\n- **Champagne light** `#E3CB96` — Hover and emphasis on champagne: link hover, price emphasis, active-step number.\n- **Porcelain** `#EDEDEA` — Primary text — headlines, body, the watch hands on dark dials.",
+        "Typography": "- **Display — wordmark, headlines, model names (roman-inscription serif, often tracked)** — Marcellus (OFL), weights 400. Self-host the font files.\n- **Text — body copy, form labels, buttons (quiet geometric sans)** — Jost (OFL), weights 300/400/500. Self-host the font files.\n- **Mono — spec labels, prices, annotation tags, uppercase tracked 0.14em** — IBM Plex Mono (OFL), weights 400/500. Self-host the font files.",
+        "Spacing & shape": "- Spacing: Generous and rectilinear: sections py-32 (128px) desktop / py-20 mobile; content max-w-6xl px-6/px-10; spec tables and facts rows live on 1px rhodium hairlines with 20px row padding; nothing is boxed unless it is a form panel.\n- Radius: Essentially zero: 0px on images, panels and tables; 2px on inputs and selects only; no pills, no rounded cards.",
+        "Motion": "- Hero: the macro dial scales 1.04→1 over 3s on load and parallaxes at 0.08 of scroll; the scrim holds constant.\n- Craft steps: each step's annotation leader lines draw themselves (stroke-dashoffset 1→0, 600ms, staggered 120ms) as the step crosses 45% of the viewport; the step number brightens to champagne light.\n- Balance wheel: the fourth diagram's wheel oscillates ±20° on a 3s ease-in-out loop — the only looping motion on the site.\n- Configurator: dial and strap changes cross-fade the drawn watch's fills over 400ms; the price line swaps with a soft 250ms fade; option chips gain a champagne underline (250ms).\n- Reveals: sections and cards fade up (y 24→0, 800ms cubic-bezier(0.16,1,0.3,1)) with 100ms stagger via Motion whileInView, once.\n- prefers-reduced-motion: the balance wheel holds still, parallax and zoom off, leader lines render complete, all reveals become plain 200ms opacity fades.",
+        "Imagery": "One studio session, one subject family: museum-grade macro product photography of ORIGINAL generic watches — dials clean with no text (plain baton indices only), movements, bracelets and straps — on a matte black surface under a single soft side light, deep shadows, champagne-gold and brushed-steel highlights, near-black backgrounds, razor-thin depth of field. No people, no hands, no logos, no recognizable real models. The six photographs are generated by VibeFather and downloaded into public/images.",
+        "Tone": "Quiet, exact, unhurried — the confidence of a spec sheet delivered like poetry; short declarative lines, mono labels, zero exclamation."
+      },
+      "design_file": "design/luxury-watch-brand-website.md"
+    },
+    {
+      "slug": "pelican-riding-a-bicycle-svg",
+      "title": "Pelican Riding a Bicycle SVG",
+      "tagline": "The classic one-line test for AI models: each one draws a pelican on a bike in SVG, shown exactly as it answered.",
+      "tags": [
+        "Fun & Play",
+        "Developers",
+        "Playful"
+      ],
+      "stack": "SVG",
+      "demo_url": "https://demo.vibefather.ai/8410fce5-cd35-4039-90dd-bdec05eec846/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/pelican-riding-a-bicycle-svg",
+      "has_design_system": false,
+      "name": "Pelican Riding a Bicycle SVG",
+      "colors": {},
+      "typography": {},
+      "fonts": [],
+      "spacing": null,
+      "radius": null,
+      "sections": {},
+      "design_file": "design/pelican-riding-a-bicycle-svg.md"
+    },
+    {
+      "slug": "personal-blog-website",
+      "title": "Personal Blog Website",
+      "tagline": "A typography-first Markdown personal blog with reading themes, auto TOC, footnotes, pull quotes, and 12 seeded essays.",
+      "tags": [
+        "Blog",
+        "Personal Site",
+        "Personal Branding",
+        "Teaching & Explaining",
+        "Creators",
+        "Developers",
+        "Editorial",
+        "Minimal",
+        "Page Transitions",
+        "Micro-interactions",
+        "Tailwind CSS",
+        "React",
+        "Creative"
+      ],
+      "stack": "Vite 6 + React 18 + TypeScript + Tailwind CSS 4 + lucide-react",
+      "demo_url": "https://demo.vibefather.ai/20aab8fd-b9ef-4201-af69-0f086f3dfe42/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/personal-blog-website",
+      "has_design_system": true,
+      "name": "Personal Blog Website",
+      "colors": {
+        "warm_paper": "#FBF8F1",
+        "paper_card": "#F3EDE0",
+        "editorial_ink": "#1B1B1B",
+        "muted_graphite": "#5A564E",
+        "tomato_accent": "#E5533D",
+        "sepia_paper": "#F3E8D2",
+        "night_ink": "#171717"
+      },
+      "typography": {
+        "editorial_display_essay_body": {
+          "family": "Newsreader",
+          "weights": [
+            400,
+            500,
+            600,
+            700
+          ]
+        },
+        "navigation_tags_controls": {
+          "family": "Inter",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        },
+        "code_blocks_issue_numbers": {
+          "family": "JetBrains Mono",
+          "weights": [
+            400,
+            500
+          ]
+        }
+      },
+      "fonts": [
+        {
+          "role": "editorial_display_essay_body",
+          "family": "Newsreader",
+          "weights": [
+            400,
+            500,
+            600,
+            700
+          ]
+        },
+        {
+          "role": "navigation_tags_controls",
+          "family": "Inter",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        },
+        {
+          "role": "code_blocks_issue_numbers",
+          "family": "JetBrains Mono",
+          "weights": [
+            400,
+            500
+          ]
+        }
+      ],
+      "spacing": "Literary magazine rhythm: 64px top bar with integrated reading-theme/font-size controls, 1080px shell width, 68ch optimal essay reading measure, generous 48px–64px vertical cadence.",
+      "radius": "4px for subtle paper tags and buttons; 8px for code frames, figures, and newsletter boxes.",
+      "sections": {
+        "Colors": "- **Warm Paper** `#FBF8F1` — Default reading canvas background\n- **Paper Card** `#F3EDE0` — Subtle alternating callouts, pull-quote wells, and figure mats\n- **Editorial Ink** `#1B1B1B` — Primary display serif and body reading text\n- **Muted Graphite** `#5A564E` — Captions, reading time, footnotes, and secondary metadata\n- **Tomato Accent** `#E5533D` — Reading progress bar, active nav rule, drop-cap accents, tag pills, and links\n- **Sepia Paper** `#F3E8D2` — Sepia reading theme canvas with #2E2418 ink and #C9442E accent\n- **Night Ink** `#171717` — Dark reading theme canvas with #EFECE6 text and #FF6F59 accent",
+        "Typography": "- **Editorial Display & Essay Body** — Newsreader (OFL), weights 400/500/600/700. Self-host the font files.\n- **Navigation, Tags & Controls** — Inter (OFL), weights 400/500/600. Self-host the font files.\n- **Code Blocks & Issue Numbers** — JetBrains Mono (OFL), weights 400/500. Self-host the font files.",
+        "Spacing & shape": "- Spacing: Literary magazine rhythm: 64px top bar with integrated reading-theme/font-size controls, 1080px shell width, 68ch optimal essay reading measure, generous 48px–64px vertical cadence.\n- Radius: 4px for subtle paper tags and buttons; 8px for code frames, figures, and newsletter boxes.",
+        "Motion": "- Continuous scroll-linked 3px Tomato reading progress bar pinned at top of viewport on essay pages.\n- Smooth 140ms hover underlines and theme-switch transitions.\n- Respect prefers-reduced-motion across all transitions.",
+        "Imagery": "Bespoke linocut-style editorial SVG illustrations drawn in code (matching Warm Paper, Editorial Ink, and Tomato Accent) depicting a coastal night train, hand-stitched notebook press, brass pocket compass, and minimalist terminal bench—each rendered with print registration marks and editorial captions so every page feels authored and visually rich.",
+        "Tone": "Thoughtful, observant, grounded, first-person essays about craft, small tools, and slow travel—never corporate or clickbaity."
+      },
+      "design_file": "design/personal-blog-website.md"
+    },
+    {
+      "slug": "saas-app-dashboard-starter",
+      "title": "SaaS App Dashboard Starter",
+      "tagline": "A working analytics app with onboarding, account tables, team settings, keys, and local billing flows.",
+      "tags": [
+        "Dashboard",
+        "SaaS",
+        "Data & Metrics",
+        "Startup Founders",
+        "Developers",
+        "Minimal",
+        "Dark",
+        "Page Transitions",
+        "Micro-interactions",
+        "React",
+        "Developer Tools"
+      ],
+      "stack": "Vite + React + TypeScript + Vanilla CSS + lucide-react",
+      "demo_url": "https://demo.vibefather.ai/9f2fb2d1-0ca2-4fd6-9cd0-b57461042152/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/saas-app-dashboard-starter",
+      "has_design_system": true,
+      "name": "SaaS App Dashboard Starter",
+      "colors": {
+        "white_surface": "#FFFFFF",
+        "slate_canvas": "#F4F7FB",
+        "slate_ink": "#172338",
+        "slate_muted": "#52627A",
+        "slate_line": "#E2E8F0",
+        "confident_cobalt": "#2F5BFF",
+        "signal_orange": "#FF7A1A",
+        "cobalt_tint": "#EDF2FF",
+        "orange_tint": "#FFF0E4",
+        "dark_canvas": "#0D1422",
+        "dark_surface": "#151F31",
+        "dark_raised": "#1E2B42",
+        "dark_primary_text": "#F2F6FC",
+        "dark_secondary_text": "#A8B6CC",
+        "dark_line": "#2C3B53",
+        "error": "#B42318"
+      },
+      "typography": {
+        "brand_page_headings_and_kpi_values": {
+          "family": "Manrope",
+          "weights": [
+            600,
+            700
+          ]
+        },
+        "ui_text_labels_tables_and_body": {
+          "family": "Inter",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        }
+      },
+      "fonts": [
+        {
+          "role": "brand_page_headings_and_kpi_values",
+          "family": "Manrope",
+          "weights": [
+            600,
+            700
+          ]
+        },
+        {
+          "role": "ui_text_labels_tables_and_body",
+          "family": "Inter",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        }
+      ],
+      "spacing": "Use a 4px base unit. Main desktop padding 28px, panel padding 20–24px, grid gaps 16–20px, label-to-field gap 8px, form groups 18px. Body 14px/1.5, dense labels 12px/1.4, headings 30px/1.2 and metric values 30px/1.15. Phone page padding 16px and all interactive touch targets at least 44px. Do not add a landing-page hero or large decorative whitespace above the overview.",
+      "radius": "Cards 14px, dialogs 16px, inputs/buttons 8px, small chips 6px, status pills 999px. Light panel shadow only 0 2px 12px rgba(23,35,56,0.025); overlays may use 0 20px 60px rgba(13,20,34,0.20). Keep borders crisp; avoid glass or heavy gradients.",
+      "sections": {
+        "Colors": "- **White surface** `#FFFFFF` — Light cards, sidebar, form panels and topbar.\n- **Slate canvas** `#F4F7FB` — Light main canvas and subtle secondary areas.\n- **Slate ink** `#172338` — Primary text in light mode; text on orange fills.\n- **Slate muted** `#52627A` — Secondary light-mode text at AA contrast.\n- **Slate line** `#E2E8F0` — Light borders, chart grids and dividers.\n- **Confident cobalt** `#2F5BFF` — Primary buttons, active nav, large first-screen KPI surface and main chart series; white labels.\n- **Signal orange** `#FF7A1A` — Comparison line, expansion sparkline, source accents and warm signal panel; never small orange text on white.\n- **Cobalt tint** `#EDF2FF` — Selected light rows and subtle accents with dark cobalt text.\n- **Orange tint** `#FFF0E4` — Expansion signal callout and warnings with dark ink.\n- **Dark canvas** `#0D1422` — Dark-mode main background and auth art panel.\n- **Dark surface** `#151F31` — Dark cards, navigation, inputs and dialogs.\n- **Dark raised** `#1E2B42` — Dark hover surfaces and alternating UI emphasis.\n- **Dark primary text** `#F2F6FC` — Primary dark-mode text.\n- **Dark secondary text** `#A8B6CC` — Secondary dark-mode text at AA contrast.\n- **Dark line** `#2C3B53` — Dark borders and chart grids.\n- **Error** `#B42318` — Light inline errors with icons; use #FFB4AB for errors in dark mode.",
+        "Typography": "- **Brand, page headings and KPI values** — Manrope (OFL), weights 600/700. Self-host the font files.\n- **UI text, labels, tables and body** — Inter (OFL), weights 400/500/600. Self-host the font files.",
+        "Spacing & shape": "- Spacing: Use a 4px base unit. Main desktop padding 28px, panel padding 20–24px, grid gaps 16–20px, label-to-field gap 8px, form groups 18px. Body 14px/1.5, dense labels 12px/1.4, headings 30px/1.2 and metric values 30px/1.15. Phone page padding 16px and all interactive touch targets at least 44px. Do not add a landing-page hero or large decorative whitespace above the overview.\n- Radius: Cards 14px, dialogs 16px, inputs/buttons 8px, small chips 6px, status pills 999px. Light panel shadow only 0 2px 12px rgba(23,35,56,0.025); overlays may use 0 20px 60px rgba(13,20,34,0.20). Keep borders crisp; avoid glass or heavy gradients.",
+        "Motion": "- All seeded first-screen content is immediately visible. No intro loader, skeleton waiting on a network call or delayed reveal.\n- Use 120–180ms color/focus/overlay transitions with ease-out. Toasts enter 6px upward and remain about 4 seconds; actionable Undo toasts remain about 8 seconds and pause on hover/focus.\n- Reduced motion removes translations, drawing and width animations while keeping all feedback and keyboard focus states.\n- Respect focus-visible with a 2px cobalt outline and sufficient offset. Icon-only controls have accessible names. Hover is never the only way to operate a control.",
+        "Imagery": "All artwork is original SVG/CSS: a simple offset-square product mark, activity and sparkline charts, segmented doughnut, generic integration glyphs, outline empty states and the auth panel composition. No external bitmap, generated image, stock photo, portrait, real logo or recognizable product UI is used. The populated overview is the first-screen visual anchor; the prominent cobalt surface and orange comparison curve make the identity unmistakable.",
+        "Tone": "Clear, precise and quietly confident. Use short US English product copy, honest demo language at service boundaries and specific fictional records; no marketing superlatives."
+      },
+      "design_file": "design/saas-app-dashboard-starter.md"
+    },
+    {
+      "slug": "snow-globe-toy",
+      "title": "Snow Globe Toy",
+      "tagline": "Shake a miniature world, watch the snow settle, and leave a message on its brass base.",
+      "tags": [
+        "Interactive Toy",
+        "Fun & Play",
+        "Designers",
+        "Creators",
+        "Glass",
+        "Minimal",
+        "Playful",
+        "Generative / Canvas",
+        "Drag & Physics",
+        "3D / WebGL",
+        "Three.js",
+        "React",
+        "Creative"
+      ],
+      "stack": "Vite 5 + React 18 + TypeScript + Vanilla CSS + three + lucide-react",
+      "demo_url": "https://demo.vibefather.ai/ae86ef32-2773-49e0-85c1-d5c1909cf217/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/snow-globe-toy",
+      "has_design_system": true,
+      "name": "Snow Globe Toy",
+      "colors": {
+        "night": "#0B1917",
+        "spruce": "#132B26",
+        "raised_pine": "#1B3932",
+        "line": "#315047",
+        "ivory": "#F3EFE3",
+        "mist": "#B8C8BE",
+        "brass": "#D2A85F",
+        "walnut": "#5C3828",
+        "ice": "#C4E7E9",
+        "ember": "#F2C477",
+        "cranberry": "#9A4A44"
+      },
+      "typography": {
+        "wordmark_h1_scene_names_in_the_introduction_dialog_title_and_plaque_lettering": {
+          "family": "Fraunces",
+          "weights": [
+            500,
+            600
+          ]
+        },
+        "body_copy_buttons_fields_scene_selectors_status_messages_character_count_and_help_text": {
+          "family": "DM Sans",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        }
+      },
+      "fonts": [
+        {
+          "role": "wordmark_h1_scene_names_in_the_introduction_dialog_title_and_plaque_lettering",
+          "family": "Fraunces",
+          "weights": [
+            500,
+            600
+          ]
+        },
+        {
+          "role": "body_copy_buttons_fields_scene_selectors_status_messages_character_count_and_help_text",
+          "family": "DM Sans",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        }
+      ],
+      "spacing": "Use an 8px base unit. At 1440×900, header is 68px high with 32px horizontal padding; main uses 28px vertical and 32px horizontal padding, a 280px / minmax(420px, 1fr) / 304px column grid, and 24px gaps. The center stage fills the available height and is at least 560px high; left introduction aligns near its vertical center and the right workbench aligns to its top. H1 uses clamp(46px, 4.4vw, 68px) at 1.02 line height. At 390×844 use a 56px header with 16px padding, a compact intro with 16px side insets and 38px H1, a 340px stage, then the workbench in normal flow with 16px padding. Collapse the numbered instructions to one short Drag · Choose · Write line on mobile. Allow vertical scrolling on short screens, respect safe-area insets, never overlap the globe with controls, and keep every target at least 44 by 44px.",
+      "radius": "Use 18px on the stage and workbench, 12px on dialogs, 10px on fields and primary buttons, 8px on scene selectors, and fully round shapes only for status dots and tiny icon buttons. Use 1px Line borders and broad soft shadows. The physical glass globe may be luminous; do not turn every UI surface into translucent glass.",
+      "sections": {
+        "Colors": "- **Night** `#0B1917` — Page background, renderer clear color, and deepest room shadows.\n- **Spruce** `#132B26` — Solid workbench, header, and secondary surfaces.\n- **Raised Pine** `#1B3932` — Selected fields, hover states, and miniature evergreen shadows.\n- **Line** `#315047` — Hairline borders, dividers, and inactive control outlines.\n- **Ivory** `#F3EFE3` — Primary text, button text on dark surfaces, snow, and lighthouse ivory.\n- **Mist** `#B8C8BE` — Readable secondary copy and inactive labels.\n- **Brass** `#D2A85F` — Active outlines, primary Shake button, base rings, and message plaque; pair with Night text on fills.\n- **Walnut** `#5C3828` — Turned base, cabin timber, and plaque lettering.\n- **Ice** `#C4E7E9` — Glass rim, cool highlights, rock pools, and snow sparkle.\n- **Ember** `#F2C477` — Warm windows, lighthouse lens, and small interior lights.\n- **Cranberry** `#9A4A44` — Muted lighthouse bands and one small cabin door accent, never a UI error color.",
+        "Typography": "- **Wordmark, H1, scene names in the introduction, dialog title, and plaque lettering** — Fraunces (OFL), weights 500/600. Self-host the font files.\n- **Body copy, buttons, fields, scene selectors, status messages, character count, and help text** — DM Sans (OFL), weights 400/500/600. Self-host the font files.",
+        "Spacing & shape": "- Spacing: Use an 8px base unit. At 1440×900, header is 68px high with 32px horizontal padding; main uses 28px vertical and 32px horizontal padding, a 280px / minmax(420px, 1fr) / 304px column grid, and 24px gaps. The center stage fills the available height and is at least 560px high; left introduction aligns near its vertical center and the right workbench aligns to its top. H1 uses clamp(46px, 4.4vw, 68px) at 1.02 line height. At 390×844 use a 56px header with 16px padding, a compact intro with 16px side insets and 38px H1, a 340px stage, then the workbench in normal flow with 16px padding. Collapse the numbered instructions to one short Drag · Choose · Write line on mobile. Allow vertical scrolling on short screens, respect safe-area insets, never overlap the globe with controls, and keep every target at least 44 by 44px.\n- Radius: Use 18px on the stage and workbench, 12px on dialogs, 10px on fields and primary buttons, 8px on scene selectors, and fully round shapes only for status dots and tiny icon buttons. Use 1px Line borders and broad soft shadows. The physical glass globe may be luminous; do not turn every UI surface into translucent glass.",
+        "Motion": "- Render the complete globe and miniature immediately with no splash, intro camera flight, or blocking loading treatment. The first ordinary-motion flurry settles in roughly five seconds without moving the page layout.\n- Dragging tilts the physical globe directly within the stated clamp and transfers pointer velocity to snow. Release uses a damped upright spring of about 700ms; flakes continue independently and settle over four to eight seconds.\n- Shake globe runs three diminishing impulses over 1.1 seconds and temporarily changes its label to Shaking…; additional presses restart from current particle positions rather than duplicating loops.\n- Scene changes crossfade the outgoing and incoming miniature over 240ms with scale from 0.97 to 1, keep the same glass and base, and begin one moderate flurry in the new world. The message and camera remain unchanged.\n- The lighthouse lantern rotates a subtle warm beam once every nine seconds in ordinary motion. Glass highlights remain static apart from the globe's physical tilt; no bloom pulsing, floating page ornaments, or autoplay camera rotation.\n- Buttons, fields, selectors, and dialogs use 120–160ms color or opacity transitions with at most 3px movement. Toasts remain for 2.4 seconds. Reduced-motion behavior follows Setup and removes all autonomous movement.",
+        "Imagery": "The interactive Three.js snow globe is the high-craft visual anchor; use no photographs, generated bitmaps, downloaded models, image textures, or HDRIs. Create translucent but readable glass, a walnut-and-brass base, procedural snow, three intricate low-poly worlds, and a live CanvasTexture plaque entirely in code. Use deterministic Canvas-generated walnut grain and subtle snow sparkle if needed. Cabin, lighthouse, and city must have different silhouettes and tiny crafted details rather than being recolors of one model. Original inline SVG supplies the three selector thumbnails and favicon; Lucide supplies only familiar utility icons. No people, faces, mascots, characters, real landmarks, brand marks, or recognizable product designs.",
+        "Tone": "Tactile, wintry, intimate, and precise, like a handcrafted keepsake on a quiet desk. Use concise US English and concrete interaction feedback; avoid holiday sales language, whimsical filler, scores, streaks, and exaggerated claims."
+      },
+      "design_file": "design/snow-globe-toy.md"
+    },
+    {
+      "slug": "solar-system-3d-explainer",
+      "title": "Solar System 3D Explainer",
+      "tagline": "Fly through a 3D solar system, flip to true scale and watch the planets vanish into the dark.",
+      "tags": [
+        "Interactive Explainer",
+        "Teaching & Explaining",
+        "Fun & Play",
+        "Developers",
+        "Educators",
+        "Minimal",
+        "Dark",
+        "Scroll Animation",
+        "3D / WebGL",
+        "Micro-interactions",
+        "GSAP",
+        "Tailwind CSS",
+        "Three.js",
+        "Education"
+      ],
+      "stack": "Vite 5 + vanilla TypeScript + three.js + Tailwind CSS 3.4 + three + gsap + lucide",
+      "demo_url": "https://demo.vibefather.ai/2458a5d9-5c88-4671-ac54-d4f335a30bea/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/solar-system-3d-explainer",
+      "has_design_system": true,
+      "name": "Solar System 3D Explainer",
+      "colors": {
+        "void": "#05070D",
+        "panel": "rgba(11,15,26,0.78)",
+        "hairline": "rgba(200,210,230,0.16)",
+        "ink": "#E8ECF4",
+        "muted": "#8E99AD",
+        "solar": "#FFB454"
+      },
+      "typography": {
+        "display_hero_headline_body_names_section_headings": {
+          "family": "Instrument Serif",
+          "weights": [
+            400
+          ]
+        },
+        "text_paragraphs_captions_buttons": {
+          "family": "IBM Plex Sans",
+          "weights": [
+            400,
+            500
+          ]
+        },
+        "data_readouts_and_instrument_labels_uppercase_11px_with_0_08em_tracking_for_labels_tabular_numbers_for_values": {
+          "family": "IBM Plex Mono",
+          "weights": [
+            400,
+            500
+          ]
+        }
+      },
+      "fonts": [
+        {
+          "role": "display_hero_headline_body_names_section_headings",
+          "family": "Instrument Serif",
+          "weights": [
+            400
+          ]
+        },
+        {
+          "role": "text_paragraphs_captions_buttons",
+          "family": "IBM Plex Sans",
+          "weights": [
+            400,
+            500
+          ]
+        },
+        {
+          "role": "data_readouts_and_instrument_labels_uppercase_11px_with_0_08em_tracking_for_labels_tabular_numbers_for_values",
+          "family": "IBM Plex Mono",
+          "weights": [
+            400,
+            500
+          ]
+        }
+      ],
+      "spacing": "4px base. Page gutter 32px on desktop and 16px on mobile. Panels use 20 to 24px padding. The UI stays thin and sits at the edges so the scene owns the center of the screen.",
+      "radius": "8px on panels and cards, 6px on buttons, full round on the scale switch and body dots. No shadows on UI: hairline borders only.",
+      "sections": {
+        "Colors": "- **Void** `#05070D` — Page and canvas background, a blue-black\n- **Panel** `rgba(11,15,26,0.78)` — Instrument bar, side panel and caption cards, always with backdrop-filter blur(14px)\n- **Hairline** `rgba(200,210,230,0.16)` — All 1px borders, rules and slider tracks\n- **Ink** `#E8ECF4` — Headings and primary text\n- **Muted** `#8E99AD` — Labels, secondary text, resting orbit lines\n- **Solar** `#FFB454` — The single accent: primary button, active states, slider thumb, selected orbit, active tour tick. Nothing else in the UI gets a color.",
+        "Typography": "- **Display (hero headline, body names, section headings)** — Instrument Serif (OFL), weights 400. Self-host the font files.\n- **Text (paragraphs, captions, buttons)** — IBM Plex Sans (OFL), weights 400/500. Self-host the font files.\n- **Data readouts and instrument labels, uppercase 11px with 0.08em tracking for labels, tabular numbers for values** — IBM Plex Mono (OFL), weights 400/500. Self-host the font files.",
+        "Spacing & shape": "- Spacing: 4px base. Page gutter 32px on desktop and 16px on mobile. Panels use 20 to 24px padding. The UI stays thin and sits at the edges so the scene owns the center of the screen.\n- Radius: 8px on panels and cards, 6px on buttons, full round on the scale switch and body dots. No shadows on UI: hairline borders only.",
+        "Motion": "- Opening: over 2.4s (power2.out) the camera pulls back from distance 40 to 82 around the Sun while the UI fades up in the last 0.8s.\n- Scale switch: a single parameter s runs 0 to 1 over 2.4s (power3.inOut). Every distance and radius is interpolated in log space, as exp(lerp(ln readable, ln true, s)), so the shrink looks even instead of snapping at the end.\n- Focus flight: 1.6s (power3.inOut). The target position interpolates linearly and the camera distance in log space, so the arrival is smooth even at true scale.\n- Panels: side panel slides x 24px to 0 with opacity over 0.32s (power2.out). The mobile sheet slides up over 0.36s. Tour captions crossfade with y 16px to 0 over 0.35s.\n- Scene shift: the focused body is never centered under a panel. A view-offset fraction tweens over 0.9s (see the 3D scene section).\n- Controls: slider thumb grows 1.15x on hover, switch knob slides over 0.2s, buttons transition border and color over 0.15s.\n- prefers-reduced-motion: time starts paused, the sun surface stops animating and planets stop spinning, camera flights become instant cuts, the scale switch jumps with a 0.2s fade to Void and back, the tour snaps to the nearest stop with the same fade, and the opening pull-back is skipped.",
+        "Imagery": "No bitmap photographs or texture maps. Every surface is generated at load by shaders and every other visual is drawn in WebGL, SVG or CSS. Surfaces are illustrative and the footer says so.",
+        "Tone": "Calm, exact and a little wry, like a good science teacher. Short sentences, real numbers in US units first, no exclamation marks, no cosmic hype words such as vast, awe-inspiring or journey through the cosmos."
+      },
+      "design_file": "design/solar-system-3d-explainer.md"
+    },
+    {
+      "slug": "webgl-gradient-saas-landing-page",
+      "title": "WebGL Gradient SaaS Landing Page",
+      "tagline": "Bright SaaS landing page with a cursor-reactive WebGL gradient hero and floating code-drawn product panels.",
+      "tags": [
+        "SaaS",
+        "Landing Page",
+        "Product Launches",
+        "Lead Generation",
+        "Indie Hackers",
+        "Startup Founders",
+        "Aurora",
+        "Glass",
+        "Minimal",
+        "Generative / Canvas",
+        "Cursor Effects",
+        "Scroll Animation",
+        "Tailwind CSS",
+        "React",
+        "Motion",
+        "Finance"
+      ],
+      "stack": "Vite 5 + React 18 + TypeScript + Tailwind CSS 3.4 + ogl + motion + lucide-react",
+      "demo_url": "https://demo.vibefather.ai/1b3140e8-b296-4551-9fb2-bc60de751b4f/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/webgl-gradient-saas-landing-page",
+      "has_design_system": true,
+      "name": "WebGL Gradient SaaS Landing Page",
+      "colors": {
+        "canvas": "#FBFAF8",
+        "surface": "#FFFFFF",
+        "mist": "#F3F1EE",
+        "line": "#E6E2DC",
+        "ink": "#0E1525",
+        "ink_soft": "#3A4458",
+        "muted": "#6B7487",
+        "logo_gray": "#8A92A3",
+        "iris": "#5B4BFF",
+        "iris_tint": "#EEEBFF",
+        "positive": "#12A26B",
+        "positive_tint": "#E6F6EE",
+        "caution": "#D98B06",
+        "caution_tint": "#FFF4DB",
+        "negative": "#E5484D",
+        "negative_tint": "#FDECEC",
+        "gradient_cream": "#FFF1E4",
+        "gradient_apricot": "#FF9E7A",
+        "gradient_lilac": "#B39DFF",
+        "gradient_glacier": "#8FD3FF",
+        "gradient_butter": "#FFE08A",
+        "gradient_seafoam": "#9EECD0"
+      },
+      "typography": {
+        "display_h1_h2_prices_big_numbers_tab_titles_quotes_instrument_sans_variable_h1_600_clamp_44px_6vw_84px_1_02_letter_spacing_0_035em_h2_600_clamp_34px_4vw_56px_1_06_0_03em_h3_600_22px_1_25_0_015em": {
+          "family": "Instrument Sans",
+          "weights": [
+            500,
+            600
+          ]
+        },
+        "text_body_17px_1_6_400_ui_15px_500_buttons_15_5px_600_eyebrows_13px_600_uppercase_with_0_08em_tracking_in_iris_inter_variable_with_cv11": {
+          "family": "Inter",
+          "weights": [
+            400,
+            500,
+            600,
+            700
+          ]
+        },
+        "mono_amounts_and_ids_in_panels_tabular_code_card_13px_1_7_step_numbers_12px_timestamps_jetbrains_mono_variable": {
+          "family": "JetBrains Mono",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        }
+      },
+      "fonts": [
+        {
+          "role": "display_h1_h2_prices_big_numbers_tab_titles_quotes_instrument_sans_variable_h1_600_clamp_44px_6vw_84px_1_02_letter_spacing_0_035em_h2_600_clamp_34px_4vw_56px_1_06_0_03em_h3_600_22px_1_25_0_015em",
+          "family": "Instrument Sans",
+          "weights": [
+            500,
+            600
+          ]
+        },
+        {
+          "role": "text_body_17px_1_6_400_ui_15px_500_buttons_15_5px_600_eyebrows_13px_600_uppercase_with_0_08em_tracking_in_iris_inter_variable_with_cv11",
+          "family": "Inter",
+          "weights": [
+            400,
+            500,
+            600,
+            700
+          ]
+        },
+        {
+          "role": "mono_amounts_and_ids_in_panels_tabular_code_card_13px_1_7_step_numbers_12px_timestamps_jetbrains_mono_variable",
+          "family": "JetBrains Mono",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        }
+      ],
+      "spacing": "8px base. Container max-width 1200px, side padding 24px (20px under 640px). 12-column grid, 24px gutter. Sections: padding-block 128px desktop, 88px under 768px. Header 72px tall. Card padding 32px desktop / 24px mobile. Panel inner padding 20px.",
+      "radius": "Pill (9999px) for all buttons, chips, toggles and tabs on mobile. 20px for floating product panels and small cards. 28px for bento cards, pricing cards and the tab panel stage. 32px for the final CTA frame. 12px for small tiles inside panels, 6px for table status chips.",
+      "sections": {
+        "Colors": "- **Canvas** `#FBFAF8` — Page background, header background after scroll (at 78% opacity), footer\n- **Surface** `#FFFFFF` — Cards, pricing cards, active tab card, solid panel backgrounds\n- **Mist** `#F3F1EE` — Testimonials band background and the feature-tab panel stage\n- **Line** `#E6E2DC` — Hairlines, card rings, dividers, outlined buttons\n- **Ink** `#0E1525` — Headlines, primary pill buttons, code card background\n- **Ink Soft** `#3A4458` — Body text, nav links\n- **Muted** `#6B7487` — Secondary text, inactive tab titles, captions\n- **Logo Gray** `#8A92A3` — Customer wordmarks in the logo strip\n- **Iris** `#5B4BFF` — Single UI accent: eyebrows, text links, chart lines, check icons, focus ring base\n- **Iris Tint** `#EEEBFF` — Chip backgrounds with Iris text\n- **Positive** `#12A26B` — Done states, positive deltas, status dot\n- **Positive Tint** `#E6F6EE` — Positive chip backgrounds\n- **Caution** `#D98B06` — In-review states, flagged variance, needs-receipt\n- **Caution Tint** `#FFF4DB` — Caution chip backgrounds\n- **Negative** `#E5484D` — Blocked states only\n- **Negative Tint** `#FDECEC` — Blocked chip background\n- **Gradient Cream** `#FFF1E4` — Shader base color and CSS fallback base\n- **Gradient Apricot** `#FF9E7A` — Mesh gradient hue 1; progress arcs start\n- **Gradient Lilac** `#B39DFF` — Mesh gradient hue 2; chart area fills\n- **Gradient Glacier** `#8FD3FF` — Mesh gradient hue 3\n- **Gradient Butter** `#FFE08A` — Mesh gradient hue 4\n- **Gradient Seafoam** `#9EECD0` — Mesh gradient hue 5",
+        "Typography": "- **Display: H1, H2, prices, big numbers, tab titles, quotes (Instrument Sans Variable). H1 600 clamp(44px, 6vw, 84px)/1.02, letter-spacing -0.035em. H2 600 clamp(34px, 4vw, 56px)/1.06, -0.03em. H3 600 22px/1.25, -0.015em.** — Instrument Sans (OFL), weights 500/600. Self-host the font files.\n- **Text: body 17px/1.6 400, UI 15px 500, buttons 15.5px 600, eyebrows 13px 600 uppercase with 0.08em tracking in Iris (Inter Variable with cv11)** — Inter (OFL), weights 400/500/600/700. Self-host the font files.\n- **Mono: amounts and IDs in panels (tabular), code card 13px/1.7, step numbers 12px, timestamps (JetBrains Mono Variable)** — JetBrains Mono (OFL), weights 400/500/600. Self-host the font files.",
+        "Spacing & shape": "- Spacing: 8px base. Container max-width 1200px, side padding 24px (20px under 640px). 12-column grid, 24px gutter. Sections: padding-block 128px desktop, 88px under 768px. Header 72px tall. Card padding 32px desktop / 24px mobile. Panel inner padding 20px.\n- Radius: Pill (9999px) for all buttons, chips, toggles and tabs on mobile. 20px for floating product panels and small cards. 28px for bento cards, pricing cards and the tab panel stage. 32px for the final CTA frame. 12px for small tiles inside panels, 6px for table status chips.",
+        "Motion": "- Two easings only: entrance [0.16, 1, 0.3, 1] (expo out) for reveals and load-in, swap [0.22, 1, 0.36, 1] for tab, carousel and price changes.\n- Section reveal: every section's header block and its main grid fade and rise from opacity 0, y 24px to 1, 0 over 0.7s when 20% enters the viewport (whileInView, viewport once). Grid children stagger 0.06s.\n- Hover: cards lift y -4px with shadow-card -> shadow-lift over 0.25s; primary buttons darken to #1F2940 and lift 1px; arrow icons inside links slide 3px right.\n- Hero gradient flows continuously and slowly (one full visual cycle takes about 40 seconds) and bends toward the cursor with eased lag; it pauses whenever the hero is off screen or the tab is hidden.\n- Floating panels: load-in with stagger, idle bob 6px, pointer tilt on a spring, scroll parallax at three different speeds (details in Hero).\n- Logo marquee 38s linear loop, pauses on hover. Metrics count up once over 1.4s.\n- prefers-reduced-motion: CSS gradient instead of the shader, no parallax, tilt, bob, marquee, count-up or auto-advance; reveals become a plain 0.2s opacity fade.",
+        "Imagery": "No photographs and no bitmap files at all. Everything visual is drawn in code: the WebGL mesh gradient (with a CSS radial-gradient fallback), glass product panels built from HTML and inline SVG with invented data, SVG charts and progress rings, code-drawn customer wordmarks, gradient initials avatars (no faces) and Lucide icons. The look comes from soft pastel color, frosted white glass, crisp near-black type and layered shadows.",
+        "Tone": "Calm, confident, specific. Short declarative sentences, concrete numbers, no hype words, no exclamation marks, no emoji. Reads like software made by people who have run a month-end close themselves."
+      },
+      "design_file": "design/webgl-gradient-saas-landing-page.md"
+    },
+    {
+      "slug": "y2k-chrome-fashion-drop-page",
+      "title": "Y2K Chrome Fashion Drop Page",
+      "tagline": "A limited clothing drop page with a liquid-metal 3D wordmark, live countdown and sticker-slapped products.",
+      "tags": [
+        "E-commerce",
+        "Landing Page",
+        "Waitlists & Signups",
+        "Selling Online",
+        "Creators",
+        "Small Businesses",
+        "Retro",
+        "Dark",
+        "Y2k",
+        "Marquee",
+        "Drag & Physics",
+        "3D / WebGL",
+        "Tailwind CSS",
+        "Three.js",
+        "React",
+        "Fashion"
+      ],
+      "stack": "Vite 5 + React 18 + TypeScript + Tailwind CSS 3.4 + react@18 + three@0.169.0 + @react-three/fiber@8.17.10",
+      "demo_url": "https://demo.vibefather.ai/c2380ec9-9c0a-4c6f-80da-eb30533bc8fd/index.html",
+      "zh_page_url": "https://vibefather.ai/zh/templates/y2k-chrome-fashion-drop-page",
+      "has_design_system": true,
+      "name": "Y2K Chrome Fashion Drop Page",
+      "colors": {
+        "void": "#07060D",
+        "ultraviolet": "#160B36",
+        "electric_cyan": "#27F2FF",
+        "hot_pink": "#FF2FB3",
+        "lilac": "#B79CFF",
+        "acid_yellow": "#E8FF3A",
+        "chrome_light": "#F2F5FC",
+        "steel": "#A9B0C6"
+      },
+      "typography": {
+        "display_section_headlines_product_names_marquee_and_the_outlines_of_the_3d_wordmark_uppercase_with_0_02em_tracking_h2_is_clamp_34px_5vw_72px_at_1_02_line_height": {
+          "family": "Unbounded",
+          "weights": [
+            700,
+            900
+          ]
+        },
+        "text_body_at_17px_1_55_buttons_at_15px_weight_600_form_inputs": {
+          "family": "Hanken Grotesk",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        },
+        "mono_countdown_digits_stickers_prices_size_chips_spec_labels_ticket_labels_are_uppercase_at_12px_with_0_08em_tracking": {
+          "family": "Martian Mono",
+          "weights": [
+            500,
+            700
+          ]
+        }
+      },
+      "fonts": [
+        {
+          "role": "display_section_headlines_product_names_marquee_and_the_outlines_of_the_3d_wordmark_uppercase_with_0_02em_tracking_h2_is_clamp_34px_5vw_72px_at_1_02_line_height",
+          "family": "Unbounded",
+          "weights": [
+            700,
+            900
+          ]
+        },
+        {
+          "role": "text_body_at_17px_1_55_buttons_at_15px_weight_600_form_inputs",
+          "family": "Hanken Grotesk",
+          "weights": [
+            400,
+            500,
+            600
+          ]
+        },
+        {
+          "role": "mono_countdown_digits_stickers_prices_size_chips_spec_labels_ticket_labels_are_uppercase_at_12px_with_0_08em_tracking",
+          "family": "Martian Mono",
+          "weights": [
+            500,
+            700
+          ]
+        }
+      ],
+      "spacing": "8px base. Sections use 120px vertical padding on desktop and 72px on mobile. Content max-width is 1320px with 40px gutters on desktop and 16px on mobile. Card gap is 24px.",
+      "radius": "Everything is a capsule or a soft window: 999px on buttons, chips and countdown panels, 28px on product cards, 20px on pill windows, 16px on inputs. Stickers keep their die-cut shapes.",
+      "sections": {
+        "Colors": "- **Void** `#07060D` — Page ground, hero, carousel, lookbook, footer; text on holographic surfaces\n- **Ultraviolet** `#160B36` — Ground for the piece detail and rules sections, so the page shifts color as it scrolls\n- **Electric Cyan** `#27F2FF` — Hero light sweep, wireframe globe, focus rings, in-stock dots, cyan stickers\n- **Hot Pink** `#FF2FB3` — Hero light sweep, low-stock states, pink stickers, lookbook color tile\n- **Lilac** `#B79CFF` — Middle of the holographic gradient, floor grid, secondary borders\n- **Acid Yellow** `#E8FF3A` — Tail of the holographic gradient and the loudest stickers. Small doses only\n- **Chrome Light** `#F2F5FC` — Primary text on dark grounds, sticker outlines\n- **Steel** `#A9B0C6` — Secondary text and labels on dark grounds",
+        "Typography": "- **Display: section headlines, product names, marquee, and the outlines of the 3D wordmark. Uppercase with -0.02em tracking. H2 is clamp(34px, 5vw, 72px) at 1.02 line height** — Unbounded (OFL), weights 700/900. Self-host the font files.\n- **Text: body at 17px/1.55, buttons at 15px weight 600, form inputs** — Hanken Grotesk (OFL), weights 400/500/600. Self-host the font files.\n- **Mono: countdown digits, stickers, prices, size chips, spec labels, ticket. Labels are uppercase at 12px with 0.08em tracking** — Martian Mono (OFL), weights 500/700. Self-host the font files.",
+        "Spacing & shape": "- Spacing: 8px base. Sections use 120px vertical padding on desktop and 72px on mobile. Content max-width is 1320px with 40px gutters on desktop and 16px on mobile. Card gap is 24px.\n- Radius: Everything is a capsule or a soft window: 999px on buttons, chips and countdown panels, 28px on product cards, 20px on pill windows, 16px on inputs. Stickers keep their die-cut shapes.",
+        "Motion": "- Wordmark: continuous ripple through the shader, plus damped tilt toward the cursor (rotation y up to 0.22 rad, x up to 0.14 rad, THREE.MathUtils.damp with lambda 4). On touch devices it sways slowly on sin(t*0.4) instead.\n- Hero light: the three radial gradients drift by up to 6% over 18s, alternating, in CSS.\n- Countdown digits: each changed digit slides in from y -12px over 200ms with Motion AnimatePresence.\n- Marquee: CSS translateX(0 to -50%) over 28s linear, paused on hover.\n- Product cards: perspective tilt up to 6deg and a holographic sheen following the pointer, 120ms transition.\n- Stickers: spring pop on hover (scale 1.14, stiffness 520, damping 14) with a small corner fold appearing.\n- Sections: content fades up 24px over 500ms with Motion whileInView, once, staggered by 60ms.\n- Pixel stars twinkle with steps(3) over 2.4s. Globe meridians animate scaleX 1 to -1 over 14s with stagger, which reads as a spin.\n- prefers-reduced-motion: wordmark renders once with frameloop 'demand' and no ripple or tilt, marquee is static, drift, twinkle, globe, confetti and fade-ups are off, digits swap instantly and sheen sits still at 25% opacity.",
+        "Imagery": "One shoot throughout: garments and models under cyan and magenta rim light on a near-black seamless backdrop, glossy and high contrast, so photos melt into the page ground. Six generated photos: four products and two lookbook frames. Everything else is drawn in code: the 3D wordmark, gradients, stickers, globes, pixel stars, floor grid, the locked fifth card.",
+        "Tone": "Loud, glossy and a little cocky, with short sentences and specific numbers. It sounds like a small crew that knows its run sizes, not a retailer. No exclamation marks, no 'elevate', no 'curated'."
+      },
+      "design_file": "design/y2k-chrome-fashion-drop-page.md"
+    }
+  ]
+}

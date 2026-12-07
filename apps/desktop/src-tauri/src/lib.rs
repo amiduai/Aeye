@@ -37,6 +37,7 @@ struct AppState {
     runtime: Arc<RwLock<CoreRuntime>>,
     ws_notify: Arc<Notify>,
     is_quitting: AtomicBool,
+    hide_on_close: AtomicBool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -126,12 +127,16 @@ async fn fetch_json_internal(
     Ok(val)
 }
 
-async fn fetch_json_api(state: &AppState, path: &str) -> Result<Value, String> {
+async fn request_api(
+    state: &AppState,
+    method: reqwest::Method,
+    path: &str,
+) -> Result<Value, String> {
     let (port, token) = wait_for_core(state).await?;
     let url = format!("http://127.0.0.1:{port}{path}");
     let resp = state
         .http
-        .get(&url)
+        .request(method, &url)
         .bearer_auth(token)
         .send()
         .await
@@ -145,6 +150,10 @@ async fn fetch_json_api(state: &AppState, path: &str) -> Result<Value, String> {
         return Err(format!("Core API returned {status}: {val}"));
     }
     Ok(val)
+}
+
+async fn fetch_json_api(state: &AppState, path: &str) -> Result<Value, String> {
+    request_api(state, reqwest::Method::GET, path).await
 }
 
 fn open_directory_native(dir_path: &str) -> Result<(), String> {
@@ -185,11 +194,131 @@ async fn get_agents(state: State<'_, AppState>) -> Result<Value, String> {
 
 #[tauri::command]
 async fn get_inbox(state: State<'_, AppState>) -> Result<Value, String> {
-    let body = fetch_json_api(&state, "/api/inbox?limit=24").await?;
+    let body = fetch_json_api(&state, "/api/inbox?limit=200").await?;
     Ok(json!({
         "total": body.get("total").and_then(|v| v.as_u64()).unwrap_or(0),
         "batches": body.get("batches").cloned().unwrap_or_else(|| json!([]))
     }))
+}
+
+#[tauri::command]
+async fn get_agent_sessions(state: State<'_, AppState>, agent_id: String) -> Result<Value, String> {
+    let body = fetch_json_api(&state, &format!("/api/agents/{agent_id}/sessions?limit=20")).await?;
+    Ok(body.get("sessions").cloned().unwrap_or_else(|| json!([])))
+}
+
+#[tauri::command]
+async fn delete_image(state: State<'_, AppState>, id: String) -> Result<bool, String> {
+    let body = request_api(&state, reqwest::Method::DELETE, &format!("/api/inbox/{id}")).await?;
+    Ok(body.get("deleted").and_then(|v| v.as_bool()).unwrap_or(false))
+}
+
+#[tauri::command]
+async fn set_port(state: State<'_, AppState>, port: u16) -> Result<Value, String> {
+    fetch_json_internal(
+        &state,
+        reqwest::Method::POST,
+        "/internal/set-port",
+        Some(json!({ "port": port })),
+    )
+    .await
+}
+
+#[tauri::command]
+async fn disconnect_client(state: State<'_, AppState>, id: Option<String>) -> Result<Value, String> {
+    fetch_json_internal(
+        &state,
+        reqwest::Method::POST,
+        "/internal/disconnect-client",
+        Some(json!({ "id": id })),
+    )
+    .await
+}
+
+#[cfg(target_os = "macos")]
+fn launch_agent_path() -> Option<std::path::PathBuf> {
+    std::env::var_os("HOME").map(|home| {
+        Path::new(&home)
+            .join("Library")
+            .join("LaunchAgents")
+            .join("com.aeye.desktop.plist")
+    })
+}
+
+#[tauri::command]
+fn get_autostart() -> bool {
+    #[cfg(target_os = "macos")]
+    {
+        launch_agent_path().is_some_and(|p| p.exists())
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        false
+    }
+}
+
+#[tauri::command]
+fn set_autostart(enabled: bool) -> Result<bool, String> {
+    #[cfg(target_os = "macos")]
+    {
+        let Some(plist_path) = launch_agent_path() else {
+            return Err("无法定位 LaunchAgents 目录".to_string());
+        };
+        if enabled {
+            if let Some(parent) = plist_path.parent() {
+                std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+            }
+            let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+            let exe_str = exe.to_string_lossy();
+            let plist = format!(
+                r#"<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.aeye.desktop</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>{exe_str}</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+</dict>
+</plist>
+"#
+            );
+            std::fs::write(&plist_path, plist).map_err(|e| e.to_string())?;
+            Ok(true)
+        } else {
+            if plist_path.exists() {
+                std::fs::remove_file(&plist_path).map_err(|e| e.to_string())?;
+            }
+            Ok(false)
+        }
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = enabled;
+        Ok(false)
+    }
+}
+
+#[tauri::command]
+fn get_hide_on_close(state: State<'_, AppState>) -> bool {
+    state.hide_on_close.load(Ordering::SeqCst)
+}
+
+#[tauri::command]
+fn set_hide_on_close(state: State<'_, AppState>, enabled: bool) -> bool {
+    state.hide_on_close.store(enabled, Ordering::SeqCst);
+    enabled
+}
+
+#[tauri::command]
+fn quit_app(app: AppHandle, state: State<'_, AppState>) {
+    state.is_quitting.store(true, Ordering::SeqCst);
+    kill_sidecar_sync(&app);
+    app.exit(0);
 }
 
 #[tauri::command]
@@ -506,7 +635,7 @@ async fn run_ws_bridge(
             continue;
         };
 
-        let url = format!("ws://127.0.0.1:{port}/ws?token={token}");
+        let url = format!("ws://127.0.0.1:{port}/ws?token={token}&role=desktop");
         let Ok((mut ws_stream, _)) = connect_async(&url).await else {
             tokio::select! {
                 _ = tokio::time::sleep(Duration::from_millis(400)) => {}
@@ -648,6 +777,7 @@ fn spawn_core_sidecar(app: &AppHandle, state: &AppState) -> Result<(), String> {
                         stdout_buf.drain(..=pos);
                         if let Some(json_str) = line.strip_prefix("AEYE_CORE_READY ") {
                             if let Ok(ready) = serde_json::from_str::<CoreReadyPayload>(json_str) {
+                                println!("[aeye-desktop] core ready on 127.0.0.1:{}", ready.port);
                                 let mut guard = runtime.write().await;
                                 guard.port = Some(ready.port);
                                 guard.token = Some(ready.token);
@@ -688,11 +818,25 @@ fn kill_sidecar_sync(app: &AppHandle) {
 }
 
 fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
-    let toggle_item = MenuItem::with_id(app, "toggle", "显示 / 隐藏面板", true, None::<&str>)?;
+    let open_item = MenuItem::with_id(app, "open_app", "打开 Aeye", true, None::<&str>)?;
+    let pair_item = MenuItem::with_id(app, "pair_device", "连接设备", true, None::<&str>)?;
+    let files_item = MenuItem::with_id(app, "open_files", "打开文件", true, None::<&str>)?;
     let open_inbox_item = MenuItem::with_id(app, "open_inbox", "打开外挂目录", true, None::<&str>)?;
+    let settings_item = MenuItem::with_id(app, "open_settings", "设置", true, None::<&str>)?;
     let separator = PredefinedMenuItem::separator(app)?;
     let quit_item = MenuItem::with_id(app, "quit", "退出 Aeye", true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&toggle_item, &open_inbox_item, &separator, &quit_item])?;
+    let menu = Menu::with_items(
+        app,
+        &[
+            &open_item,
+            &pair_item,
+            &files_item,
+            &open_inbox_item,
+            &settings_item,
+            &separator,
+            &quit_item,
+        ],
+    )?;
 
     let tray_icon = Image::from_bytes(include_bytes!("../icons/tray-icon.png"))?;
 
@@ -712,7 +856,22 @@ fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
             }
         })
         .on_menu_event(|app, event| match event.id.as_ref() {
-            "toggle" => toggle_window(app),
+            "open_app" => {
+                show_window(app);
+                let _ = app.emit("aeye:navigate", json!({ "page": 0 }));
+            }
+            "pair_device" => {
+                show_window(app);
+                let _ = app.emit("aeye:navigate", json!({ "page": 1, "modal": "pair" }));
+            }
+            "open_files" => {
+                show_window(app);
+                let _ = app.emit("aeye:navigate", json!({ "page": 3 }));
+            }
+            "open_settings" => {
+                show_window(app);
+                let _ = app.emit("aeye:navigate", json!({ "page": 4 }));
+            }
             "open_inbox" => {
                 let app_handle = app.clone();
                 tauri::async_runtime::spawn(async move {
@@ -752,6 +911,7 @@ pub fn run() {
         runtime: Arc::new(RwLock::new(CoreRuntime::default())),
         ws_notify: Arc::new(Notify::new()),
         is_quitting: AtomicBool::new(false),
+        hide_on_close: AtomicBool::new(true),
     };
 
     let app = tauri::Builder::default()
@@ -765,10 +925,14 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             get_status,
             get_agents,
+            get_agent_sessions,
             get_inbox,
             get_tasks,
+            delete_image,
             rotate_token,
             set_inbox_dir,
+            set_port,
+            disconnect_client,
             open_inbox_dir,
             reveal_file,
             copy_text,
@@ -776,6 +940,11 @@ pub fn run() {
             get_drag_fallback_icon,
             check_accessibility,
             open_accessibility_settings,
+            get_autostart,
+            set_autostart,
+            get_hide_on_close,
+            set_hide_on_close,
+            quit_app,
         ])
         .setup(|app| {
             setup_tray(app.handle())?;
@@ -800,9 +969,14 @@ pub fn run() {
         .on_window_event(|window, event| {
             if let WindowEvent::CloseRequested { api, .. } = event {
                 let state = window.app_handle().state::<AppState>();
-                if !state.is_quitting.load(Ordering::SeqCst) {
+                if !state.is_quitting.load(Ordering::SeqCst)
+                    && state.hide_on_close.load(Ordering::SeqCst)
+                {
                     api.prevent_close();
                     let _ = window.hide();
+                } else {
+                    state.is_quitting.store(true, Ordering::SeqCst);
+                    kill_sidecar_sync(window.app_handle());
                 }
             }
         })
