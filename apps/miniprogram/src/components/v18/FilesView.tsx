@@ -43,6 +43,10 @@ function isVideoName(filename: string): boolean {
   return /\.(mp4|mov|webm)$/i.test(filename);
 }
 
+function formatDisplayFilename(filename: string): string {
+  return filename.replace(/^(\d{2}点\d{2}分)\d{2}秒((?:_\d+)?\.[a-z0-9]+)$/i, '$1$2');
+}
+
 function detectImageMime(buf: ArrayBuffer, headerType?: string): string | null {
   const ct = (headerType || '').toLowerCase();
   if (ct.includes('application/json') || ct.includes('video/')) {
@@ -303,7 +307,9 @@ export function FilesView({
                       <VectorIcon name='close' theme={theme} color='#ffffff' size={24} />
                     </View>
                     <View className='v18-file-grid-caption'>
-                      <Text className='v18-file-grid-name mono-font'>{img.filename}</Text>
+                      <Text className='v18-file-grid-name mono-font'>
+                        {formatDisplayFilename(img.filename)}
+                      </Text>
                     </View>
                   </View>
                 );
@@ -327,7 +333,7 @@ export function FilesView({
                       )}
                     </View>
                     <View className='v18-file-meta'>
-                      <Text className='v18-file-name'>{img.filename}</Text>
+                      <Text className='v18-file-name'>{formatDisplayFilename(img.filename)}</Text>
                       <Text className='v18-file-date mono-font'>{img.date}</Text>
                     </View>
                   </View>
@@ -360,7 +366,7 @@ export function FilesView({
             >
               <Text>关闭</Text>
             </View>
-            <Text className='v18-lightbox-title'>{previewImg.filename}</Text>
+            <Text className='v18-lightbox-title'>{formatDisplayFilename(previewImg.filename)}</Text>
           </View>
           <View
             className='v18-lightbox-stage'

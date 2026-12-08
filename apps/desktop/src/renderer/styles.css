@@ -218,7 +218,6 @@ select:focus-visible {
 .traffic {
   height: 49px;
   flex: none;
-  -webkit-app-region: drag;
 }
 
 .brand {
@@ -234,6 +233,7 @@ select:focus-visible {
 .brand .icon {
   width: 30px;
   height: 30px;
+  pointer-events: none;
 }
 
 .C .brand .icon,
@@ -316,11 +316,10 @@ select:focus-visible {
   align-items: flex-end;
   padding: 0 29px 22px;
   gap: 12px;
-  -webkit-app-region: drag;
 }
 
-.top > * {
-  -webkit-app-region: no-drag;
+.top .meta .dot {
+  pointer-events: none;
 }
 
 .top h2 {

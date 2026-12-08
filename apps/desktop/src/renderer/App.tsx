@@ -864,9 +864,9 @@ export function App() {
 
       <div className="content">
         <header className="top" data-tauri-drag-region>
-          <h2>{PAGE_NAMES[page]}</h2>
-          <span className="spacer" />
-          <span className="meta">
+          <h2 data-tauri-drag-region>{PAGE_NAMES[page]}</h2>
+          <span className="spacer" data-tauri-drag-region />
+          <span className="meta" data-tauri-drag-region>
             <i className={`dot ${status?.running ? '' : 'off'}`} />
             {status?.running ? `局域网 · ${status.port}` : '服务未就绪'}
           </span>
