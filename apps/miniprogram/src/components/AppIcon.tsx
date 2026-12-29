@@ -1,4 +1,5 @@
 import { Image } from '@tarojs/components';
+import { rpx } from '../services/rpx';
 import settingsWhite from '../assets/icons/settings-white.png';
 import slidersDark from '../assets/icons/sliders-dark.png';
 import imagesLight from '../assets/icons/images-light.png';
@@ -79,7 +80,7 @@ export function AppIcon({ name, size = 36, className = '' }: AppIconProps) {
       className={className}
       src={ICON_MAP[name]}
       mode='aspectFit'
-      style={{ width: `${size}rpx`, height: `${size}rpx`, display: 'block', flexShrink: 0 }}
+      style={{ width: rpx(size), height: rpx(size), display: 'block', flexShrink: 0 }}
     />
   );
 }

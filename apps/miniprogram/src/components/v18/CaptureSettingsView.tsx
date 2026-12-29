@@ -1,6 +1,7 @@
 import { Text, View } from '@tarojs/components';
 import type { CaptureMode } from '@aeye/protocol';
 import type { MiniThemeSpec } from '../../services/theme';
+import { rpx } from '../../services/rpx';
 import { VectorIcon, type V18IconName } from '../VectorIcon';
 
 const MODE_LIST: Array<{ value: CaptureMode; label: string; icon: V18IconName }> = [
@@ -59,7 +60,7 @@ export function CaptureSettingsView({
           })}
         </View>
 
-        <Text className='v18-cs-subtitle' style={{ marginTop: '48rpx' }}>
+        <Text className='v18-cs-subtitle' style={{ marginTop: rpx(48) }}>
           附加选项
         </Text>
 

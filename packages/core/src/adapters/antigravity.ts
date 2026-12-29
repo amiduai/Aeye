@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import type { AgentInfo, AgentSession, AgentSessionMessage } from '@aeye/protocol';
+import { querySqliteReadonly } from '../sqlite.js';
 
 const execFileAsync = promisify(execFile);
 import {
@@ -34,6 +35,93 @@ function readFirstLine(filePath: string): string | null {
   }
 }
 
+function decodeProtoTextString(raw: string): string {
+  const bytes: number[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (ch === '\\' && i + 1 < raw.length) {
+      const next = raw[i + 1];
+      if (/[0-7]/.test(next)) {
+        const oct = raw.slice(i + 1, i + 4).match(/^[0-7]{1,3}/)?.[0];
+        if (oct) {
+          bytes.push(parseInt(oct, 8) & 0xff);
+          i += oct.length;
+          continue;
+        }
+      }
+      if (next === 'n') {
+        bytes.push(0x0a);
+        i += 1;
+        continue;
+      }
+      if (next === 'r') {
+        bytes.push(0x0d);
+        i += 1;
+        continue;
+      }
+      if (next === 't') {
+        bytes.push(0x09);
+        i += 1;
+        continue;
+      }
+      if (next === '"' || next === "'" || next === '\\') {
+        bytes.push(...Buffer.from(next, 'utf8'));
+        i += 1;
+        continue;
+      }
+    }
+    bytes.push(...Buffer.from(ch, 'utf8'));
+  }
+  return Buffer.from(bytes).toString('utf8');
+}
+
+function parseAnnotationPbtxt(filePath: string): {
+  title?: string;
+  archived: boolean;
+  viewTimeMs?: number;
+} {
+  try {
+    const raw = fs.readFileSync(filePath, 'utf8');
+    const archived = /\barchived\s*:\s*true\b/.test(raw);
+    const titleMatch = raw.match(/\btitle\s*:\s*"((?:[^"\\]|\\.)*)"/);
+    const title = titleMatch ? decodeProtoTextString(titleMatch[1]).replace(/\s+/g, ' ').trim() : undefined;
+    const viewMatch = raw.match(/\blast_user_view_time\s*:\s*\{[^}]*seconds\s*:\s*(\d+)/);
+    const viewTimeMs = viewMatch ? Number(viewMatch[1]) * 1000 : undefined;
+    return {
+      title: title || undefined,
+      archived,
+      viewTimeMs: viewTimeMs && Number.isFinite(viewTimeMs) ? viewTimeMs : undefined,
+    };
+  } catch {
+    return { archived: false };
+  }
+}
+
+function extractWorkspaceFromHexBlob(hexData: string): string | undefined {
+  if (!hexData) return undefined;
+  try {
+    const buf = Buffer.from(hexData, 'hex');
+    const marker = Buffer.from('file:///');
+    const idx = buf.indexOf(marker);
+    if (idx <= 0) return undefined;
+
+    let strLen = buf[idx - 1];
+    if (idx >= 2 && (buf[idx - 2] & 0x80) !== 0) {
+      strLen = (buf[idx - 2] & 0x7f) | (buf[idx - 1] << 7);
+    }
+    if (strLen <= marker.length || idx + strLen > buf.length) {
+      return undefined;
+    }
+
+    const rawUri = buf.subarray(idx, idx + strLen).toString('utf8');
+    if (!rawUri.startsWith('file:///')) return undefined;
+    const decoded = decodeURIComponent(rawUri.slice('file://'.length)).replace(/\/+$/, '');
+    return decoded || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function parseAntigravityTitle(rawContent: string): string {
   const match = rawContent.match(/<USER_REQUEST>\s*([\s\S]*?)\s*<\/USER_REQUEST>/i);
   const inner = (match ? match[1] : rawContent).replace(/\s+/g, ' ').trim();
@@ -55,8 +143,22 @@ export class AntigravityAdapter implements AgentAdapter {
   readonly name = 'Antigravity';
   readonly cliName = 'agy';
 
+  private readonly sessionCache = new Map<string, { sig: string; session: AgentSession | null }>();
+
+  private get antigravityRoot(): string {
+    return path.join(os.homedir(), '.gemini', 'antigravity');
+  }
+
   private get brainRoot(): string {
-    return path.join(os.homedir(), '.gemini', 'antigravity', 'brain');
+    return path.join(this.antigravityRoot, 'brain');
+  }
+
+  private get annotationsRoot(): string {
+    return path.join(this.antigravityRoot, 'annotations');
+  }
+
+  private get conversationsRoot(): string {
+    return path.join(this.antigravityRoot, 'conversations');
   }
 
   async detect(): Promise<AgentInfo> {
@@ -71,6 +173,95 @@ export class AntigravityAdapter implements AgentAdapter {
       sessionCount: sessions.length,
       reason: binaryPath ? undefined : '未在本机找到 agy 命令',
     };
+  }
+
+  private async resolveBrainSession(
+    id: string,
+    transcriptPath: string,
+    transcriptMtimeMs: number
+  ): Promise<AgentSession | null> {
+    const annPath = path.join(this.annotationsRoot, `${id}.pbtxt`);
+    const dbPath = path.join(this.conversationsRoot, `${id}.db`);
+
+    let annMtime = 0;
+    try {
+      annMtime = fs.statSync(annPath).mtimeMs;
+    } catch {
+      annMtime = 0;
+    }
+
+    let dbMtime = 0;
+    try {
+      dbMtime = fs.statSync(dbPath).mtimeMs;
+    } catch {
+      dbMtime = 0;
+    }
+
+    const sig = `${Math.floor(transcriptMtimeMs)}:${Math.floor(annMtime)}:${Math.floor(dbMtime)}`;
+    const cached = this.sessionCache.get(id);
+    if (cached && cached.sig === sig) {
+      return cached.session;
+    }
+
+    let firstObj: { type?: string; content?: string } | null = null;
+    const firstLine = readFirstLine(transcriptPath);
+    if (firstLine) {
+      try {
+        firstObj = JSON.parse(firstLine) as { type?: string; content?: string };
+      } catch {
+        firstObj = null;
+      }
+    }
+
+    // Subagent transcripts begin with SYSTEM_MESSAGE rather than USER_INPUT
+    if (firstObj?.type && firstObj.type !== 'USER_INPUT') {
+      this.sessionCache.set(id, { sig, session: null });
+      return null;
+    }
+
+    const ann = annMtime > 0 ? parseAnnotationPbtxt(annPath) : { archived: false };
+    if (ann.archived) {
+      this.sessionCache.set(id, { sig, session: null });
+      return null;
+    }
+
+    let cwd: string | undefined;
+    if (dbMtime > 0) {
+      const rows = await querySqliteReadonly<{ hex_data?: string }>(
+        dbPath,
+        "SELECT hex(data) AS hex_data FROM trajectory_metadata_blob WHERE id = 'main' LIMIT 1;"
+      );
+      const hexData = rows[0]?.hex_data;
+      if (typeof hexData === 'string') {
+        cwd = extractWorkspaceFromHexBlob(hexData);
+      }
+    }
+
+    let title = ann.title;
+    if (!title && typeof firstObj?.content === 'string') {
+      title = parseAntigravityTitle(firstObj.content);
+    }
+    if (!title) {
+      title = `会话 ${id.slice(0, 8)}`;
+    }
+    if (title.length > 64) {
+      title = `${title.slice(0, 64)}…`;
+    }
+
+    const updatedAt = Math.floor(
+      Math.max(transcriptMtimeMs, ann.viewTimeMs ?? 0)
+    );
+    const session: AgentSession = {
+      id,
+      agentId: this.id,
+      title,
+      cwd,
+      projectName: cwd ? path.basename(cwd) || cwd : undefined,
+      updatedAt,
+    };
+
+    this.sessionCache.set(id, { sig, session });
+    return session;
   }
 
   async listSessions(limit = 20): Promise<AgentSession[]> {
@@ -106,32 +297,19 @@ export class AntigravityAdapter implements AgentAdapter {
       }
 
       brainItems.sort((a, b) => b.mtimeMs - a.mtimeMs);
-      for (const item of brainItems.slice(0, limit)) {
-        let title = `会话 ${item.id.slice(0, 8)}`;
-        const firstLine = readFirstLine(item.transcriptPath);
-        if (firstLine) {
-          try {
-            const parsed = JSON.parse(firstLine) as { content?: string };
-            if (typeof parsed.content === 'string') {
-              title = parseAntigravityTitle(parsed.content);
-            }
-          } catch {
-            // keep fallback title
-          }
+      const scanCap = Math.min(brainItems.length, Math.max(limit * 4, 80));
+      for (const item of brainItems.slice(0, scanCap)) {
+        const resolved = await this.resolveBrainSession(item.id, item.transcriptPath, item.mtimeMs);
+        if (resolved) {
+          candidatesMap.set(item.id, resolved);
+          if (candidatesMap.size >= limit) break;
         }
-
-        candidatesMap.set(item.id, {
-          id: item.id,
-          agentId: this.id,
-          title,
-          updatedAt: Math.floor(item.mtimeMs),
-        });
       }
     }
 
     // Also include CLI-owned conversations from `agy conversations list`
     const bin = findBinary(['agy']);
-    if (bin) {
+    if (bin && candidatesMap.size < limit) {
       try {
         const { stdout } = await execFileAsync(
           bin,

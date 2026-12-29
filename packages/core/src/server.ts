@@ -90,12 +90,19 @@ function inferDeviceName(userAgent: string | undefined, explicitName: string | n
   return '移动设备';
 }
 
+interface WatchedSession {
+  agentId: AgentId;
+  sessionId: string;
+  lastSig: string;
+}
+
 interface WsClientRecord {
   id: string;
   ip: string;
   name: string;
   connectedAt: number;
   internal: boolean;
+  watchedSession: WatchedSession | null;
 }
 
 export class AeyeCoreServer {
@@ -111,6 +118,12 @@ export class AeyeCoreServer {
   private readonly listeners = new Set<(event: ServerEvent) => void>();
   private readonly wsClients = new Set<WebSocket>();
   private readonly wsMeta = new Map<WebSocket, WsClientRecord>();
+  private readonly pendingDesktopInjects = new Map<
+    string,
+    (res: { ok: boolean; reason?: string }) => void
+  >();
+  private sessionWatchTimer: ReturnType<typeof setInterval> | null = null;
+  private sessionWatchInFlight = false;
   private app: FastifyInstance | null = null;
   private wss: WebSocketServer | null = null;
   private running = false;
@@ -151,6 +164,297 @@ export class AeyeCoreServer {
         } catch {
           // ignore broken socket
         }
+      }
+    }
+  }
+
+  private broadcastInternal(event: ServerEvent): void {
+    const payload = JSON.stringify(event);
+    for (const ws of this.wsClients) {
+      const meta = this.wsMeta.get(ws);
+      if (meta?.internal && ws.readyState === ws.OPEN) {
+        try {
+          ws.send(payload);
+        } catch {
+          // ignore broken socket
+        }
+      }
+    }
+  }
+
+  private hasInternalDesktopClient(): boolean {
+    for (const [ws, meta] of this.wsMeta.entries()) {
+      if (meta.internal && ws.readyState === ws.OPEN) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private computeMessagesSig(messages: AgentSessionMessagesResponse['messages']): string {
+    const tail = messages.slice(-2);
+    const tailKey = tail
+      .map((m) => `${m.id}:${m.role}:${m.createdAt ?? ''}:${m.text.length}:${m.text.slice(-40)}`)
+      .join('|');
+    return `${messages.length}#${tailKey}`;
+  }
+
+  private async pollWatchedSessions(targetWs?: WebSocket): Promise<void> {
+    if (!targetWs && this.sessionWatchInFlight) return;
+    if (!targetWs) this.sessionWatchInFlight = true;
+    try {
+      const cache = new Map<string, Promise<AgentSessionMessagesResponse['messages']>>();
+      const targets: Array<{ ws: WebSocket; watch: WatchedSession; force: boolean }> = [];
+      for (const [ws, meta] of this.wsMeta.entries()) {
+        if (targetWs && ws !== targetWs) continue;
+        if (meta.internal || !meta.watchedSession || ws.readyState !== ws.OPEN) continue;
+        targets.push({ ws, watch: meta.watchedSession, force: Boolean(targetWs) });
+      }
+
+      for (const { ws, watch, force } of targets) {
+        const key = `${watch.agentId}:${watch.sessionId}`;
+        let promise = cache.get(key);
+        if (!promise) {
+          promise = this.agents.getSessionMessages(watch.agentId, watch.sessionId, 80);
+          cache.set(key, promise);
+        }
+        try {
+          const messages = await promise;
+          if (ws.readyState !== ws.OPEN) continue;
+          const sig = this.computeMessagesSig(messages);
+          if (force || sig !== watch.lastSig) {
+            watch.lastSig = sig;
+            const evt: ServerEvent = {
+              type: 'session.messages',
+              agentId: watch.agentId,
+              sessionId: watch.sessionId,
+              messages,
+              timestamp: Date.now(),
+            };
+            ws.send(JSON.stringify(evt));
+          }
+        } catch {
+          // ignore transient read errors while session file is mid-write
+        }
+      }
+    } finally {
+      if (!targetWs) this.sessionWatchInFlight = false;
+    }
+  }
+
+  private ensureSessionWatchLoop(): void {
+    let hasWatchers = false;
+    for (const [ws, meta] of this.wsMeta.entries()) {
+      if (!meta.internal && meta.watchedSession && ws.readyState === ws.OPEN) {
+        hasWatchers = true;
+        break;
+      }
+    }
+
+    if (hasWatchers && !this.sessionWatchTimer) {
+      this.sessionWatchTimer = setInterval(() => {
+        void this.pollWatchedSessions();
+      }, 650);
+    } else if (!hasWatchers && this.sessionWatchTimer) {
+      clearInterval(this.sessionWatchTimer);
+      this.sessionWatchTimer = null;
+    }
+  }
+
+  private extractNewAssistantText(
+    messages: AgentSessionMessagesResponse['messages'],
+    baselineCount: number,
+    baselineLastMsg: AgentSessionMessagesResponse['messages'][number] | undefined,
+    prompt: string,
+  ): { foundUserTurn: boolean; assistantText: string } {
+    let startIdx = Math.min(baselineCount, messages.length);
+    const trimmedPrompt = prompt.trim();
+    if (trimmedPrompt && startIdx > 0) {
+      // Confirm the boundary hasn't shifted if earlier history was trimmed
+      const prev = messages[baselineCount - 1];
+      if (baselineLastMsg && (!prev || prev.id !== baselineLastMsg.id)) {
+        const idx = messages.findIndex((m) => m.id === baselineLastMsg.id);
+        startIdx = idx >= 0 ? idx + 1 : 0;
+      }
+    }
+
+    const tail = messages.slice(startIdx);
+    let userIdx = -1;
+    if (trimmedPrompt) {
+      const needle = trimmedPrompt.slice(0, 32);
+      for (let i = tail.length - 1; i >= 0; i -= 1) {
+        if (tail[i]?.role === 'user' && tail[i].text.includes(needle)) {
+          userIdx = i;
+          break;
+        }
+      }
+    }
+    if (userIdx === -1) {
+      for (let i = tail.length - 1; i >= 0; i -= 1) {
+        if (tail[i]?.role === 'user') {
+          userIdx = i;
+          break;
+        }
+      }
+    }
+
+    const afterUser = userIdx >= 0 ? tail.slice(userIdx + 1) : tail;
+    const assistantParts = afterUser
+      .filter((m) => m.role === 'assistant' && m.text.trim())
+      .map((m) => m.text.trim());
+    return {
+      foundUserTurn: userIdx >= 0,
+      assistantText: assistantParts.join('\n\n'),
+    };
+  }
+
+  private async runDesktopInjectAndWatch(params: {
+    taskId: string;
+    req: InjectRequest;
+    imagePaths: string[];
+    signal: AbortSignal;
+  }): Promise<void> {
+    const { taskId, req, imagePaths, signal } = params;
+    const emit = (event: ServerEvent) => this.broadcast(event);
+    const prompt = req.prompt?.trim() || '请查看传入图片并给出分析结果。';
+    const isNewSession = !req.sessionId || req.sessionId === 'new';
+
+    const baselineSessionIds = new Set<string>();
+    let baselineCount = 0;
+    let baselineLastMsg: AgentSessionMessagesResponse['messages'][number] | undefined;
+
+    if (isNewSession) {
+      try {
+        const sessions = await this.agents.listSessions(req.agentId, 20);
+        for (const s of sessions) baselineSessionIds.add(s.id);
+      } catch {
+        // ignore baseline read failures
+      }
+    } else {
+      try {
+        const baselineMsgs = await this.agents.getSessionMessages(req.agentId, req.sessionId!, 80);
+        baselineCount = baselineMsgs.length;
+        baselineLastMsg = baselineMsgs[baselineMsgs.length - 1];
+      } catch {
+        // ignore baseline read failures
+      }
+    }
+
+    const injectAck = await new Promise<{ ok: boolean; reason?: string }>((resolve) => {
+      const timer = setTimeout(() => {
+        this.pendingDesktopInjects.delete(taskId);
+        resolve({ ok: false, reason: 'desktop_inject_timeout' });
+      }, 12000);
+
+      const onAbort = () => {
+        clearTimeout(timer);
+        this.pendingDesktopInjects.delete(taskId);
+        resolve({ ok: false, reason: 'aborted' });
+      };
+      signal.addEventListener('abort', onAbort, { once: true });
+
+      this.pendingDesktopInjects.set(taskId, (res) => {
+        clearTimeout(timer);
+        signal.removeEventListener('abort', onAbort);
+        resolve(res);
+      });
+
+      this.broadcastInternal({
+        type: 'desktop.inject',
+        taskId,
+        agentId: req.agentId,
+        sessionId: req.sessionId || 'new',
+        sessionTitle: req.sessionTitle,
+        imagePaths,
+        prompt,
+        timestamp: Date.now(),
+      });
+    });
+
+    if (signal.aborted || !this.agents.isTaskActive(taskId)) {
+      return;
+    }
+
+    if (!injectAck.ok) {
+      console.log(
+        `[DesktopSync] GUI inject unavailable (${injectAck.reason || 'unknown'}), falling back to CLI for ${req.agentId}`,
+      );
+      this.agents.runCliIntoTask(taskId, {
+        req,
+        inboxDir: this.inbox.getInboxDir(),
+        imagePaths,
+        emit,
+      });
+      return;
+    }
+
+    console.log(`[DesktopSync] GUI inject succeeded for ${req.agentId} (${taskId}), watching session...`);
+    let activeSessionId = isNewSession ? '' : req.sessionId!;
+    const startedAt = Date.now();
+    let streamedLen = 0;
+    let lastAssistantText = '';
+    let stableTicks = 0;
+
+    while (!signal.aborted && this.agents.isTaskActive(taskId)) {
+      await new Promise((r) => setTimeout(r, 500));
+      if (signal.aborted || !this.agents.isTaskActive(taskId)) return;
+
+      if (!activeSessionId) {
+        try {
+          const sessions = await this.agents.listSessions(req.agentId, 20);
+          const created = sessions.find(
+            (s) => !baselineSessionIds.has(s.id) && (s.updatedAt ?? 0) >= startedAt - 5000,
+          );
+          if (created) {
+            activeSessionId = created.id;
+            baselineCount = 0;
+            baselineLastMsg = undefined;
+          }
+        } catch {
+          // keep waiting
+        }
+      }
+
+      if (activeSessionId) {
+        try {
+          const messages = await this.agents.getSessionMessages(req.agentId, activeSessionId, 80);
+          const { assistantText } = this.extractNewAssistantText(
+            messages,
+            baselineCount,
+            baselineLastMsg,
+            prompt,
+          );
+          if (assistantText.length > streamedLen) {
+            this.agents.appendExternalDelta(taskId, assistantText.slice(streamedLen), emit);
+            streamedLen = assistantText.length;
+            lastAssistantText = assistantText;
+            stableTicks = 0;
+          } else if (streamedLen > 0) {
+            stableTicks += 1;
+            if (stableTicks >= 5) {
+              this.agents.completeExternalTask(
+                taskId,
+                { sessionId: activeSessionId, finalText: lastAssistantText },
+                emit,
+              );
+              return;
+            }
+          }
+        } catch {
+          // ignore transient session file read error
+        }
+      }
+
+      if (Date.now() - startedAt > 180000) {
+        this.agents.completeExternalTask(
+          taskId,
+          {
+            sessionId: activeSessionId || undefined,
+            finalText: lastAssistantText || '已发送到电脑端，请在电脑会话继续查看最新回复。',
+          },
+          emit,
+        );
+        return;
       }
     }
   }
@@ -334,6 +638,13 @@ export class AeyeCoreServer {
       methods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
     });
 
+    app.addHook('onSend', async (req, reply, payload) => {
+      if (req.headers['access-control-request-private-network'] === 'true') {
+        reply.header('Access-Control-Allow-Private-Network', 'true');
+      }
+      return payload;
+    });
+
     await app.register(multipart, {
       limits: {
         fileSize: 32 * 1024 * 1024,
@@ -420,6 +731,25 @@ export class AeyeCoreServer {
       }
       return { ok: true, image };
     });
+
+    app.post<{ Body: { taskId?: string; ok?: boolean; reason?: string } }>(
+      '/internal/desktop-inject-result',
+      async (req, reply) => {
+        const taskId = typeof req.body?.taskId === 'string' ? req.body.taskId.trim() : '';
+        if (!taskId) {
+          return reply.code(400).send({ ok: false, error: 'taskId is required' });
+        }
+        const resolver = this.pendingDesktopInjects.get(taskId);
+        if (resolver) {
+          this.pendingDesktopInjects.delete(taskId);
+          resolver({
+            ok: Boolean(req.body?.ok),
+            reason: typeof req.body?.reason === 'string' ? req.body.reason : undefined,
+          });
+        }
+        return { ok: true };
+      },
+    );
 
     // 1. Health check
     app.get('/api/health', async (): Promise<HealthResponse> => ({
@@ -724,12 +1054,34 @@ export class AeyeCoreServer {
           .send({ ok: false, error: 'No valid images found and prompt is empty' });
       }
 
-      const task = this.agents.startInjection({
-        req: body,
-        imagePaths: images.map((i) => i.absolutePath),
-        inboxDir: this.inbox.getInboxDir(),
-        emit: (event) => this.broadcast(event),
-      });
+      const imagePaths = images.map((i) => i.absolutePath);
+      const preferDesktopSync =
+        body.syncDesktop !== false &&
+        process.platform === 'darwin' &&
+        this.hasInternalDesktopClient();
+
+      let task;
+      if (preferDesktopSync) {
+        const { record, signal } = this.agents.createExternalTask({
+          req: body,
+          imageCount: imagePaths.length,
+          emit: (event) => this.broadcast(event),
+        });
+        task = record;
+        void this.runDesktopInjectAndWatch({
+          taskId: record.taskId,
+          req: body,
+          imagePaths,
+          signal,
+        });
+      } else {
+        task = this.agents.startInjection({
+          req: body,
+          imagePaths,
+          inboxDir: this.inbox.getInboxDir(),
+          emit: (event) => this.broadcast(event),
+        });
+      }
 
       const res: InjectResponse = {
         ok: true,
@@ -821,6 +1173,7 @@ export class AeyeCoreServer {
         ),
         connectedAt: Date.now(),
         internal: isInternal,
+        watchedSession: null,
       };
       this.wsMeta.set(ws, meta);
 
@@ -847,6 +1200,21 @@ export class AeyeCoreServer {
           if (msg.type === 'ping') {
             const pong: ServerEvent = { type: 'pong', timestamp: Date.now() };
             ws.send(JSON.stringify(pong));
+          } else if (msg.type === 'session.watch') {
+            const clientMeta = this.wsMeta.get(ws);
+            if (!clientMeta || clientMeta.internal) return;
+            if (msg.agentId && msg.sessionId && msg.sessionId !== 'new') {
+              clientMeta.watchedSession = {
+                agentId: msg.agentId,
+                sessionId: msg.sessionId,
+                lastSig: '',
+              };
+              this.ensureSessionWatchLoop();
+              void this.pollWatchedSessions(ws);
+            } else {
+              clientMeta.watchedSession = null;
+              this.ensureSessionWatchLoop();
+            }
           }
         } catch {
           // ignore malformed messages
@@ -857,6 +1225,7 @@ export class AeyeCoreServer {
         const prev = this.wsMeta.get(ws);
         this.wsClients.delete(ws);
         this.wsMeta.delete(ws);
+        this.ensureSessionWatchLoop();
         if (prev && !prev.internal) {
           console.log(`[WS] disconnected ${prev.name} (${prev.ip}) id=${prev.id}`);
           this.broadcast({
@@ -881,6 +1250,14 @@ export class AeyeCoreServer {
 
   async stop(): Promise<void> {
     this.mdns.stop();
+    if (this.sessionWatchTimer) {
+      clearInterval(this.sessionWatchTimer);
+      this.sessionWatchTimer = null;
+    }
+    for (const resolve of this.pendingDesktopInjects.values()) {
+      resolve({ ok: false, reason: 'server_stopped' });
+    }
+    this.pendingDesktopInjects.clear();
     for (const ws of this.wsClients) {
       try {
         ws.close();

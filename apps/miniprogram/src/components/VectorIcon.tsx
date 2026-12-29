@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Image, Text, View } from '@tarojs/components';
 import type { AgentId } from '@aeye/protocol';
 import type { MiniThemeSpec, ThemeId } from '../services/theme';
+import { rpx } from '../services/rpx';
 import wanfanLogo from '../assets/wanfan-logo.png';
 
 export type V18IconName =
@@ -148,13 +149,14 @@ export function VectorIcon({
   const resolvedBody = rawBody.replace(/currentColor/g, strokeHex);
   const linecap = theme.squareCaps ? 'square' : 'round';
   const linejoin = theme.squareCaps ? 'miter' : 'round';
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="${fillColor || 'none'}" stroke="${strokeHex}" stroke-width="${theme.strokeWidth}" stroke-linecap="${linecap}" stroke-linejoin="${linejoin}">${resolvedBody}</svg>`;
+  const h5SvgDims = process.env.TARO_ENV === 'h5' ? ' width="256" height="256"' : '';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg"${h5SvgDims} viewBox="0 0 24 24" fill="${fillColor || 'none'}" stroke="${strokeHex}" stroke-width="${theme.strokeWidth}" stroke-linecap="${linecap}" stroke-linejoin="${linejoin}">${resolvedBody}</svg>`;
 
   return (
     <Image
       src={toSvgDataUri(svg)}
       mode='aspectFit'
-      style={{ width: `${size}rpx`, height: `${size}rpx`, display: 'block', flexShrink: 0 }}
+      style={{ width: rpx(size), height: rpx(size), display: 'block', flexShrink: 0 }}
     />
   );
 }
@@ -170,8 +172,8 @@ export function BrandMarkIcon({
       src={wanfanLogo}
       mode='aspectFill'
       style={{
-        width: `${size}rpx`,
-        height: `${size}rpx`,
+        width: rpx(size),
+        height: rpx(size),
         display: 'block',
         flexShrink: 0,
       }}
@@ -219,12 +221,13 @@ export function HomeToolGlyph({
   index: 0 | 1 | 2;
   size?: number;
 }) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44">${HOME_TOOL_BODIES[theme.id][index]}</svg>`;
+  const h5SvgDims = process.env.TARO_ENV === 'h5' ? ' width="256" height="256"' : '';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg"${h5SvgDims} viewBox="0 0 44 44">${HOME_TOOL_BODIES[theme.id][index]}</svg>`;
   return (
     <Image
       src={toSvgDataUri(svg)}
       mode='aspectFit'
-      style={{ width: `${size}rpx`, height: `${size}rpx`, display: 'block', flexShrink: 0 }}
+      style={{ width: rpx(size), height: rpx(size), display: 'block', flexShrink: 0 }}
     />
   );
 }
@@ -249,14 +252,14 @@ export function AgentBadge({
   return (
     <View
       className='v18-agent-badge'
-      style={{ width: `${size}rpx`, height: `${size}rpx` }}
+      style={{ width: rpx(size), height: rpx(size) }}
     >
       {!failed ? (
         <Image
           src={src}
           mode='aspectFit'
           onError={() => setFailed(true)}
-          style={{ width: `${size}rpx`, height: `${size}rpx`, display: 'block' }}
+          style={{ width: rpx(size), height: rpx(size), display: 'block' }}
         />
       ) : (
         <Text className='v18-agent-fallback'>{AGENT_MONOGRAM[agentId] || 'A'}</Text>

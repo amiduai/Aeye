@@ -62,6 +62,14 @@ enum PasteJob {
         restore_clipboard: bool,
         auto_submit: bool,
     },
+    InjectChat {
+        task_id: String,
+        agent_id: String,
+        session_id: String,
+        session_title: String,
+        image_paths: Vec<String>,
+        prompt: String,
+    },
 }
 
 fn toggle_window(app: &AppHandle) {
@@ -416,7 +424,7 @@ async fn copy_image(app: AppHandle, file_path: String) -> Result<bool, String> {
             &["--file", &resolved_str, "--clipboard-only", "1"],
         )
         .await;
-        if sidecar_ok {
+        if sidecar_ok.is_some() {
             return Ok(true);
         }
         let escaped = resolved_str.replace('"', "\\\"");
@@ -481,15 +489,15 @@ async fn get_drag_fallback_icon(app: AppHandle) -> Result<String, String> {
 }
 
 #[cfg(target_os = "macos")]
-async fn run_mac_session_paste(app: &AppHandle, args: &[&str]) -> bool {
+async fn run_mac_session_paste(app: &AppHandle, args: &[&str]) -> Option<String> {
     let Ok(cmd) = app.shell().sidecar("mac-session-paste") else {
-        return false;
+        return None;
     };
     let arg_vec: Vec<String> = args.iter().map(|s| (*s).to_string()).collect();
     let Ok(output) = cmd.args(arg_vec).output().await else {
-        return false;
+        return None;
     };
-    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stdout = String::from_utf8_lossy(&output.stdout).to_string();
     if !stdout.trim().is_empty() {
         println!("[Aeye] mac-session-paste: {}", stdout.trim());
         if stdout.contains("trusted=false") {
@@ -500,10 +508,46 @@ async fn run_mac_session_paste(app: &AppHandle, args: &[&str]) -> bool {
     if !stderr.trim().is_empty() {
         eprintln!("[Aeye] mac-session-paste stderr: {}", stderr.trim());
     }
-    output.status.success()
+    if output.status.success() {
+        Some(stdout)
+    } else {
+        None
+    }
 }
 
-async fn run_paste_worker(app: AppHandle, mut rx: mpsc::UnboundedReceiver<PasteJob>) {
+async fn report_desktop_inject_result(
+    runtime: &Arc<RwLock<CoreRuntime>>,
+    http: &reqwest::Client,
+    admin_token: &str,
+    task_id: &str,
+    ok: bool,
+    reason: &str,
+) {
+    let port = {
+        let guard = runtime.read().await;
+        guard.port
+    };
+    let Some(port) = port else { return };
+    let url = format!("http://127.0.0.1:{port}/internal/desktop-inject-result");
+    let _ = http
+        .post(&url)
+        .header("x-aeye-admin-token", admin_token)
+        .json(&serde_json::json!({
+            "taskId": task_id,
+            "ok": ok,
+            "reason": reason,
+        }))
+        .send()
+        .await;
+}
+
+async fn run_paste_worker(
+    app: AppHandle,
+    runtime: Arc<RwLock<CoreRuntime>>,
+    http: reqwest::Client,
+    admin_token: String,
+    mut rx: mpsc::UnboundedReceiver<PasteJob>,
+) {
     while let Some(job) = rx.recv().await {
         match job {
             PasteJob::CopyOnly {
@@ -512,9 +556,12 @@ async fn run_paste_worker(app: AppHandle, mut rx: mpsc::UnboundedReceiver<PasteJ
             } => {
                 #[cfg(target_os = "macos")]
                 {
-                    let ok =
-                        run_mac_session_paste(&app, &["--file", &file_path, "--clipboard-only", "1"])
-                            .await;
+                    let ok = run_mac_session_paste(
+                        &app,
+                        &["--file", &file_path, "--clipboard-only", "1"],
+                    )
+                    .await
+                    .is_some();
                     if !ok {
                         let escaped = file_path.replace('"', "\\\"");
                         let is_video = filename.ends_with(".mp4") || filename.ends_with(".mov");
@@ -570,7 +617,8 @@ async fn run_paste_worker(app: AppHandle, mut rx: mpsc::UnboundedReceiver<PasteJ
                             submit_flag,
                         ],
                     )
-                    .await;
+                    .await
+                    .is_some();
 
                     if !ok {
                         let escaped = file_path.replace('"', "\\\"");
@@ -604,6 +652,100 @@ async fn run_paste_worker(app: AppHandle, mut rx: mpsc::UnboundedReceiver<PasteJ
                         restore_clipboard,
                         auto_submit,
                     );
+                }
+            }
+            PasteJob::InjectChat {
+                task_id,
+                agent_id,
+                session_id,
+                session_title,
+                image_paths,
+                prompt,
+            } => {
+                #[cfg(target_os = "macos")]
+                {
+                    let tmp_dir = std::env::temp_dir();
+                    let files_tmp = tmp_dir.join(format!("aeye-files-{task_id}.txt"));
+                    let text_tmp = tmp_dir.join(format!("aeye-text-{task_id}.txt"));
+
+                    let has_files = !image_paths.is_empty();
+                    let has_text = !prompt.trim().is_empty();
+                    if has_files {
+                        let _ = std::fs::write(&files_tmp, image_paths.join("\n"));
+                    }
+                    if has_text {
+                        let _ = std::fs::write(&text_tmp, &prompt);
+                    }
+
+                    let files_str = files_tmp.to_string_lossy().to_string();
+                    let text_str = text_tmp.to_string_lossy().to_string();
+                    let mut args: Vec<&str> = vec![
+                        "--agent",
+                        &agent_id,
+                        "--session",
+                        &session_id,
+                        "--title",
+                        &session_title,
+                        "--require-app",
+                        "1",
+                        "--restore-clipboard",
+                        "1",
+                        "--auto-submit",
+                        "1",
+                    ];
+                    if has_files {
+                        args.push("--files-file");
+                        args.push(&files_str);
+                    }
+                    if has_text {
+                        args.push("--text-file");
+                        args.push(&text_str);
+                    }
+
+                    let out_opt = run_mac_session_paste(&app, &args).await;
+                    if has_files {
+                        let _ = std::fs::remove_file(&files_tmp);
+                    }
+                    if has_text {
+                        let _ = std::fs::remove_file(&text_tmp);
+                    }
+
+                    let (ok, reason) = match out_opt {
+                        Some(stdout) => {
+                            let injected = stdout.contains("injected=1");
+                            let reason = stdout
+                                .split_whitespace()
+                                .find_map(|tok| tok.strip_prefix("reason="))
+                                .unwrap_or(if injected { "ok" } else { "inject_failed" })
+                                .to_string();
+                            (injected, reason)
+                        }
+                        None => (false, "sidecar_failed".to_string()),
+                    };
+
+                    report_desktop_inject_result(
+                        &runtime,
+                        &http,
+                        &admin_token,
+                        &task_id,
+                        ok,
+                        &reason,
+                    )
+                    .await;
+                    tokio::time::sleep(Duration::from_millis(120)).await;
+                }
+                #[cfg(not(target_os = "macos"))]
+                {
+                    let _ = (&app, agent_id, session_id, session_title, image_paths, prompt);
+                    report_desktop_inject_result(
+                        &runtime,
+                        &http,
+                        &admin_token,
+                        &task_id,
+                        false,
+                        "unsupported_platform",
+                    )
+                    .await;
                 }
             }
         }
@@ -728,6 +870,32 @@ async fn run_ws_bridge(
                                     skip_switch: already_switched,
                                     restore_clipboard: copy_pref == Some(false),
                                     auto_submit: mode == "auto_send" && evt.get("autoSubmit").and_then(|v| v.as_bool()) == Some(true),
+                                });
+                            } else if evt_type == "desktop.inject" {
+                                let Some(task_id) = evt.get("taskId").and_then(|v| v.as_str()) else {
+                                    continue;
+                                };
+                                let agent_id = evt.get("agentId").and_then(|v| v.as_str()).unwrap_or("antigravity").to_string();
+                                let session_id = evt.get("sessionId").and_then(|v| v.as_str()).unwrap_or("new").to_string();
+                                let session_title = evt.get("sessionTitle").and_then(|v| v.as_str()).unwrap_or("").to_string();
+                                let prompt = evt.get("prompt").and_then(|v| v.as_str()).unwrap_or("").to_string();
+                                let image_paths = evt
+                                    .get("imagePaths")
+                                    .and_then(|v| v.as_array())
+                                    .map(|arr| {
+                                        arr.iter()
+                                            .filter_map(|x| x.as_str().map(|s| s.to_string()))
+                                            .collect::<Vec<String>>()
+                                    })
+                                    .unwrap_or_default();
+
+                                let _ = paste_tx.send(PasteJob::InjectChat {
+                                    task_id: task_id.to_string(),
+                                    agent_id,
+                                    session_id,
+                                    session_title,
+                                    image_paths,
+                                    prompt,
                                 });
                             }
                         }
@@ -954,7 +1122,13 @@ pub fn run() {
                 .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
 
             let (paste_tx, paste_rx) = mpsc::unbounded_channel();
-            tauri::async_runtime::spawn(run_paste_worker(app.handle().clone(), paste_rx));
+            tauri::async_runtime::spawn(run_paste_worker(
+                app.handle().clone(),
+                state.runtime.clone(),
+                state.http.clone(),
+                state.admin_token.clone(),
+                paste_rx,
+            ));
             tauri::async_runtime::spawn(run_ws_bridge(
                 app.handle().clone(),
                 state.runtime.clone(),

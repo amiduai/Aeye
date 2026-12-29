@@ -185,6 +185,14 @@ export function FilesView({
 
   useEffect(() => {
     if (!previewImg || !conn || !isVideoName(previewImg.filename)) return;
+    if (process.env.TARO_ENV === 'h5') {
+      setLocalVideos((prev) =>
+        prev[previewImg.id]
+          ? prev
+          : { ...prev, [previewImg.id]: buildImageUrl(conn, previewImg.rawUrl) }
+      );
+      return;
+    }
     if (localVideos[previewImg.id] || fetchingVideosRef.current.has(previewImg.id)) return;
 
     fetchingVideosRef.current.add(previewImg.id);

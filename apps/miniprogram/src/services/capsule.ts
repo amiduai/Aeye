@@ -9,6 +9,17 @@ export interface CapsuleMetrics {
 }
 
 export function getCapsuleMetrics(): CapsuleMetrics {
+  if (process.env.TARO_ENV === 'h5') {
+    const winWidth =
+      typeof window !== 'undefined' ? Math.min(window.innerWidth || 390, 430) : 390;
+    return {
+      statusBarHeight: 0,
+      navBarHeight: 44,
+      capsuleReserveRight: 16,
+      drawerMaxWidth: Math.max(240, Math.min(320, winWidth - 56)),
+    };
+  }
+
   try {
     const win =
       typeof Taro.getWindowInfo === 'function'

@@ -138,6 +138,7 @@ function parseClaudeSessionFile(filePath: string): AgentSession | null {
       agentId: 'claude',
       title,
       cwd,
+      projectName: cwd ? path.basename(cwd) || cwd : undefined,
       updatedAt: Math.floor(stat.mtimeMs),
     };
   } catch {

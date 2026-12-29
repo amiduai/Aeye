@@ -21,10 +21,12 @@
     "build:core": "yarn workspace @aeye/core build",
     "build:desktop": "yarn workspace @aeye/desktop build",
     "build:weapp": "yarn workspace @aeye/miniprogram build:weapp",
+    "build:h5": "yarn workspace @aeye/miniprogram build:h5",
     "build": "yarn build:protocol && yarn build:core && yarn build:desktop && yarn build:weapp",
     "dev:core": "yarn workspace @aeye/core dev",
     "dev:desktop": "yarn workspace @aeye/desktop dev",
     "dev:weapp": "yarn workspace @aeye/miniprogram dev:weapp",
+    "dev:h5": "yarn workspace @aeye/miniprogram dev:h5",
     "typecheck": "yarn workspace @aeye/protocol typecheck && yarn workspace @aeye/core typecheck && yarn workspace @aeye/desktop typecheck && yarn workspace @aeye/miniprogram typecheck",
     "test:core": "yarn workspace @aeye/core test"
   },

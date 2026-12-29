@@ -61,13 +61,17 @@ export class WorkBuddyAdapter implements AgentAdapter {
     const rows = await querySqliteReadonly<WorkBuddySessionRow>(this.dbPath, sql);
     return rows
       .filter((r) => typeof r.id === 'string' && r.id.length > 0)
-      .map((r) => ({
-        id: r.id,
-        agentId: this.id,
-        title: String(r.display_title || 'WorkBuddy 会话').slice(0, 64),
-        cwd: r.cwd || undefined,
-        updatedAt: Number(r.last_activity_at ?? r.updated_at ?? Date.now()),
-      }));
+      .map((r) => {
+        const cwd = r.cwd || undefined;
+        return {
+          id: r.id,
+          agentId: this.id,
+          title: String(r.display_title || 'WorkBuddy 会话').slice(0, 64),
+          cwd,
+          projectName: cwd ? path.basename(cwd) || cwd : undefined,
+          updatedAt: Number(r.last_activity_at ?? r.updated_at ?? Date.now()),
+        };
+      });
   }
 
   async getSessionMessages(_sessionId: string, _limit = 60): Promise<AgentSessionMessage[]> {

@@ -16,6 +16,10 @@ interface NavMetrics {
 }
 
 function getNavMetrics(): NavMetrics {
+  if (process.env.TARO_ENV === 'h5') {
+    return { statusBarHeight: 0, navBarHeight: 48, capsuleReserveRight: 20 };
+  }
+
   try {
     const win =
       typeof Taro.getWindowInfo === 'function'

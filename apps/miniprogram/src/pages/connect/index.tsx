@@ -6,6 +6,7 @@ import {
   extractErrorMessage,
   loadSavedConnection,
   pairFromUri,
+  tryPairFromDevServer,
   type SavedConnection,
 } from '../../services/aeyeClient';
 import { AppIcon } from '../../components/AppIcon';
@@ -26,6 +27,21 @@ export default function ConnectPage() {
   });
 
   const handleScan = async () => {
+    if (process.env.TARO_ENV === 'h5') {
+      Taro.showLoading({ title: '连接本机中…' });
+      const devPaired = await tryPairFromDevServer();
+      Taro.hideLoading();
+      if (devPaired) {
+        refresh();
+        Taro.showToast({ title: `已连接 ${devPaired.deviceName}`, icon: 'success' });
+        setTimeout(() => {
+          void Taro.switchTab({ url: '/pages/index/index' });
+        }, 450);
+        return;
+      }
+      setShowManualPair(true);
+      return;
+    }
     try {
       const res = await Taro.scanCode({ onlyFromCamera: false });
       Taro.showLoading({ title: '连接中…' });

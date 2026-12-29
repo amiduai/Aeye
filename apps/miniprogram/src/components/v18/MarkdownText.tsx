@@ -1,6 +1,7 @@
 import { Fragment, useMemo, type ReactNode } from 'react';
 import Taro from '@tarojs/taro';
 import { ScrollView, Text, View } from '@tarojs/components';
+import { rpx } from '../../services/rpx';
 import { parseMarkdownBlocks, type BlockNode, type InlineNode } from './markdownParser';
 
 interface MarkdownTextProps {
@@ -126,7 +127,7 @@ function renderBlock(block: BlockNode, idx: number, keyPrefix: string): ReactNod
             <View
               key={`${key}-li-${itemIdx}`}
               className='v18-md-li'
-              style={item.depth > 0 ? { paddingLeft: `${item.depth * 28}rpx` } : undefined}
+              style={item.depth > 0 ? { paddingLeft: rpx(item.depth * 28) } : undefined}
             >
               <Text
                 className={`v18-md-li-mark ${item.ordered ? 'v18-md-li-mark--ordered mono-font' : ''}`}

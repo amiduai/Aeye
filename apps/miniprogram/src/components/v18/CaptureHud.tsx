@@ -1,7 +1,10 @@
+import { useState } from 'react';
 import { ScrollView, Text, View } from '@tarojs/components';
 import type { AgentInfo, AgentSession, CaptureMode } from '@aeye/protocol';
 import type { SelectedTarget } from '../../services/aeyeClient';
 import type { MiniThemeSpec, ThemeId } from '../../services/theme';
+import { rpx } from '../../services/rpx';
+import { getSessionProjectKey, groupSessionsByProject } from '../../services/sessionGroups';
 import { AgentBadge, VectorIcon, type V18IconName } from '../VectorIcon';
 
 export type CaptureHudMode = 'agent' | 'settings' | null;
@@ -57,6 +60,43 @@ export function AgentSessionHudPanel({
   const sessions = sessionsMap[target.agentId] || [];
   const hudColors = HUD_COLORS[theme.id];
   const activeColor = hudColors.active;
+  const [projectToggleMap, setProjectToggleMap] = useState<Record<string, boolean>>({});
+  const [projectShowAllMap, setProjectShowAllMap] = useState<Record<string, boolean>>({});
+
+  const activeTargetProjectKey = target.cwd
+    ? getSessionProjectKey({ cwd: target.cwd })
+    : undefined;
+
+  const renderSessionRow = (s: AgentSession, nested: boolean) => {
+    const active = target.sessionId === s.id;
+    return (
+      <View
+        key={s.id}
+        className={`v18-hud-row ${nested ? 'v18-hud-row--nested' : ''} ${active ? 'on' : ''}`}
+        onClick={() =>
+          onSelectTarget(
+            {
+              agentId: target.agentId,
+              sessionId: s.id,
+              sessionTitle: s.title || s.id,
+              cwd: s.cwd,
+            },
+            true
+          )
+        }
+      >
+        <Text
+          className='v18-hud-row-text'
+          style={{ color: active ? activeColor : hudColors.text }}
+        >
+          {s.title || s.id}
+        </Text>
+        {active && (
+          <VectorIcon name='check' theme={theme} color={activeColor} size={32} />
+        )}
+      </View>
+    );
+  };
 
   return (
     <View
@@ -97,7 +137,7 @@ export function AgentSessionHudPanel({
         })}
       </View>
 
-      <Text className='v18-hud-label mono-font' style={{ marginTop: '18rpx' }}>
+      <Text className='v18-hud-label mono-font' style={{ marginTop: rpx(18) }}>
         SESSION
       </Text>
 
@@ -129,36 +169,89 @@ export function AgentSessionHudPanel({
             )}
           </View>
 
-          {sessions.map((s) => {
-            const active = target.sessionId === s.id;
-            return (
-              <View
-                key={s.id}
-                className={`v18-hud-row ${active ? 'on' : ''}`}
-                onClick={() =>
-                  onSelectTarget(
-                    {
-                      agentId: target.agentId,
-                      sessionId: s.id,
-                      sessionTitle: s.title || s.id,
-                      cwd: s.cwd,
-                    },
-                    true
-                  )
-                }
-              >
-                <Text
-                  className='v18-hud-row-text mono-font'
-                  style={{ color: active ? activeColor : hudColors.text }}
-                >
-                  {s.title || s.id}
-                </Text>
-                {active && (
-                  <VectorIcon name='check' theme={theme} color={activeColor} size={32} />
-                )}
-              </View>
-            );
-          })}
+          {(() => {
+            const groups = groupSessionsByProject(sessions);
+            const hasNamedProject = groups.some((g) => !g.isFallback);
+
+            if (!hasNamedProject) {
+              return sessions.map((s) => renderSessionRow(s, false));
+            }
+
+            return groups.map((group, gIdx) => {
+              const toggleId = `${target.agentId}::${group.key}`;
+              const hasActiveChild =
+                group.sessions.some((s) => s.id === target.sessionId) ||
+                (activeTargetProjectKey !== undefined &&
+                  activeTargetProjectKey === group.key);
+              const defaultOpen = hasActiveChild || gIdx === 0;
+              const isGroupOpen =
+                toggleId in projectToggleMap ? projectToggleMap[toggleId] : defaultOpen;
+              const showAll = Boolean(projectShowAllMap[toggleId]);
+              const limitPerGroup = 6;
+              const visibleSessions = showAll
+                ? group.sessions
+                : group.sessions.slice(0, limitPerGroup);
+              const hiddenCount = group.sessions.length - visibleSessions.length;
+
+              return (
+                <View key={group.key} className='v18-hud-project-group'>
+                  <View
+                    className='v18-hud-project-head'
+                    onClick={() =>
+                      setProjectToggleMap((prev) => ({
+                        ...prev,
+                        [toggleId]: !isGroupOpen,
+                      }))
+                    }
+                  >
+                    <VectorIcon
+                      name='folder'
+                      theme={theme}
+                      color={hasActiveChild ? activeColor : hudColors.muted}
+                      size={24}
+                    />
+                    <Text
+                      className='v18-hud-project-name'
+                      style={{ color: hasActiveChild ? activeColor : hudColors.muted }}
+                    >
+                      {group.name}
+                    </Text>
+                    <Text
+                      className='v18-hud-project-count mono-font'
+                      style={{ color: hudColors.muted }}
+                    >
+                      {group.sessions.length}
+                    </Text>
+                    <VectorIcon
+                      name={isGroupOpen ? 'down' : 'arrow'}
+                      theme={theme}
+                      color={hudColors.muted}
+                      size={24}
+                    />
+                  </View>
+                  {isGroupOpen && (
+                    <>
+                      {visibleSessions.map((s) => renderSessionRow(s, true))}
+                      {hiddenCount > 0 && (
+                        <View
+                          className='v18-hud-project-more'
+                          style={{ color: hudColors.muted }}
+                          onClick={() =>
+                            setProjectShowAllMap((prev) => ({
+                              ...prev,
+                              [toggleId]: true,
+                            }))
+                          }
+                        >
+                          <Text>显示其余 {hiddenCount} 条</Text>
+                        </View>
+                      )}
+                    </>
+                  )}
+                </View>
+              );
+            });
+          })()}
         </View>
       </ScrollView>
     </View>
@@ -230,7 +323,7 @@ export function CaptureHud({
             })}
           </View>
 
-          <Text className='v18-hud-label' style={{ marginTop: '20rpx' }}>
+          <Text className='v18-hud-label' style={{ marginTop: rpx(20) }}>
             附加选项
           </Text>
 

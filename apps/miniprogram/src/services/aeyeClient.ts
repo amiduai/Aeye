@@ -9,6 +9,7 @@ import {
   type AgentSessionMessagesResponse,
   type AgentSessionsResponse,
   type CaptureMode,
+  type ClientEvent,
   type DeleteImageResponse,
   type HealthResponse,
   type InboxListResponse,
@@ -204,6 +205,35 @@ export function extractErrorMessage(err: unknown, fallback = '操作失败'): st
   return fallback;
 }
 
+function isH5LoopbackHost(): boolean {
+  if (process.env.TARO_ENV !== 'h5' || typeof window === 'undefined') return false;
+  const h = window.location.hostname;
+  return h === 'localhost' || h === '127.0.0.1';
+}
+
+async function performTaroRequest<T>(
+  host: string,
+  port: number,
+  token: string,
+  path: string,
+  options?: {
+    method?: 'GET' | 'POST' | 'DELETE';
+    data?: Record<string, unknown>;
+    timeout?: number;
+  }
+): Promise<Taro.request.SuccessCallbackResult<T & { ok?: boolean; error?: string }>> {
+  return await Taro.request<T & { ok?: boolean; error?: string }>({
+    url: `${getBaseUrl({ host, port })}${path}`,
+    method: options?.method ?? 'GET',
+    data: options?.data,
+    timeout: options?.timeout ?? 8000,
+    header: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+  });
+}
+
 async function apiRequest<T>(
   conn: Pick<SavedConnection, 'host' | 'port' | 'token'>,
   path: string,
@@ -215,18 +245,33 @@ async function apiRequest<T>(
 ): Promise<T> {
   let res: Taro.request.SuccessCallbackResult<T & { ok?: boolean; error?: string }>;
   try {
-    res = await Taro.request<T & { ok?: boolean; error?: string }>({
-      url: `${getBaseUrl(conn)}${path}`,
-      method: options?.method ?? 'GET',
-      data: options?.data,
-      timeout: options?.timeout ?? 8000,
-      header: {
-        Authorization: `Bearer ${conn.token}`,
-        'Content-Type': 'application/json',
-      },
-    });
+    res = await performTaroRequest<T>(conn.host, conn.port, conn.token, path, options);
   } catch (err) {
-    throw new Error(extractErrorMessage(err, '网络请求失败'));
+    if (isH5LoopbackHost() && conn.host !== '127.0.0.1') {
+      try {
+        res = await performTaroRequest<T>('127.0.0.1', conn.port, conn.token, path, options);
+        const saved = loadSavedConnection();
+        if (saved && saved.host === conn.host && saved.port === conn.port) {
+          const updated = { ...saved, host: '127.0.0.1', updatedAt: Date.now() };
+          saveConnection(updated);
+          wsManager.connect(updated);
+        }
+      } catch (fallbackErr) {
+        const msg = extractErrorMessage(fallbackErr, '网络请求失败');
+        throw new Error(
+          /failed to fetch/i.test(msg)
+            ? `无法连接电脑端服务（请确认 Aeye 已运行且 ${conn.port} 端口可达）`
+            : msg
+        );
+      }
+    } else {
+      const msg = extractErrorMessage(err, '网络请求失败');
+      throw new Error(
+        /failed to fetch/i.test(msg)
+          ? `无法连接电脑端服务（请确认 Aeye 已运行且 ${conn.port} 端口可达）`
+          : msg
+      );
+    }
   }
 
   if (res.statusCode === 401) {
@@ -269,13 +314,141 @@ export async function pairFromUri(rawUri: string): Promise<SavedConnection> {
   });
 }
 
+/**
+ * On H5 debugging builds, supports auto-pairing via URL query parameters:
+ * - `?pair=aeye://pair?...`
+ * - `?ips=...&port=...&token=...`
+ * - `?host=...&port=...&token=...`
+ */
+export async function tryPairFromUrlParams(): Promise<SavedConnection | null> {
+  if (process.env.TARO_ENV !== 'h5' || typeof window === 'undefined') {
+    return null;
+  }
+
+  try {
+    const hash = window.location.hash || '';
+    const hashQueryIdx = hash.indexOf('?');
+    const hashQuery = hashQueryIdx >= 0 ? hash.slice(hashQueryIdx + 1) : '';
+    const searchQuery = window.location.search.startsWith('?')
+      ? window.location.search.slice(1)
+      : window.location.search;
+
+    const params = new URLSearchParams(searchQuery);
+    if (hashQuery) {
+      const hashParams = new URLSearchParams(hashQuery);
+      hashParams.forEach((value, key) => {
+        if (!params.has(key)) params.set(key, value);
+      });
+    }
+
+    const pairParam = params.get('pair')?.trim();
+    const ipsParam = params.get('ips')?.trim();
+    const hostParam = params.get('host')?.trim();
+    const tokenParam = params.get('token')?.trim();
+    const portNum = Number(params.get('port') || '19890');
+    const nameParam = params.get('name')?.trim();
+
+    if (!pairParam && !(tokenParam && (ipsParam || hostParam))) {
+      return null;
+    }
+
+    // Remove sensitive pairing parameters from URL bar once captured
+    const sensitiveKeys = ['pair', 'token', 'ips', 'host', 'port', 'v', 'name'];
+    const cleanSearch = new URLSearchParams(searchQuery);
+    for (const k of sensitiveKeys) cleanSearch.delete(k);
+    const nextSearch = cleanSearch.toString() ? `?${cleanSearch.toString()}` : '';
+
+    let nextHash = hash;
+    if (hashQueryIdx >= 0) {
+      const hashPath = hash.slice(0, hashQueryIdx);
+      const cleanHashParams = new URLSearchParams(hashQuery);
+      for (const k of sensitiveKeys) cleanHashParams.delete(k);
+      const nextHashQuery = cleanHashParams.toString() ? `?${cleanHashParams.toString()}` : '';
+      nextHash = `${hashPath}${nextHashQuery}`;
+    }
+
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${nextSearch}${nextHash}`
+    );
+
+    if (pairParam) {
+      return await pairFromUri(pairParam);
+    }
+
+    const ips = ipsParam
+      ? ipsParam
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : hostParam
+        ? [hostParam]
+        : [];
+
+    if (!ips.length || !tokenParam || !Number.isInteger(portNum) || portNum < 1 || portNum > 65535) {
+      return null;
+    }
+
+    return await probeAndSaveConnection({
+      ips,
+      port: portNum,
+      token: tokenParam,
+      fallbackName: nameParam,
+    });
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * In local H5 dev server (`localhost` / `127.0.0.1`), fetches pairing info from the
+ * loopback-only `/__aeye_dev_pair` middleware so debugging requires zero manual token entry.
+ */
+export async function tryPairFromDevServer(): Promise<SavedConnection | null> {
+  if (
+    process.env.TARO_ENV !== 'h5' ||
+    process.env.NODE_ENV !== 'development' ||
+    !isH5LoopbackHost() ||
+    typeof fetch !== 'function'
+  ) {
+    return null;
+  }
+
+  try {
+    const res = await fetch('/__aeye_dev_pair', { cache: 'no-store' });
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      ok?: boolean;
+      ips?: string[];
+      port?: number;
+      token?: string;
+      name?: string;
+    };
+    if (!data.ok || !data.token || !data.port || !Array.isArray(data.ips) || !data.ips.length) {
+      return null;
+    }
+    return await probeAndSaveConnection({
+      ips: data.ips,
+      port: data.port,
+      token: data.token,
+      fallbackName: data.name,
+    });
+  } catch {
+    return null;
+  }
+}
+
 export async function probeAndSaveConnection(params: {
   ips: string[];
   port: number;
   token: string;
   fallbackName?: string;
 }): Promise<SavedConnection> {
-  const uniqueIps = Array.from(new Set(params.ips.map((s) => s.trim()).filter(Boolean)));
+  const rawIps = params.ips.map((s) => s.trim()).filter(Boolean);
+  const uniqueIps = Array.from(
+    new Set(isH5LoopbackHost() ? ['127.0.0.1', ...rawIps] : rawIps)
+  );
   if (!uniqueIps.length) {
     throw new Error('未提供有效的局域网 IP 地址');
   }
@@ -364,6 +537,7 @@ export async function stopTask(
 ): Promise<StopTaskResponse> {
   return await apiRequest<StopTaskResponse>(conn, `/api/tasks/${encodeURIComponent(taskId)}/stop`, {
     method: 'POST',
+    data: {},
   });
 }
 
@@ -452,7 +626,7 @@ export async function uploadLocalImage(
   const qs = queryParts.length ? `?${queryParts.join('&')}` : '';
   let res: Taro.uploadFile.SuccessCallbackResult;
   try {
-    res = await Taro.uploadFile({
+    const uploadOptions: Taro.uploadFile.Option & { withCredentials?: boolean } = {
       url: `${getBaseUrl(conn)}/api/upload${qs}`,
       filePath,
       name: 'file',
@@ -461,7 +635,11 @@ export async function uploadLocalImage(
         Authorization: `Bearer ${conn.token}`,
       },
       timeout: 30000,
-    });
+    };
+    if (process.env.TARO_ENV === 'h5') {
+      uploadOptions.withCredentials = false;
+    }
+    res = await Taro.uploadFile(uploadOptions);
   } catch (err) {
     throw new Error(extractErrorMessage(err, '上传失败'));
   }
@@ -535,10 +713,38 @@ class AeyeWsManager {
   private listeners = new Set<EventListener>();
   private heartbeatTimer: ReturnType<typeof setInterval> | null = null;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  private watchedTarget: { agentId: AgentId; sessionId: string } | null = null;
 
   subscribe(listener: EventListener): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  }
+
+  private sendClientEvent(event: ClientEvent): void {
+    if (!this.task || !this.isOpen) return;
+    try {
+      this.task.send({ data: JSON.stringify(event) });
+    } catch {
+      // ignore send errors on closing sockets
+    }
+  }
+
+  watchSession(agentId: AgentId | null, sessionId: string | null): void {
+    const next =
+      agentId && sessionId && sessionId !== 'new' ? { agentId, sessionId } : null;
+    const unchanged =
+      (this.watchedTarget === null && next === null) ||
+      (this.watchedTarget !== null &&
+        next !== null &&
+        this.watchedTarget.agentId === next.agentId &&
+        this.watchedTarget.sessionId === next.sessionId);
+    if (unchanged) return;
+    this.watchedTarget = next;
+    this.sendClientEvent({
+      type: 'session.watch',
+      agentId: next?.agentId ?? null,
+      sessionId: next?.sessionId ?? null,
+    });
   }
 
   connect(conn: SavedConnection): void {
@@ -571,6 +777,13 @@ class AeyeWsManager {
           this.isConnecting = false;
           this.isOpen = true;
           this.startHeartbeat();
+          if (this.watchedTarget) {
+            this.sendClientEvent({
+              type: 'session.watch',
+              agentId: this.watchedTarget.agentId,
+              sessionId: this.watchedTarget.sessionId,
+            });
+          }
         });
 
         socketTask.onMessage((msg) => {
@@ -651,6 +864,7 @@ class AeyeWsManager {
 
   disconnect(): void {
     this.lastConn = null;
+    this.watchedTarget = null;
     this.disconnectSocketOnly();
   }
 

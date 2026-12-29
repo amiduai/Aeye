@@ -3,6 +3,7 @@ import { ScrollView, Text, View } from '@tarojs/components';
 import type { AgentId, AgentInfo, AgentSession } from '@aeye/protocol';
 import type { SavedConnection, SelectedTarget } from '../../services/aeyeClient';
 import { getCapsuleMetrics } from '../../services/capsule';
+import { getSessionProjectKey, groupSessionsByProject } from '../../services/sessionGroups';
 import type { MiniThemeSpec } from '../../services/theme';
 import { AgentBadge, VectorIcon } from '../VectorIcon';
 
@@ -17,7 +18,7 @@ interface NavDrawerProps {
   runningKeys: Record<string, boolean>;
   onClose: () => void;
   onSelectSession: (agentId: AgentId, sessionId: string, sessionTitle: string, cwd?: string) => void;
-  onNewSession: (agentId: AgentId) => void;
+  onNewSession: (agentId: AgentId, cwd?: string, projectName?: string) => void;
   onDisconnect: () => void;
   onConnectDevice: () => void;
   onOpenCaptureSettings: () => void;
@@ -42,10 +43,16 @@ export function NavDrawer({
   onExitAeye,
 }: NavDrawerProps) {
   const [expandedAgent, setExpandedAgent] = useState<AgentId | null>(target.agentId);
+  const [projectToggleMap, setProjectToggleMap] = useState<Record<string, boolean>>({});
+  const [projectShowAllMap, setProjectShowAllMap] = useState<Record<string, boolean>>({});
   const [deviceMenuOpen, setDeviceMenuOpen] = useState(false);
   const metrics = useMemo(() => getCapsuleMetrics(), []);
 
   if (!open) return null;
+
+  const activeTargetProjectKey = target.cwd
+    ? getSessionProjectKey({ cwd: target.cwd })
+    : undefined;
 
   return (
     <View
@@ -167,36 +174,164 @@ export function NavDrawer({
                         )}
                       </View>
 
-                      {sessions.map((s) => {
-                        const active = isCurrentAgent && target.sessionId === s.id;
-                        const isRunning = Boolean(runningKeys[`${ag.id}::${s.id}`]);
-                        return (
-                          <View
-                            key={s.id}
-                            className='v18-drawer-session'
-                            onClick={() =>
-                              onSelectSession(ag.id, s.id, s.title || s.id, s.cwd)
-                            }
-                          >
-                            <Text
-                              className={`v18-drawer-session-name mono-font ${
-                                active ? 'active' : ''
-                              }`}
-                            >
-                              {s.title || s.id}
-                            </Text>
-                            {isRunning && <View className='v18-dot' />}
-                            {active && (
-                              <VectorIcon
-                                name='check'
-                                theme={theme}
-                                color={theme.success}
-                                size={34}
-                              />
-                            )}
-                          </View>
-                        );
-                      })}
+                      {(() => {
+                        const groups = groupSessionsByProject(sessions);
+                        const hasNamedProject = groups.some((g) => !g.isFallback);
+
+                        if (!hasNamedProject) {
+                          return sessions.map((s) => {
+                            const active = isCurrentAgent && target.sessionId === s.id;
+                            const isRunning = Boolean(runningKeys[`${ag.id}::${s.id}`]);
+                            return (
+                              <View
+                                key={s.id}
+                                className='v18-drawer-session'
+                                onClick={() =>
+                                  onSelectSession(ag.id, s.id, s.title || s.id, s.cwd)
+                                }
+                              >
+                                <Text
+                                  className={`v18-drawer-session-name mono-font ${
+                                    active ? 'active' : ''
+                                  }`}
+                                >
+                                  {s.title || s.id}
+                                </Text>
+                                {isRunning && <View className='v18-dot' />}
+                                {active && (
+                                  <VectorIcon
+                                    name='check'
+                                    theme={theme}
+                                    color={theme.success}
+                                    size={34}
+                                  />
+                                )}
+                              </View>
+                            );
+                          });
+                        }
+
+                        return groups.map((group, gIdx) => {
+                          const toggleId = `${ag.id}::${group.key}`;
+                          const hasActiveChild =
+                            isCurrentAgent &&
+                            (group.sessions.some((s) => s.id === target.sessionId) ||
+                              (activeTargetProjectKey !== undefined &&
+                                activeTargetProjectKey === group.key));
+                          const defaultOpen = hasActiveChild || gIdx === 0;
+                          const isGroupOpen =
+                            toggleId in projectToggleMap
+                              ? projectToggleMap[toggleId]
+                              : defaultOpen;
+
+                          return (
+                            <View key={group.key} className='v18-drawer-project-group'>
+                              <View
+                                className='v18-drawer-project'
+                                onClick={() =>
+                                  setProjectToggleMap((prev) => ({
+                                    ...prev,
+                                    [toggleId]: !isGroupOpen,
+                                  }))
+                                }
+                              >
+                                <VectorIcon
+                                  name='folder'
+                                  theme={theme}
+                                  color={hasActiveChild ? theme.accent : theme.muted}
+                                  size={28}
+                                />
+                                <Text
+                                  className={`v18-drawer-project-name ${
+                                    hasActiveChild ? 'active' : ''
+                                  }`}
+                                >
+                                  {group.name}
+                                </Text>
+                                {group.cwd && (
+                                  <View
+                                    className='v18-drawer-project-plus'
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      onNewSession(ag.id, group.cwd, group.name);
+                                    }}
+                                  >
+                                    <VectorIcon
+                                      name='plus'
+                                      theme={theme}
+                                      color={theme.muted}
+                                      size={26}
+                                    />
+                                  </View>
+                                )}
+                                <VectorIcon
+                                  name={isGroupOpen ? 'down' : 'arrow'}
+                                  theme={theme}
+                                  color={theme.muted}
+                                  size={26}
+                                />
+                              </View>
+
+                              {isGroupOpen && (() => {
+                                const showAll = Boolean(projectShowAllMap[toggleId]);
+                                const limitPerGroup = 6;
+                                const visibleSessions = showAll
+                                  ? group.sessions
+                                  : group.sessions.slice(0, limitPerGroup);
+                                const hiddenCount = group.sessions.length - visibleSessions.length;
+
+                                return (
+                                  <>
+                                    {visibleSessions.map((s) => {
+                                      const active = isCurrentAgent && target.sessionId === s.id;
+                                      const isRunning = Boolean(runningKeys[`${ag.id}::${s.id}`]);
+                                      return (
+                                        <View
+                                          key={s.id}
+                                          className='v18-drawer-session v18-drawer-session--nested'
+                                          onClick={() =>
+                                            onSelectSession(ag.id, s.id, s.title || s.id, s.cwd)
+                                          }
+                                        >
+                                          <Text
+                                            className={`v18-drawer-session-name ${
+                                              active ? 'active' : ''
+                                            }`}
+                                          >
+                                            {s.title || s.id}
+                                          </Text>
+                                          {isRunning && <View className='v18-dot' />}
+                                          {active && (
+                                            <VectorIcon
+                                              name='check'
+                                              theme={theme}
+                                              color={theme.success}
+                                              size={34}
+                                            />
+                                          )}
+                                        </View>
+                                      );
+                                    })}
+                                    {hiddenCount > 0 && (
+                                      <View
+                                        className='v18-drawer-project-more'
+                                        onClick={() =>
+                                          setProjectShowAllMap((prev) => ({
+                                            ...prev,
+                                            [toggleId]: true,
+                                          }))
+                                        }
+                                      >
+                                        <Text>显示其余 {hiddenCount} 条</Text>
+                                      </View>
+                                    )}
+                                  </>
+                                );
+                              })()}
+                            </View>
+                          );
+                        });
+                      })()}
                     </View>
                   )}
                 </View>

@@ -1,0 +1,87 @@
+html,
+body,
+#app,
+.taro_router,
+.taro_router > .taro_page {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden !important;
+  scrollbar-width: none;
+  --bg: #fafafa;
+  --fg: #17191b;
+  --muted: #62666d;
+  --line: #e8e8e8;
+  --surface: #f0f1f2;
+  --accent: #17191b;
+  --on: #ffffff;
+  --success: #16794b;
+  --danger: #c93440;
+  --on-danger: #ffffff;
+  --camera-bg: #252a28;
+  --camera-fg: #ffffff;
+  --scrim: rgba(0, 0, 0, 0.46);
+  --radius: 28rpx;
+  --tab-accent: var(--fg);
+  --tile: #141619;
+  --tile-a: #b1ef43;
+  --tile-b: #ae9cff;
+  --tile-c: #82afff;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
+  font-size: 28rpx;
+  line-height: 1.45;
+  box-sizing: border-box;
+}
+
+.v18-app,
+.screen-container {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+}
+
+@media (min-width: 600PX) {
+  .v18-app,
+  .screen-container {
+    max-width: 430PX;
+    margin: 0 auto;
+    transform: translateZ(0);
+    box-shadow: 0 0 0 1PX var(--line), 0 24PX 64PX rgba(0, 0, 0, 0.35);
+  }
+}
+
+.taro-scroll-view__scroll-y,
+.taro-scroll-view__scroll-x {
+  scrollbar-width: none;
+}
+
+.taro-scroll-view__scroll-y::-webkit-scrollbar,
+.taro-scroll-view__scroll-x::-webkit-scrollbar {
+  display: none;
+}
+
+taro-image-core .taro-img__mode-aspectfit {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.taro_page .manual-textarea {
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+taro-textarea-core textarea {
+  resize: none !important;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  background: transparent !important;
+  border: 0 !important;
+  outline: none !important;
+  color: inherit;
+  font: inherit;
+}

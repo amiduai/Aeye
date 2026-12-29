@@ -273,18 +273,18 @@ test('AeyeCoreServer loopback internal admin API enforces admin token and rotate
 
 test('decodePairingUri parses full URI and bare query payloads while rejecting invalid input', () => {
   const full = decodePairingUri(
-    'aeye://pair?v=1&ips=192.168.31.69&port=19890&token=abc123&name=My-Mac'
+    'aeye://pair?v=1&ips=192.168.1.69&port=19890&token=abc123&name=My-Mac'
   );
   assert.deepEqual(full, {
     v: 1,
-    ips: ['192.168.31.69'],
+    ips: ['192.168.1.69'],
     port: 19890,
     token: 'abc123',
     name: 'My-Mac',
   });
 
   const bare = decodePairingUri(
-    'v=1&ips=192.168.31.69&port=19890&token=abc123&name=My-Mac'
+    'v=1&ips=192.168.1.69&port=19890&token=abc123&name=My-Mac'
   );
   assert.deepEqual(bare, full);
 

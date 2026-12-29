@@ -1,4 +1,4 @@
-import type { AgentId, MediaSource } from './index.js';
+import type { AgentId, AgentSessionMessage, MediaSource } from './index.js';
 
 export type CaptureMode = 'save_only' | 'inject_input' | 'auto_send';
 
@@ -70,8 +70,31 @@ export type ServerEvent =
       type: 'clients.updated';
       connectedClients: number;
       timestamp: number;
+    }
+  | {
+      type: 'session.messages';
+      agentId: AgentId;
+      sessionId: string;
+      messages: AgentSessionMessage[];
+      timestamp: number;
+    }
+  | {
+      type: 'desktop.inject';
+      taskId: string;
+      agentId: AgentId;
+      sessionId: string;
+      sessionTitle?: string;
+      imagePaths: string[];
+      prompt: string;
+      timestamp: number;
     };
 
-export type ClientEvent = {
-  type: 'ping';
-};
+export type ClientEvent =
+  | {
+      type: 'ping';
+    }
+  | {
+      type: 'session.watch';
+      agentId: AgentId | null;
+      sessionId: string | null;
+    };

@@ -20,6 +20,7 @@ export interface AgentSession {
   agentId: AgentId;
   title: string;
   cwd?: string;
+  projectName?: string;
   updatedAt: number;
 }
 
@@ -48,12 +49,16 @@ export interface InjectRequest {
   agentId: AgentId;
   /** Existing session ID, or 'new' to start a new session */
   sessionId: string;
+  /** Optional session title to help desktop UI automation locate the target conversation */
+  sessionTitle?: string;
   /** Optional working directory (used when starting a new session) */
   cwd?: string;
   /** Image IDs stored in Aeye Inbox */
   imageIds: string[];
   /** User instruction accompanying the images */
   prompt?: string;
+  /** When true (default when desktop bridge is online), inject directly into the running desktop GUI window */
+  syncDesktop?: boolean;
 }
 
 export interface InjectResponse {

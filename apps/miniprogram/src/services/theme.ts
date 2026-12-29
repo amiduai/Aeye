@@ -120,6 +120,13 @@ export function saveThemeIndex(idx: number): void {
 }
 
 export function syncNativeBarTheme(theme: MiniThemeSpec): void {
+  if (process.env.TARO_ENV === 'h5') {
+    if (typeof document !== 'undefined') {
+      document.body.style.backgroundColor = theme.bg;
+    }
+    return;
+  }
+
   try {
     void Taro.setNavigationBarColor({
       frontColor: theme.isDark ? '#ffffff' : '#000000',

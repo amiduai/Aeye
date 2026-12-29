@@ -736,6 +736,51 @@
   max-height: 360rpx;
 }
 
+.v18-hud-project-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  margin-top: 8rpx;
+}
+
+.v18-hud-project-head {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 12rpx 14rpx 8rpx;
+  border-radius: 10rpx;
+}
+
+.v18-hud-project-head:active {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.v18-hud-project-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 23rpx;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v18-hud-project-count {
+  font-size: 20rpx;
+  opacity: 0.7;
+  flex-shrink: 0;
+}
+
+.v18-hud-row--nested {
+  padding-left: 34rpx;
+}
+
+.v18-hud-project-more {
+  padding: 10rpx 16rpx 12rpx 34rpx;
+  font-size: 22rpx;
+  opacity: 0.82;
+}
+
 .v18-hud-list {
   display: flex;
   flex-direction: column;
@@ -1219,6 +1264,55 @@
   margin-bottom: 8rpx;
   height: 76rpx;
   font-size: 30rpx;
+}
+
+.v18-drawer-project-group {
+  margin-bottom: 4rpx;
+}
+
+.v18-drawer-project {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  margin-left: 48rpx;
+  padding: 12rpx 4rpx 12rpx 8rpx;
+  font-size: 26rpx;
+  color: var(--muted);
+}
+
+.v18-drawer-project-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 550;
+}
+
+.v18-drawer-project-name.active {
+  color: var(--fg);
+}
+
+.v18-drawer-project-plus {
+  width: 44rpx;
+  height: 44rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.v18-drawer-session--nested {
+  margin-left: 84rpx;
+  height: 68rpx;
+  font-size: 28rpx;
+}
+
+.v18-drawer-project-more {
+  margin-left: 84rpx;
+  padding: 8rpx 0 12rpx;
+  font-size: 24rpx;
+  color: var(--muted);
 }
 
 .v18-drawer-session-name {
@@ -2390,6 +2484,147 @@
 .v18-sp-btn--solid-blue {
   background-color: #2563eb;
   color: #ffffff;
+}
+
+.v18-sp-btn--solid-danger {
+  background-color: #c93440;
+  color: #ffffff;
+}
+
+/* Practice Lobby */
+.v18-up-hero-card {
+  margin-top: 12rpx;
+  padding: 28rpx;
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  border: 2rpx solid var(--line);
+}
+
+.theme-B .v18-up-hero-card,
+.theme-B .v18-up-pack-card {
+  box-shadow: 6rpx 6rpx 0 #111111;
+}
+
+.v18-up-hero-title {
+  display: block;
+  margin-top: 16rpx;
+  font-size: 40rpx;
+  font-weight: 800;
+  color: var(--fg);
+}
+
+.v18-up-hero-desc {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  line-height: 36rpx;
+  color: var(--muted);
+}
+
+.v18-up-hero-foot {
+  margin-top: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.v18-up-daily-done {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: var(--success);
+}
+
+.v18-up-daily-pending {
+  font-size: 23rpx;
+  color: var(--muted);
+}
+
+.v18-up-hero-cta {
+  height: 76rpx;
+  padding: 0 32rpx;
+  font-size: 27rpx;
+}
+
+.v18-up-pack-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.v18-up-pack-card {
+  padding: 24rpx;
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  border: 2rpx solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.v18-up-pack-card:active,
+.v18-up-all-entry:active {
+  opacity: 0.8;
+}
+
+.v18-up-pack-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.v18-up-pack-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.v18-up-pack-title {
+  font-size: 29rpx;
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.v18-up-pack-count {
+  font-size: 22rpx;
+  font-weight: 650;
+  color: var(--muted);
+}
+
+.v18-up-pack-sub {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: var(--muted);
+}
+
+.v18-up-all-entry {
+  margin-top: 20rpx;
+  margin-bottom: 24rpx;
+  padding: 22rpx 24rpx;
+  border-radius: var(--radius);
+  border: 2rpx dashed var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.v18-up-all-title {
+  font-size: 26rpx;
+  font-weight: 650;
+  color: var(--fg);
+}
+
+.v18-up-all-sub {
+  font-size: 22rpx;
+  color: var(--muted);
+}
+
+.v18-up-exit-link {
+  padding: 18rpx 0 4rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: var(--muted);
 }
 
 /* Summary & Review */

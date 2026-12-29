@@ -14,7 +14,7 @@ export default defineConfig<'webpack5'>(async (merge) => {
       828: 1.81 / 2,
     },
     sourceRoot: 'src',
-    outputRoot: 'dist',
+    outputRoot: process.env.TARO_ENV === 'h5' ? 'dist-h5' : 'dist',
     plugins: [],
     defineConstants: {},
     copy: {
@@ -49,7 +49,20 @@ export default defineConfig<'webpack5'>(async (merge) => {
     h5: {
       publicPath: '/',
       staticDirectory: 'static',
+      devServer: {
+        host: '0.0.0.0',
+        port: 10086,
+        open: false,
+      },
       postcss: {
+        pxtransform: {
+          enable: true,
+          config: {
+            baseFontSize: 20,
+            maxRootSize: 23,
+            minRootSize: 18,
+          },
+        },
         autoprefixer: {
           enable: true,
           config: {},

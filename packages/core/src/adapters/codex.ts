@@ -138,6 +138,7 @@ function parseCodexSessionHeader(filePath: string): AgentSession | null {
       agentId: 'codex',
       title,
       cwd,
+      projectName: cwd ? path.basename(cwd) || cwd : undefined,
       updatedAt: Math.floor(stat.mtimeMs),
     };
   } catch {

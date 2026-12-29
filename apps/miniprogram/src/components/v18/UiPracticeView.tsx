@@ -4,32 +4,54 @@ import type { MiniThemeSpec } from '../../services/theme';
 import { VectorIcon } from '../VectorIcon';
 import { UiPracticeSpecimen } from './UiPracticeSpecimens';
 import {
+  PRACTICE_PACKS,
+  UI_PRACTICE_QUESTIONS,
   computePracticeReport,
   createPracticeRound,
+  getDailyDateKey,
   loadPracticeStats,
   savePracticeStats,
   type PracticeAnswerRecord,
+  type PracticeModeId,
   type PracticeRoundItem,
   type PracticeSavedStats,
 } from './uiPracticeData';
 
+export type PracticePhase = 'lobby' | 'play' | 'summary' | 'review';
+
 interface UiPracticeViewProps {
   theme: MiniThemeSpec;
+  phase: PracticePhase;
+  onPhaseChange: (next: PracticePhase) => void;
   onExit: () => void;
 }
 
-type PracticePhase = 'play' | 'summary' | 'review';
+const MODE_LABELS: Record<PracticeModeId, string> = {
+  daily: '今日 5 题',
+  pixel: '基础像素眼',
+  anti_ai: '去 AI 味专场',
+  mobile: '移动端实战',
+  all: '全库 30 题',
+};
 
 function padTwo(n: number): string {
   return n < 10 ? `0${n}` : String(n);
 }
 
-export function UiPracticeView({ theme, onExit }: UiPracticeViewProps) {
-  const [round, setRound] = useState<PracticeRoundItem[]>(() => createPracticeRound());
+export function UiPracticeView({
+  theme,
+  phase,
+  onPhaseChange,
+  onExit,
+}: UiPracticeViewProps) {
+  const todayKey = useMemo(() => getDailyDateKey(), []);
+  const [mode, setMode] = useState<PracticeModeId>('daily');
+  const [round, setRound] = useState<PracticeRoundItem[]>(() =>
+    createPracticeRound('daily', todayKey)
+  );
   const [index, setIndex] = useState(0);
   const [selectedSlot, setSelectedSlot] = useState<'A' | 'B' | null>(null);
   const [records, setRecords] = useState<PracticeAnswerRecord[]>([]);
-  const [phase, setPhase] = useState<PracticePhase>('play');
   const [reviewQuestionId, setReviewQuestionId] = useState<string | null>(null);
   const [savedStats, setSavedStats] = useState<PracticeSavedStats | null>(() =>
     loadPracticeStats()
@@ -40,13 +62,14 @@ export function UiPracticeView({ theme, onExit }: UiPracticeViewProps) {
   const score = useMemo(() => records.filter((r) => r.correct).length, [records]);
   const report = useMemo(() => computePracticeReport(records), [records]);
 
-  const handleRestart = () => {
-    setRound(createPracticeRound());
+  const startMode = (nextMode: PracticeModeId) => {
+    setMode(nextMode);
+    setRound(createPracticeRound(nextMode, todayKey));
     setIndex(0);
     setSelectedSlot(null);
     setRecords([]);
     setReviewQuestionId(null);
-    setPhase('play');
+    onPhaseChange('play');
   };
 
   const handleChoose = (slot: 'A' | 'B') => {
@@ -72,10 +95,88 @@ export function UiPracticeView({ theme, onExit }: UiPracticeViewProps) {
       return;
     }
     const finalReport = computePracticeReport(records);
-    const updatedStats = savePracticeStats(finalReport);
+    const updatedStats = savePracticeStats(finalReport, mode, todayKey);
     setSavedStats(updatedStats);
-    setPhase('summary');
+    onPhaseChange('summary');
   };
+
+  if (phase === 'lobby') {
+    const dailyDoneToday =
+      savedStats?.dailyDateKey === todayKey &&
+      typeof savedStats.dailyScore === 'number' &&
+      typeof savedStats.dailyTotal === 'number';
+
+    return (
+      <View className='v18-up-page'>
+        <ScrollView scrollY className='v18-up-scroll'>
+          <View className='v18-up-hero-card'>
+            <View className='v18-up-summary-top'>
+              <Text className='v18-up-rank-kicker mono-font'>{todayKey}</Text>
+              {savedStats && (
+                <Text className='v18-up-best-tag mono-font'>
+                  最佳 {savedStats.bestAccuracy}% · {savedStats.roundsCompleted} 轮
+                </Text>
+              )}
+            </View>
+            <Text className='v18-up-hero-title'>今日 5 题挑战</Text>
+            <Text className='v18-up-hero-desc'>
+              全端同日同步抽题，1 分钟校准对齐、层级与去 AI 味直觉。
+            </Text>
+            <View className='v18-up-hero-foot'>
+              {dailyDoneToday ? (
+                <Text className='v18-up-daily-done mono-font'>
+                  今日战绩 {savedStats.dailyScore}/{savedStats.dailyTotal}
+                </Text>
+              ) : (
+                <Text className='v18-up-daily-pending'>每日固定 5 题</Text>
+              )}
+              <View
+                className='v18-primary-btn v18-up-hero-cta'
+                onClick={() => startMode('daily')}
+              >
+                <Text>{dailyDoneToday ? '再刷今日 5 题' : '开始挑战'}</Text>
+              </View>
+            </View>
+          </View>
+
+          <View className='v18-up-section'>
+            <Text className='v18-up-section-title'>
+              专题题库（共 {UI_PRACTICE_QUESTIONS.length} 题）
+            </Text>
+            <View className='v18-up-pack-list'>
+              {PRACTICE_PACKS.map((pack) => (
+                <View
+                  key={pack.id}
+                  className='v18-up-pack-card'
+                  onClick={() => startMode(pack.id)}
+                >
+                  <View className='v18-up-pack-body'>
+                    <View className='v18-up-pack-head'>
+                      <Text className='v18-up-pack-title'>{pack.title}</Text>
+                      <Text className='v18-up-pack-count mono-font'>
+                        {pack.count} 题
+                      </Text>
+                    </View>
+                    <Text className='v18-up-pack-sub'>{pack.subtitle}</Text>
+                  </View>
+                  <VectorIcon name='arrow' theme={theme} color={theme.muted} size={32} />
+                </View>
+              ))}
+            </View>
+          </View>
+
+          <View className='v18-up-all-entry' onClick={() => startMode('all')}>
+            <Text className='v18-up-all-title'>全库 30 题耐力挑战</Text>
+            <Text className='v18-up-all-sub'>随机洗牌全部题库</Text>
+          </View>
+        </ScrollView>
+
+        <View className='v18-up-footer'>
+          <View className='v18-safe-bottom' />
+        </View>
+      </View>
+    );
+  }
 
   if (phase === 'review' && reviewQuestionId) {
     const item = round.find((r) => r.question.id === reviewQuestionId);
@@ -99,7 +200,9 @@ export function UiPracticeView({ theme, onExit }: UiPracticeViewProps) {
               {(['A', 'B'] as const).map((slot) => {
                 const isGood = slot === item.goodSlot;
                 const isChosen = slot === rec.chosenSlot;
-                const variant = isGood ? 'good' : 'bad';
+                const config = isGood
+                  ? item.question.specimen.good
+                  : item.question.specimen.bad;
                 const stateClass = isGood
                   ? 'is-good'
                   : isChosen
@@ -115,7 +218,7 @@ export function UiPracticeView({ theme, onExit }: UiPracticeViewProps) {
                         {isGood ? '更佳方案' : '存在缺陷'}
                       </Text>
                     </View>
-                    <UiPracticeSpecimen kind={item.question.specimen} variant={variant} />
+                    <UiPracticeSpecimen config={config} />
                   </View>
                 );
               })}
@@ -130,7 +233,7 @@ export function UiPracticeView({ theme, onExit }: UiPracticeViewProps) {
           <View className='v18-up-footer'>
             <View
               className='v18-primary-btn v18-up-fullbtn'
-              onClick={() => setPhase('summary')}
+              onClick={() => onPhaseChange('summary')}
             >
               <Text>返回报告</Text>
             </View>
@@ -151,10 +254,10 @@ export function UiPracticeView({ theme, onExit }: UiPracticeViewProps) {
         <ScrollView scrollY className='v18-up-scroll'>
           <View className='v18-up-summary-hero'>
             <View className='v18-up-summary-top'>
-              <Text className='v18-up-rank-kicker'>本轮审美段位</Text>
+              <Text className='v18-up-rank-kicker'>{MODE_LABELS[mode]}</Text>
               {savedStats && (
                 <Text className='v18-up-best-tag mono-font'>
-                  最高 {savedStats.bestScore}/{savedStats.bestTotal}
+                  历史最高 {savedStats.bestAccuracy}%
                 </Text>
               )}
             </View>
@@ -169,7 +272,7 @@ export function UiPracticeView({ theme, onExit }: UiPracticeViewProps) {
           </View>
 
           <View className='v18-up-section'>
-            <Text className='v18-up-section-title'>五维能力分布</Text>
+            <Text className='v18-up-section-title'>维度命中率</Text>
             <View className='v18-up-dims'>
               {report.dimensions.map((dim) => (
                 <View key={dim.dimension} className='v18-up-dim-row'>
@@ -198,7 +301,7 @@ export function UiPracticeView({ theme, onExit }: UiPracticeViewProps) {
               <View className='v18-up-perfect-card'>
                 <VectorIcon name='check' theme={theme} color={theme.success} size={34} />
                 <Text className='v18-up-perfect-text'>
-                  本轮 10 题全部命中，可再次洗牌随机出题巩固直觉。
+                  本轮全部命中，可切换其他专题或挑战全库 30 题。
                 </Text>
               </View>
             ) : (
@@ -209,7 +312,7 @@ export function UiPracticeView({ theme, onExit }: UiPracticeViewProps) {
                     className='v18-up-missed-item'
                     onClick={() => {
                       setReviewQuestionId(item.question.id);
-                      setPhase('review');
+                      onPhaseChange('review');
                     }}
                   >
                     <View className='v18-up-missed-body'>
@@ -228,15 +331,21 @@ export function UiPracticeView({ theme, onExit }: UiPracticeViewProps) {
 
         <View className='v18-up-footer'>
           <View className='v18-up-footer-actions'>
-            <View className='v18-up-sec-btn' onClick={onExit}>
-              <Text>返回工具箱</Text>
+            <View
+              className='v18-up-sec-btn'
+              onClick={() => onPhaseChange('lobby')}
+            >
+              <Text>换专题</Text>
             </View>
             <View
               className='v18-primary-btn v18-up-main-btn'
-              onClick={handleRestart}
+              onClick={() => startMode(mode)}
             >
               <Text>再来一轮</Text>
             </View>
+          </View>
+          <View className='v18-up-exit-link' onClick={onExit}>
+            <Text>返回万凡助手</Text>
           </View>
           <View className='v18-safe-bottom' />
         </View>
@@ -266,7 +375,7 @@ export function UiPracticeView({ theme, onExit }: UiPracticeViewProps) {
           </View>
         </View>
         <Text className='v18-up-meta-right mono-font'>
-          命中 {score}
+          {MODE_LABELS[mode]} · 命中 {score}
         </Text>
       </View>
 
@@ -277,7 +386,9 @@ export function UiPracticeView({ theme, onExit }: UiPracticeViewProps) {
           {(['A', 'B'] as const).map((slot) => {
             const isGood = slot === activeItem.goodSlot;
             const isChosen = slot === selectedSlot;
-            const variant = isGood ? 'good' : 'bad';
+            const config = isGood
+              ? activeItem.question.specimen.good
+              : activeItem.question.specimen.bad;
 
             let stateClass = '';
             if (answered) {
@@ -314,10 +425,7 @@ export function UiPracticeView({ theme, onExit }: UiPracticeViewProps) {
                     <Text className='v18-up-hint'>点选此方案</Text>
                   )}
                 </View>
-                <UiPracticeSpecimen
-                  kind={activeItem.question.specimen}
-                  variant={variant}
-                />
+                <UiPracticeSpecimen config={config} />
               </View>
             );
           })}

@@ -3,7 +3,7 @@ import ApplicationServices
 import Foundation
 
 // Usage:
-//   mac-session-paste --file <path> --agent <agentId> --session <sessionId|new> --title <sessionTitle> --skip-switch <0|1>
+//   mac-session-paste [--file <path>] [--files-file <path>] [--text-file <path>] --agent <agentId> --session <sessionId|new> --title <sessionTitle> --skip-switch <0|1> --auto-submit <0|1> --restore-clipboard <0|1>
 
 func parseArgs() -> [String: String] {
     var result: [String: String] = [:]
@@ -601,9 +601,35 @@ func submitComposer(_ win: AXUIElement, appName: String) -> String {
     return "pressed-return"
 }
 
+func writeTextToClipboard(_ text: String) {
+    let pb = NSPasteboard.general
+    pb.clearContents()
+    pb.setString(text, forType: .string)
+}
+
 let args = parseArgs()
-guard let filePath = args["file"], !filePath.isEmpty, FileManager.default.fileExists(atPath: filePath) else {
-    fputs("Missing or invalid --file\n", stderr)
+var filePaths: [String] = []
+if let single = args["file"], !single.isEmpty, FileManager.default.fileExists(atPath: single) {
+    filePaths.append(single)
+}
+if let listPath = args["files-file"], !listPath.isEmpty,
+   let rawList = try? String(contentsOfFile: listPath, encoding: .utf8) {
+    for line in rawList.components(separatedBy: .newlines) {
+        let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmed.isEmpty, FileManager.default.fileExists(atPath: trimmed), !filePaths.contains(trimmed) {
+            filePaths.append(trimmed)
+        }
+    }
+}
+
+var promptText = ""
+if let textPath = args["text-file"], !textPath.isEmpty,
+   let rawText = try? String(contentsOfFile: textPath, encoding: .utf8) {
+    promptText = rawText.trimmingCharacters(in: .whitespacesAndNewlines)
+}
+
+if filePaths.isEmpty && promptText.isEmpty {
+    fputs("Missing --file, --files-file, or --text-file\n", stderr)
     exit(1)
 }
 
@@ -614,21 +640,33 @@ let skipSwitch = (args["skip-switch"] ?? "0") == "1"
 let clipboardOnly = (args["clipboard-only"] ?? "0") == "1"
 let shouldRestoreClipboard = (args["restore-clipboard"] ?? "0") == "1"
 let shouldAutoSubmit = (args["auto-submit"] ?? "0") == "1"
+let requireLiveApp = (args["require-app"] ?? "0") == "1"
 
 if clipboardOnly {
-    writeFileToClipboard(filePath: filePath)
-    print("clipboardOnly=1")
+    if let firstFile = filePaths.first {
+        writeFileToClipboard(filePath: firstFile)
+    } else if !promptText.isEmpty {
+        writeTextToClipboard(promptText)
+    }
+    print("clipboardOnly=1 injected=0")
+    exit(0)
+}
+
+let isTrusted = AXIsProcessTrusted()
+guard let targetApp = findTargetApp(agentId: agentId) else {
+    if !requireLiveApp, let firstFile = filePaths.first {
+        writeFileToClipboard(filePath: firstFile)
+    }
+    print("trusted=\(isTrusted) app=none injected=0 reason=app_not_running agent=\(agentId) session=\(sessionId)")
+    exit(0)
+}
+
+if requireLiveApp && !isTrusted {
+    print("trusted=false app=\(targetApp.localizedName ?? "-") injected=0 reason=accessibility_denied agent=\(agentId) session=\(sessionId)")
     exit(0)
 }
 
 let savedClipboard = shouldRestoreClipboard ? snapshotPasteboard() : []
-
-guard let targetApp = findTargetApp(agentId: agentId) else {
-    // Still copy to clipboard even if no target app is running
-    writeFileToClipboard(filePath: filePath)
-    print("trusted=\(AXIsProcessTrusted()) app=none agent=\(agentId) session=\(sessionId)")
-    exit(0)
-}
 
 let wasActive = targetApp.isActive
 if targetApp.isHidden {
@@ -692,12 +730,34 @@ if let wins = winsRef as? [AXUIElement],
             usleep(70_000)
         }
         usleep(100_000)
+    } else {
+        focusedInput = true
     }
 }
 
-writeFileToClipboard(filePath: filePath)
-usleep(60_000)
-sendKeystroke(keyCode: 9, flags: .maskCommand) // Cmd + V
+if requireLiveApp && !focusedInput {
+    if shouldRestoreClipboard {
+        restorePasteboard(savedClipboard)
+    }
+    print("trusted=\(isTrusted) app=\(targetApp.localizedName ?? "-") injected=0 reason=input_not_focused agent=\(agentId) session=\(sessionId) switch=\(switchStatus)")
+    exit(0)
+}
+
+for (idx, fp) in filePaths.enumerated() {
+    writeFileToClipboard(filePath: fp)
+    usleep(60_000)
+    sendKeystroke(keyCode: 9, flags: .maskCommand) // Cmd + V
+    if idx < filePaths.count - 1 || !promptText.isEmpty {
+        usleep(180_000)
+    }
+}
+
+if !promptText.isEmpty {
+    writeTextToClipboard(promptText)
+    usleep(60_000)
+    sendKeystroke(keyCode: 9, flags: .maskCommand) // Cmd + V
+    usleep(80_000)
+}
 
 var submitStatus = "draft"
 if shouldAutoSubmit {
@@ -714,4 +774,4 @@ if shouldRestoreClipboard {
     usleep(260_000)
     restorePasteboard(savedClipboard)
 }
-print("trusted=\(AXIsProcessTrusted()) app=\(targetApp.localizedName ?? "-") agent=\(agentId) session=\(sessionId) switch=\(switchStatus) focusInput=\(focusedInput) submit=\(submitStatus)")
+print("trusted=\(isTrusted) app=\(targetApp.localizedName ?? "-") injected=1 agent=\(agentId) session=\(sessionId) switch=\(switchStatus) focusInput=\(focusedInput) submit=\(submitStatus)")

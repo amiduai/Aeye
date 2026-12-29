@@ -73,26 +73,24 @@ export class AgentRegistry {
     return this.tasks.get(taskId);
   }
 
-  startInjection(params: {
+  private createTaskRecord(params: {
     req: InjectRequest;
-    inboxDir: string;
-    imagePaths: string[];
+    prompt: string;
+    imageCount: number;
     emit: (event: ServerEvent) => void;
-  }): TaskRecord {
-    const adapter = this.adapters.get(params.req.agentId);
-    if (!adapter) {
+  }): { record: TaskRecord; controller: AbortController } {
+    if (!this.adapters.get(params.req.agentId)) {
       throw new Error(`未注册的 Agent: ${params.req.agentId}`);
     }
 
     const now = Date.now();
     const taskId = `task_${crypto.randomBytes(6).toString('hex')}`;
-    const prompt = params.req.prompt?.trim() || '请查看传入图片并给出分析结果。';
     const record: TaskRecord = {
       taskId,
       agentId: params.req.agentId,
       sessionId: params.req.sessionId || 'new',
       imageIds: params.req.imageIds,
-      prompt,
+      prompt: params.prompt,
       status: 'running',
       output: '',
       createdAt: now,
@@ -113,65 +111,157 @@ export class AgentRegistry {
       taskId,
       agentId: record.agentId,
       sessionId: record.sessionId,
-      imageCount: params.imagePaths.length,
-      prompt,
+      imageCount: params.imageCount,
+      prompt: params.prompt,
       timestamp: now,
     });
 
-    // Run CLI injection asynchronously so HTTP returns 202 immediately
+    return { record, controller };
+  }
+
+  /** Create a managed running task for external desktop-bridge execution. */
+  createExternalTask(params: {
+    req: InjectRequest;
+    imageCount: number;
+    emit: (event: ServerEvent) => void;
+  }): { record: TaskRecord; signal: AbortSignal } {
+    const prompt = params.req.prompt?.trim() || '请查看传入图片并给出分析结果。';
+    const { record, controller } = this.createTaskRecord({
+      req: params.req,
+      prompt,
+      imageCount: params.imageCount,
+      emit: params.emit,
+    });
+    return { record, signal: controller.signal };
+  }
+
+  isTaskActive(taskId: string): boolean {
+    const record = this.tasks.get(taskId);
+    const controller = this.controllers.get(taskId);
+    return Boolean(record && record.status === 'running' && !controller?.signal.aborted);
+  }
+
+  appendExternalDelta(
+    taskId: string,
+    chunk: string,
+    emit: (event: ServerEvent) => void,
+  ): void {
+    if (!chunk || !this.isTaskActive(taskId)) return;
+    const record = this.tasks.get(taskId)!;
+    record.output += chunk;
+    record.updatedAt = Date.now();
+    emit({
+      type: 'task.delta',
+      taskId,
+      text: chunk,
+      timestamp: record.updatedAt,
+    });
+  }
+
+  completeExternalTask(
+    taskId: string,
+    opts: { sessionId?: string; finalText?: string },
+    emit: (event: ServerEvent) => void,
+  ): void {
+    const record = this.tasks.get(taskId);
+    const controller = this.controllers.get(taskId);
+    this.controllers.delete(taskId);
+    if (!record || controller?.signal.aborted || record.status === 'stopped') return;
+    record.sessionId = opts.sessionId || record.sessionId;
+    record.output = opts.finalText || record.output;
+    record.status = 'completed';
+    record.updatedAt = Date.now();
+    emit({
+      type: 'task.completed',
+      taskId,
+      agentId: record.agentId,
+      sessionId: record.sessionId,
+      finalText: record.output,
+      timestamp: record.updatedAt,
+    });
+  }
+
+  failExternalTask(
+    taskId: string,
+    message: string,
+    emit: (event: ServerEvent) => void,
+  ): void {
+    const record = this.tasks.get(taskId);
+    const controller = this.controllers.get(taskId);
+    this.controllers.delete(taskId);
+    if (!record || controller?.signal.aborted || record.status === 'stopped') return;
+    record.status = 'error';
+    record.error = message;
+    record.updatedAt = Date.now();
+    emit({
+      type: 'task.error',
+      taskId,
+      agentId: record.agentId,
+      sessionId: record.sessionId,
+      message,
+      timestamp: record.updatedAt,
+    });
+  }
+
+  /** Execute the agent CLI adapter into an existing TaskRecord (used directly or as fallback). */
+  runCliIntoTask(
+    taskId: string,
+    params: {
+      req: InjectRequest;
+      inboxDir: string;
+      imagePaths: string[];
+      emit: (event: ServerEvent) => void;
+    },
+  ): void {
+    const record = this.tasks.get(taskId);
+    const controller = this.controllers.get(taskId);
+    const adapter = record ? this.adapters.get(record.agentId) : undefined;
+    if (!record || !controller || !adapter || controller.signal.aborted || record.status !== 'running') {
+      this.controllers.delete(taskId);
+      return;
+    }
+
     void adapter
       .inject({
         sessionId: record.sessionId,
         cwd: params.req.cwd,
         inboxDir: params.inboxDir,
         imagePaths: params.imagePaths,
-        prompt,
+        prompt: record.prompt,
         signal: controller.signal,
         onDelta: (chunk) => {
-          if (controller.signal.aborted) return;
-          record.output += chunk;
-          record.updatedAt = Date.now();
-          params.emit({
-            type: 'task.delta',
-            taskId,
-            text: chunk,
-            timestamp: record.updatedAt,
-          });
+          this.appendExternalDelta(taskId, chunk, params.emit);
         },
       })
       .then((res) => {
-        if (controller.signal.aborted || record.status === 'stopped') return;
-        record.sessionId = res.sessionId || record.sessionId;
-        record.output = res.finalText || record.output;
-        record.status = 'completed';
-        record.updatedAt = Date.now();
-        params.emit({
-          type: 'task.completed',
+        this.completeExternalTask(
           taskId,
-          agentId: record.agentId,
-          sessionId: record.sessionId,
-          finalText: record.output,
-          timestamp: record.updatedAt,
-        });
+          { sessionId: res.sessionId, finalText: res.finalText },
+          params.emit,
+        );
       })
       .catch((err: unknown) => {
-        if (controller.signal.aborted || record.status === 'stopped') return;
         const message = err instanceof Error ? err.message : String(err);
-        record.status = 'error';
-        record.error = message;
-        record.updatedAt = Date.now();
-        params.emit({
-          type: 'task.error',
-          taskId,
-          agentId: record.agentId,
-          sessionId: record.sessionId,
-          message,
-          timestamp: record.updatedAt,
-        });
-      })
-      .finally(() => {
-        this.controllers.delete(taskId);
+        this.failExternalTask(taskId, message, params.emit);
       });
+  }
+
+  startInjection(params: {
+    req: InjectRequest;
+    inboxDir: string;
+    imagePaths: string[];
+    emit: (event: ServerEvent) => void;
+  }): TaskRecord {
+    const prompt = params.req.prompt?.trim() || '请查看传入图片并给出分析结果。';
+    const { record } = this.createTaskRecord({
+      req: params.req,
+      prompt,
+      imageCount: params.imagePaths.length,
+      emit: params.emit,
+    });
+
+    // Run CLI injection asynchronously so HTTP returns 202 immediately
+    this.runCliIntoTask(record.taskId, params);
 
     return record;
   }

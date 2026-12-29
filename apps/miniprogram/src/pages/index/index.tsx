@@ -33,6 +33,8 @@ import {
   saveSelectedTarget,
   saveWaitAgentReply,
   stopTask,
+  tryPairFromDevServer,
+  tryPairFromUrlParams,
   uploadLocalImage,
   wsManager,
   type SavedConnection,
@@ -59,7 +61,10 @@ import { FilesView } from '../../components/v18/FilesView';
 import { HeaderBar, type V18Screen } from '../../components/v18/HeaderBar';
 import { HomeViews } from '../../components/v18/HomeViews';
 import { NavDrawer } from '../../components/v18/NavDrawer';
-import { UiPracticeView } from '../../components/v18/UiPracticeView';
+import {
+  UiPracticeView,
+  type PracticePhase,
+} from '../../components/v18/UiPracticeView';
 import './index.scss';
 
 const DEFAULT_AGENTS: AgentInfo[] = [
@@ -74,6 +79,8 @@ const MODE_SHORT_LABEL: Record<CaptureMode, string> = {
   inject_input: '注入输入框',
   auto_send: '发送并执行',
 };
+
+const isH5Env = process.env.TARO_ENV === 'h5';
 
 function formatDuration(sec: number): string {
   const m = Math.floor(sec / 60);
@@ -97,6 +104,7 @@ export default function IndexPage() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [captureHud, setCaptureHud] = useState<CaptureHudMode>(null);
   const [showManualPair, setShowManualPair] = useState(false);
+  const [practicePhase, setPracticePhase] = useState<PracticePhase>('lobby');
 
   const [captureMode, setCaptureMode] = useState<CaptureMode>(() => loadCaptureMode());
   const [copyToClipboard, setCopyToClipboard] = useState<boolean>(() => loadCopyToClipboard());
@@ -137,6 +145,9 @@ export default function IndexPage() {
   const taskToSessionKeyRef = useRef<Record<string, string>>({});
   const loadedHistoryKeysRef = useRef<Set<string>>(new Set());
   const bridgedSessionMapRef = useRef<Record<string, string>>({});
+  const bridgedSessionToKeyRef = useRef<Record<string, string>>({});
+  const targetRef = useRef(target);
+  targetRef.current = target;
   const messagesMapRef = useRef(messagesMap);
   messagesMapRef.current = messagesMap;
   const screenRef = useRef<V18Screen>(screen);
@@ -144,6 +155,10 @@ export default function IndexPage() {
 
   // Camera / Touch refs
   const cameraCtxRef = useRef<Taro.CameraContext | null>(null);
+  const h5VideoRef = useRef<HTMLVideoElement | null>(null);
+  const h5StreamRef = useRef<MediaStream | null>(null);
+  const [h5CamActive, setH5CamActive] = useState(false);
+  const urlPairCheckedRef = useRef(false);
   const pressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const recordTickRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const isRecordingRef = useRef(false);
@@ -161,6 +176,10 @@ export default function IndexPage() {
   }, [theme]);
 
   const refreshMicAuth = useCallback(() => {
+    if (isH5Env) {
+      micAuthStateRef.current = 'granted';
+      return;
+    }
     void Taro.getSetting({
       success: (res) => {
         const val = res.authSetting?.['scope.record'];
@@ -172,6 +191,7 @@ export default function IndexPage() {
   }, []);
 
   const ensureMicAuth = useCallback(async (): Promise<boolean> => {
+    if (isH5Env) return true;
     if (micAuthStateRef.current === 'granted') return true;
     try {
       await Taro.authorize({ scope: 'scope.record' });
@@ -213,7 +233,7 @@ export default function IndexPage() {
       agentList.map(async (ag) => {
         if (ag.available) {
           try {
-            nextMap[ag.id] = await fetchSessions(c, ag.id, 12);
+            nextMap[ag.id] = await fetchSessions(c, ag.id, 80);
           } catch {
             nextMap[ag.id] = [];
           }
@@ -368,15 +388,147 @@ export default function IndexPage() {
   );
 
   useDidShow(() => {
-    void syncState();
+    if (isH5Env && !urlPairCheckedRef.current) {
+      urlPairCheckedRef.current = true;
+      void (async () => {
+        const fromUrl = await tryPairFromUrlParams();
+        if (fromUrl) {
+          Taro.showToast({ title: `已连接 ${fromUrl.deviceName}`, icon: 'success' });
+          await syncState('capture');
+          return;
+        }
+        if (!loadSavedConnection()) {
+          const fromDev = await tryPairFromDevServer();
+          if (fromDev) {
+            Taro.showToast({ title: `已连接 ${fromDev.deviceName}`, icon: 'success' });
+            await syncState('capture');
+            return;
+          }
+        }
+        await syncState();
+      })();
+    } else {
+      void syncState();
+    }
     refreshMicAuth();
   });
 
-  // Subscribe to live WS events for Chat streaming & Inbox refresh
+  // H5 live WebRTC preview on capture screen (gracefully falls back when blocked/unavailable)
+  useEffect(() => {
+    if (!isH5Env) return;
+    const shouldStream = screen === 'capture' && !drawerOpen && !showManualPair;
+    if (!shouldStream) {
+      if (h5StreamRef.current) {
+        h5StreamRef.current.getTracks().forEach((t) => t.stop());
+        h5StreamRef.current = null;
+      }
+      setH5CamActive(false);
+      return;
+    }
+
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+      setH5CamActive(false);
+      return;
+    }
+
+    let cancelled = false;
+    void navigator.mediaDevices
+      .getUserMedia({ video: { facingMode: 'environment' }, audio: false })
+      .then((stream) => {
+        if (cancelled) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        h5StreamRef.current = stream;
+        if (h5VideoRef.current) {
+          h5VideoRef.current.srcObject = stream;
+          void h5VideoRef.current.play().catch(() => {});
+        }
+        setH5CamActive(true);
+      })
+      .catch(() => {
+        if (!cancelled) setH5CamActive(false);
+      });
+
+    return () => {
+      cancelled = true;
+      if (h5StreamRef.current) {
+        h5StreamRef.current.getTracks().forEach((t) => t.stop());
+        h5StreamRef.current = null;
+      }
+      setH5CamActive(false);
+    };
+  }, [screen, drawerOpen, showManualPair]);
+
+  // Subscribe to live WS events for Chat streaming, Desktop session sync & Inbox refresh
   useEffect(() => {
     const unsub = wsManager.subscribe((evt: ServerEvent) => {
       if (evt.type === 'inbox.updated' && conn) {
         void loadInboxList(conn);
+        return;
+      }
+
+      if (evt.type === 'session.messages') {
+        const rawKey = `${evt.agentId}::${evt.sessionId}`;
+        const sKey = bridgedSessionToKeyRef.current[rawKey] || rawKey;
+        loadedHistoryKeysRef.current.add(sKey);
+        setHistoryLoadingMap((prev) => (prev[sKey] ? { ...prev, [sKey]: false } : prev));
+        setHistoryMap((prev) => {
+          const existing = prev[sKey];
+          if (
+            existing &&
+            existing.length === evt.messages.length &&
+            existing[existing.length - 1]?.id === evt.messages[evt.messages.length - 1]?.id &&
+            existing[existing.length - 1]?.text === evt.messages[evt.messages.length - 1]?.text
+          ) {
+            return prev;
+          }
+          return { ...prev, [sKey]: evt.messages };
+        });
+
+        // Remove settled local `done` bubbles once the full user+assistant turn is in desktop history
+        const currentLocal = messagesMapRef.current[sKey];
+        if (currentLocal && currentLocal.some((m) => m.status === 'done')) {
+          const settledIds = new Set<string>();
+          for (const localMsg of currentLocal) {
+            if (localMsg.status !== 'done') continue;
+            const trimmedText = localMsg.text.trim();
+            const trimmedOut = localMsg.output.trim();
+            let userIdx = -1;
+            if (trimmedText) {
+              const needle = trimmedText.slice(0, 32);
+              for (let i = evt.messages.length - 1; i >= 0; i -= 1) {
+                if (evt.messages[i]?.role === 'user' && evt.messages[i].text.includes(needle)) {
+                  userIdx = i;
+                  break;
+                }
+              }
+            }
+            const hasAssistantAfterUser =
+              userIdx >= 0 && evt.messages.slice(userIdx + 1).some((m) => m.role === 'assistant');
+            const matchesTailOutput =
+              Boolean(trimmedOut) &&
+              evt.messages
+                .slice(-2)
+                .some(
+                  (m) =>
+                    m.role === 'assistant' &&
+                    m.text.trim().includes(trimmedOut.slice(0, 32)),
+                );
+            if (hasAssistantAfterUser || (!trimmedText && matchesTailOutput)) {
+              settledIds.add(localMsg.id);
+            }
+          }
+          if (settledIds.size > 0) {
+            setMessagesMap((prev) => {
+              const list = prev[sKey];
+              if (!list) return prev;
+              const filtered = list.filter((m) => !settledIds.has(m.id));
+              if (filtered.length === list.length) return prev;
+              return { ...prev, [sKey]: filtered };
+            });
+          }
+        }
         return;
       }
 
@@ -418,6 +570,11 @@ export default function IndexPage() {
 
         if (evt.type === 'task.completed' && evt.sessionId && evt.sessionId !== 'new') {
           bridgedSessionMapRef.current[sKey] = evt.sessionId;
+          bridgedSessionToKeyRef.current[`${evt.agentId}::${evt.sessionId}`] = sKey;
+          const activeKey = `${targetRef.current.agentId}::${targetRef.current.sessionId}`;
+          if (screenRef.current === 'chat' && sKey === activeKey) {
+            wsManager.watchSession(evt.agentId, evt.sessionId);
+          }
         }
 
         if (
@@ -446,6 +603,17 @@ export default function IndexPage() {
 
     return () => clearInterval(timer);
   }, [conn, online, messagesMap, reconcileRunningTasks]);
+
+  // Keep desktop session messages synced in real time whenever ChatView is visible
+  useEffect(() => {
+    const watchedId = bridgedSessionMapRef.current[currentKey] || target.sessionId;
+    if (screen === 'chat' && conn && online && watchedId !== 'new') {
+      wsManager.connect(conn);
+      wsManager.watchSession(target.agentId, watchedId);
+    } else {
+      wsManager.watchSession(null, null);
+    }
+  }, [screen, conn, online, currentKey, target.agentId, target.sessionId]);
 
   useEffect(() => {
     return () => {
@@ -487,6 +655,18 @@ export default function IndexPage() {
   };
 
   const handleScanPair = async () => {
+    if (isH5Env) {
+      Taro.showLoading({ title: '连接本机中…' });
+      const devPaired = await tryPairFromDevServer();
+      Taro.hideLoading();
+      if (devPaired) {
+        Taro.showToast({ title: `已连接 ${devPaired.deviceName}`, icon: 'success' });
+        await syncState('capture');
+        return;
+      }
+      setShowManualPair(true);
+      return;
+    }
     try {
       const res = await Taro.scanCode({ onlyFromCamera: false });
       Taro.showLoading({ title: '连接中…' });
@@ -558,11 +738,12 @@ export default function IndexPage() {
     setScreen(workspaceMode);
   };
 
-  const handleNewSession = (agentId: AgentId) => {
+  const handleNewSession = (agentId: AgentId, cwd?: string, projectName?: string) => {
     const next: SelectedTarget = {
       agentId,
       sessionId: 'new',
-      sessionTitle: '默认新会话',
+      sessionTitle: projectName ? `新会话 · ${projectName}` : '默认新会话',
+      cwd,
     };
     setTarget(next);
     saveSelectedTarget(next);
@@ -670,6 +851,23 @@ export default function IndexPage() {
     }
   };
 
+  const handleChooseH5Capture = async () => {
+    try {
+      const picked = await Taro.chooseMedia({
+        count: chatCapture ? 4 : 9,
+        mediaType: ['image'],
+        sourceType: ['camera', 'album'],
+        sizeType: ['original'],
+      });
+      const paths = (picked.tempFiles ?? []).map((f) => f.tempFilePath).filter(Boolean);
+      if (paths.length) {
+        await uploadMediaFiles(paths);
+      }
+    } catch {
+      // cancelled
+    }
+  };
+
   // Camera recording helpers
   const stopRecordingTimer = () => {
     if (recordTickRef.current) {
@@ -696,6 +894,34 @@ export default function IndexPage() {
   };
 
   const takeLivePhoto = () => {
+    if (isH5Env) {
+      const videoEl = h5VideoRef.current;
+      if (h5CamActive && videoEl && videoEl.videoWidth > 0 && videoEl.videoHeight > 0 && typeof document !== 'undefined') {
+        const canvas = document.createElement('canvas');
+        canvas.width = videoEl.videoWidth;
+        canvas.height = videoEl.videoHeight;
+        const ctx2d = canvas.getContext('2d');
+        if (ctx2d) {
+          ctx2d.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob(
+            (blob) => {
+              if (blob) {
+                const url = URL.createObjectURL(blob);
+                void uploadMediaFiles([url]);
+              } else {
+                void handleChooseH5Capture();
+              }
+            },
+            'image/jpeg',
+            0.92
+          );
+          return;
+        }
+      }
+      void handleChooseH5Capture();
+      return;
+    }
+
     if (cameraFallback) {
       Taro.showToast({ title: '请先授权摄像头权限', icon: 'none' });
       return;
@@ -900,9 +1126,11 @@ export default function IndexPage() {
         const res = await injectImages(conn, {
           agentId: tgt.agentId,
           sessionId: effectiveSessionId,
+          sessionTitle: tgt.sessionTitle,
           cwd: tgt.cwd,
           imageIds,
           prompt: text || undefined,
+          syncDesktop: true,
         });
 
         taskToSessionKeyRef.current[res.taskId] = sKey;
@@ -1066,8 +1294,16 @@ export default function IndexPage() {
       setDrawerOpen(true);
     } else if (screen === 'agents') {
       setScreen('scan');
-    } else if (screen === 'scan' || screen === 'ui_practice') {
+    } else if (screen === 'scan') {
       setScreen('home_tools');
+    } else if (screen === 'ui_practice') {
+      if (practicePhase === 'review') {
+        setPracticePhase('summary');
+      } else if (practicePhase === 'play' || practicePhase === 'summary') {
+        setPracticePhase('lobby');
+      } else {
+        setScreen('home_tools');
+      }
     }
   };
 
@@ -1107,12 +1343,14 @@ export default function IndexPage() {
               <View className='v18-corner v18-corner--br' />
               <VectorIcon name='scan' theme={theme} size={128} />
             </View>
-            <Text className='v18-scan-title'>扫码连接电脑</Text>
+            <Text className='v18-scan-title'>
+              {isH5Env ? '连接本机电脑' : '扫码连接电脑'}
+            </Text>
             <View
               className='v18-primary-btn v18-scan-cta'
               onClick={() => void handleScanPair()}
             >
-              <Text>扫码连接</Text>
+              <Text>{isH5Env ? '一键连接本机' : '扫码连接'}</Text>
             </View>
             <Text className='v18-scan-manual' onClick={() => setShowManualPair(true)}>
               手动输入配对码
@@ -1166,7 +1404,31 @@ export default function IndexPage() {
       {screen === 'capture' && (
         <>
           <View className='v18-view'>
-            {!cameraFallback && !drawerOpen && !showManualPair ? (
+            {isH5Env ? (
+              <>
+                <video
+                  ref={h5VideoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  className='v18-camera'
+                  style={{
+                    objectFit: 'cover',
+                    display: h5CamActive ? 'block' : 'none',
+                  }}
+                />
+                {!h5CamActive && (
+                  <View
+                    className='v18-view-fallback'
+                    onClick={() => void handleChooseH5Capture()}
+                  >
+                    <View className='v18-fallback-pill'>
+                      <Text>H5 调试模式 · 点击拍照或选图</Text>
+                    </View>
+                  </View>
+                )}
+              </>
+            ) : !cameraFallback && !drawerOpen && !showManualPair ? (
               <Camera
                 className='v18-camera'
                 devicePosition='back'
@@ -1309,10 +1571,11 @@ export default function IndexPage() {
             <View className='v18-control-center'>
               <View
                 className={`v18-shutter ${isRecording ? 'recording' : ''}`}
-                onTouchStart={handleShutterTouchStart}
-                onTouchMove={handleShutterTouchMove}
-                onTouchEnd={handleShutterTouchEnd}
-                onTouchCancel={handleShutterTouchEnd}
+                onClick={isH5Env ? () => takeLivePhoto() : undefined}
+                onTouchStart={isH5Env ? undefined : handleShutterTouchStart}
+                onTouchMove={isH5Env ? undefined : handleShutterTouchMove}
+                onTouchEnd={isH5Env ? undefined : handleShutterTouchEnd}
+                onTouchCancel={isH5Env ? undefined : handleShutterTouchEnd}
               >
                 <View className='v18-shutter-core' />
               </View>
@@ -1464,7 +1727,10 @@ export default function IndexPage() {
           theme={theme}
           onNavigate={(next) => setScreen(next)}
           onEnterAeye={() => goScreen(conn && online ? workspaceMode : 'scan')}
-          onEnterUiPractice={() => setScreen('ui_practice')}
+          onEnterUiPractice={() => {
+            setPracticePhase('lobby');
+            setScreen('ui_practice');
+          }}
           onSelectTheme={handleSelectTheme}
         />
       )}
@@ -1472,6 +1738,8 @@ export default function IndexPage() {
       {screen === 'ui_practice' && (
         <UiPracticeView
           theme={theme}
+          phase={practicePhase}
+          onPhaseChange={setPracticePhase}
           onExit={() => setScreen('home_tools')}
         />
       )}
